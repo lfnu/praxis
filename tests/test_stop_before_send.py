@@ -19,20 +19,20 @@ import time
 
 import pytest
 
-from freefall.act.executor import Executor, ExecResult
-from freefall.act.quartz import DryRunBackend
-from freefall.brain import Brain, BrainConfig
-from freefall.brain.loop import ANSWER_GRACE_S, RETURN_KEYCODES, ActionTiming
-from freefall.capture.ring import FrameRing
-from freefall.clock import SessionClock
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
+from glide.act.executor import Executor, ExecResult
+from glide.act.quartz import DryRunBackend
+from glide.brain import Brain, BrainConfig
+from glide.brain.loop import ANSWER_GRACE_S, RETURN_KEYCODES, ActionTiming
+from glide.capture.ring import FrameRing
+from glide.clock import SessionClock
+from glide.commands import parse_line
+from glide.decide.fake import FakeDecider
+from glide.elements import parse_table
 from coarse_clock import as_windows_clock
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import AX_FOCUS_FAILED, SafetyGate
-from freefall.safety.killswitch import KillSwitch
-from freefall.types import Frame
+from glide.providers.fake import FakeProvider
+from glide.safety.gate import AX_FOCUS_FAILED, SafetyGate
+from glide.safety.killswitch import KillSwitch
+from glide.types import Frame
 
 from brain_host import as_brain_host
 from test_brain import DISPLAY
@@ -497,7 +497,7 @@ class LabelSession:
 
 @pytest.mark.parametrize("how", [None, "stop", "interrupt"])
 def test_a_stop_while_the_label_goes_out_posts_nothing(how):
-    from freefall.server.dispatch import WireSink
+    from glide.server.dispatch import WireSink
 
     holder = {}
     brain, gate, _, ks = build()
@@ -517,8 +517,8 @@ def test_a_stop_while_the_label_goes_out_posts_nothing(how):
 
 
 def test_the_session_brain_gives_its_sink_the_stop_check():
-    from freefall.config import Config
-    from freefall.server.session import Session
+    from glide.config import Config
+    from glide.server.session import Session
 
     b = Session(Config(provider="fake", decider="fake")).brain()
     assert b.executor.stopping == b._stopping

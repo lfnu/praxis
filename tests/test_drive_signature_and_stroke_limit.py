@@ -13,13 +13,13 @@ import re
 
 import pytest
 
-from freefall.brain.prompt import DRAW_IN_APP, system_prompt
-from freefall.commands import MAX_STROKE_POINTS, MAX_STROKES_PER_TURN
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
-from freefall.server.session import Session
-from freefall.types import Frame
-from freefall.decide.fake import FakeDecider
+from glide.brain.prompt import DRAW_IN_APP, system_prompt
+from glide.commands import MAX_STROKE_POINTS, MAX_STROKES_PER_TURN
+from glide.config import Config
+from glide.providers.fake import FakeProvider
+from glide.server.session import Session
+from glide.types import Frame
+from glide.decide.fake import FakeDecider
 from test_brain import _live as _brain_live
 from test_brain import _screen_moves_after_each_action
 

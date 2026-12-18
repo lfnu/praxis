@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mapleaiorg.github.io/glide/schemas/glide-profile.v0alpha1.schema.json",
+  "title": "Glide Profile v0alpha1",
+  "description": "A versioned declaration of the experience, intelligence, capabilities, authority and evidence a Maple Glide deployment uses. A profile declares; it is never trusted authority. It can add restrictions and confirmations and can never lower Glide's safety floor. Unknown fields are rejected at every level.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "authority"],
+  "properties": {
+    "apiVersion": { "const": "mapleai.org/glide/v0alpha1" },
+    "kind": { "const": "GlideProfile" },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "publisher"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$", "maxLength": 128 },
+        "version": { "$ref": "#/$defs/semver" },
+        "publisher": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*$", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "license": { "type": "string", "maxLength": 64 },
+        "homepage": { "type": "string", "pattern": "^https://", "maxLength": 512 }
+      }
+    },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "interactionModes": { "$ref": "#/$defs/uniqueStrings", "items": { "enum": ["voice", "text", "screen", "live"] } },
+        "vocabulary": { "type": "array", "maxItems": 500, "items": { "type": "string", "minLength": 1, "maxLength": 80 } },
+        "greeting": { "type": "string", "maxLength": 280 }
+      }
+    },
+    "intelligence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "providerPolicy": { "enum": ["any", "hermon-preferred", "hermon-only", "local-only"] },
+        "preferredModels": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/providerSpec" } },
+        "decider": { "$ref": "#/$defs/providerSpec" },
+        "knowledgePacks": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$" },
+              "version": { "type": "string", "pattern": "^[~^]?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$" },
+              "required": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": { "$ref": "#/$defs/capabilityList" },
+        "optional": { "$ref": "#/$defs/capabilityList" }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["denyByDefault"],
+      "properties": {
+        "denyByDefault": { "const": true, "description": "Profiles may only grant what they list. There is no allow-by-default profile." },
+        "confirmationRequired": { "$ref": "#/$defs/capabilityList" },
+        "deny": { "$ref": "#/$defs/capabilityList" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capture": { "enum": ["screen", "app"] },
+        "targetApps": { "$ref": "#/$defs/uniqueStrings" },
+        "excludeApps": { "$ref": "#/$defs/uniqueStrings" },
+        "remoteFrames": { "type": "boolean", "description": "false: frames may only go to a model on this machine." }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dryRunFirst": { "type": "boolean" },
+        "allowedModes": { "$ref": "#/$defs/uniqueStrings", "items": { "enum": ["dry-run", "background", "drive", "guide"] } },
+        "defaultMode": { "enum": ["dry-run", "background", "drive", "guide"] },
+        "maxMissionDurationSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
+        "missionPath": { "enum": ["never", "consequential", "always"] }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requireExecutionRecord": { "type": "boolean" },
+        "requireArtifactReferences": { "type": "boolean" },
+        "retainDays": { "type": "integer", "minimum": 0, "maximum": 3650 }
+      }
+    },
+    "economy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "budgetProfile": { "type": "string", "maxLength": 128 },
+        "maxCostUsdPerMission": { "type": "number", "minimum": 0 }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "suites": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string", "maxLength": 128 },
+              "path": { "type": "string", "maxLength": 512 },
+              "minPassRate": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minGlideVersion": { "$ref": "#/$defs/semver" },
+        "updateChannel": { "enum": ["stable", "beta", "pinned"] },
+        "rollback": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$" },
+    "capability": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$", "maxLength": 96 },
+    "capabilityList": { "type": "array", "uniqueItems": true, "maxItems": 256, "items": { "$ref": "#/$defs/capability" } },
+    "uniqueStrings": { "type": "array", "uniqueItems": true, "maxItems": 256, "items": { "type": "string", "minLength": 1, "maxLength": 256 } },
+    "providerSpec": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(?::[^\\s]*)?$", "maxLength": 200 }
+  }
+}

@@ -1,0 +1,89 @@
+# Maple Glide roadmap
+
+Glide grows from a fast, working desktop agent into MapleAI's universal
+computer-use runtime. Every phase ships something usable on its own, and none
+of them may slow down or break the fast local path.
+
+Status words: **Done**, **In progress**, **Next**, **Planned**.
+
+---
+
+## Phase 0: Fork and qualify (In progress)
+
+Goal: a clean, credited baseline we can measure everything against.
+
+- [x] Fork Freefall at upstream `main` `67d3757` (after v0.3.0), MIT notices and full git history kept ([NOTICE.md](../NOTICE.md)).
+- [x] Python brain suite green on Linux, apart from two environment-dependent tests that also fail on the untouched upstream.
+- [x] Rust workspace (clients and Rust brain) green.
+- [ ] Build and test the macOS app on Apple silicon (`make app`, `make test-macos`).
+- [ ] Record baseline latency (`make bench-speed`) and the permission matrix on a clean Mac, a Windows 11 VM and an Ubuntu Wayland VM.
+
+**Exit:** all suites green on the three platforms; baseline numbers committed.
+
+## Phase 1: Rebrand (Done in this tree)
+
+- [x] Maple Glide identity across the app, CLI, Python package (`maple-glide`, import `glide`), Swift targets, Rust crates, environment variables, data folders, bundle IDs (`org.mapleai.glide.*`) and installers.
+- [x] New Windows upgrade code and component GUIDs, so Glide never upgrades or removes a Freefall install.
+- [x] README, website, security and contributing docs rewritten; upstream traction claims reattributed or removed.
+- [x] Ecosystem docs: architecture, agents guide, integration, profiles, authority model, research, editions, brand.
+- [x] New logo, favicon, Linux icon, social card and macOS app icon.
+- [ ] Re-record screenshots and the demo animation under the Glide name.
+
+**Exit:** no user-visible "Freefall" outside attribution.
+
+## Phase 2: Harden (Next)
+
+The first things a security reviewer will ask about.
+
+1. **Own the release chain.** Generate MapleAI's Ed25519 update key off GitHub, publish its public half in `src/glide/update_keys.json`, sign `glide-update.json`; Apple Developer ID signing and notarisation; Authenticode for the MSI; signed AppImage.
+2. **Permissions audit.** Screen Recording, Accessibility, Microphone and Input Monitoring on macOS; UI Automation and input injection on Windows; portals and AT-SPI on Linux. Document exactly what each is used for.
+3. **Egress audit.** Every host each provider can reach, every redirect rule, proxy handling; a per-session observation ledger the user can open.
+4. **MCP authorisation.** Scoped grants (observe, interact, act) instead of one bearer token for everything; per-client consent.
+5. **Command injection and prompt injection.** Extend the gate's corpus with on-screen prompt-injection cases; fuzz the command grammar in Python and Rust.
+6. **Remote configuration and updates.** No remote switch can lower the floor; tests that prove it.
+7. **Dependency audit.** `make ci-security` in CI on every pull request; SBOM per release.
+
+**Exit:** a signed Maple Glide 0.4.0 for macOS, Windows and Linux; written threat model reviewed.
+
+## Phase 3: Integrate (Planned)
+
+- `hermon` and `hermon-infra` providers for planner, decisions, grounding and speech ([integrations/hermon-engine](../integrations/hermon-engine/README.md), [hermon-infra](../integrations/hermon-infra/README.md)).
+- Hermon Knowledge Pack resolution for profiles ([integrations/hermon-knowledge](../integrations/hermon-knowledge/README.md)).
+- Effect classification: consequential actions mapped to Maple capability names before they reach the gate.
+- Optional Maple Guard grants checked in addition to the floor.
+- Glide as a capability in Wish and Maple Code (MCP now, IABI next).
+
+**Exit:** a Hermon-only profile runs end to end with no other provider; a Guard grant is required for a named effect and the floor still asks.
+
+## Phase 4: Glide Profiles (Preview shipped, runtime Planned)
+
+- [x] Format v0alpha1, JSON Schema, validator with the safety floor, Ed25519 detached signatures, `glide profile validate | show | keygen | sign`, five reference profiles.
+- [ ] Load a profile into a session: capabilities become the allow-list, confirmations join the floor, modes and capture are restricted.
+- [ ] Trusted publisher keys and revocation; organisation-managed trust through Maple Guard.
+- [ ] Evaluation runner: drive Glide in dry-run against FixtureApp scenarios and report pass rates per suite.
+- [ ] One generic and one domain reference profile qualified end to end.
+
+**Exit:** a signed profile changes what Glide may do, verifiably, and cannot lower the floor (conformance tests).
+
+## Phase 5: Compiled computer-use missions (Planned)
+
+- MIR operations with preconditions, effects and verification conditions ([research](research/SEMANTIC-COMPUTER-INTERACTION.md)).
+- Maple Harness state binding, checkpoints and recovery.
+- Resonance approval surfaces; execution records to WorldLine.
+- Semantic capability adapters (rung 2 of the interaction ladder) loaded through profiles.
+
+**Exit:** a multi-step consequential task runs as a mission with grants, evidence and a verified outcome, and is interrupted cleanly by Esc twice.
+
+## Phase 6: Editions (Planned)
+
+Community, Pro, Teams, Enterprise, SDK and managed Hermon intelligence, as
+described in [product/EDITIONS.md](product/EDITIONS.md). Basic local computer
+use stays free and open source.
+
+---
+
+## Always-on work
+
+- Merge upstream Freefall fixes regularly; offer shared fixes back.
+- Keep the six-clock latency benchmark green; instant commands under 50 ms p95.
+- Keep every test offline and every platform's suite green.

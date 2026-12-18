@@ -1,0 +1,51 @@
+# Enterprise: centrally managed, Hermon-only intelligence, the MAPLE mission
+# path for every consequential effect, and full evidence. A managed profile can
+# only add restrictions on top of Glide's local safety floor.
+apiVersion = "mapleai.org/glide/v0alpha1"
+kind = "GlideProfile"
+
+[metadata]
+id = "org.mapleai.enterprise.governed-operations"
+version = "0.1.0"
+publisher = "org.mapleai"
+description = "Back-office operations under Maple Guard: Hermon-only intelligence, mission path for consequential effects, one year of evidence."
+license = "MIT"
+
+[experience]
+displayName = "Governed Operations"
+interactionModes = ["text", "screen"]
+
+[intelligence]
+providerPolicy = "hermon-only"
+preferredModels = ["hermon:engine-default"]
+decider = "hermon:decide"
+
+[capabilities]
+required = ["browser.read", "form.fill", "document.prepare"]
+optional = ["ticket.update", "report.export"]
+
+[authority]
+denyByDefault = true
+confirmationRequired = ["ticket.update", "report.export", "form.submit"]
+deny = ["admin.console", "user.provision", "system.settings"]
+
+[observation]
+capture = "app"
+targetApps = ["com.google.Chrome", "com.microsoft.edgemac"]
+
+[execution]
+dryRunFirst = true
+allowedModes = ["dry-run", "background"]
+defaultMode = "dry-run"
+maxMissionDurationSeconds = 3600
+missionPath = "consequential"
+
+[evidence]
+requireExecutionRecord = true
+requireArtifactReferences = true
+retainDays = 365
+
+[lifecycle]
+minGlideVersion = "0.3.0"
+updateChannel = "pinned"
+rollback = true

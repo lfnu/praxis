@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Maple Glide
+Comment=Maple Glide: Speak. See. Act. Voice-and-screen computer-use runtime by MapleAI
+Exec=glide
+Icon=glide
+Terminal=true
+Categories=Utility;

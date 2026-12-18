@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from freefall import catalog
-from freefall.config import Config
+from glide import catalog
+from glide.config import Config
 
 
 @pytest.mark.parametrize(
