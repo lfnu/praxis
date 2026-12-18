@@ -22,12 +22,13 @@ from typing import Any
 from ..commands import Command
 from ..safety.gate import Verdict
 from .effects import Effect, classify
-from .maple import ApproverKey, MapleClient, MapleError, approval_message
+from .maple import ApproverKey, EnclaveApproverKey, MapleClient, MapleError, approval_message
 from .session import SessionPolicy, escalate
 
 __all__ = [
     "ApproverKey",
     "ConsequenceAuthority",
+    "EnclaveApproverKey",
     "Effect",
     "Identity",
     "MapleClient",
@@ -47,6 +48,12 @@ class Identity:
     principal: str
     agent: str
     session: str
+    # MAPLE's binding of this session to a live Hermon Infra credential.
+    # Identity-bound tenants refuse intents without it (MAPLE-NEXUS-004 §3).
+    binding: str | None = None
+
+    def fields(self) -> dict[str, str]:
+        return {k: v for k, v in self.__dict__.items() if v is not None}
 
 
 @dataclass
@@ -65,7 +72,7 @@ class ConsequenceAuthority:
     policy: SessionPolicy = field(default_factory=SessionPolicy)
     maple: MapleClient | None = None
     identity: Identity | None = None
-    approver: ApproverKey | None = None
+    approver: ApproverKey | EnclaveApproverKey | None = None
     state: str = sha256_hex(b"glide/unobserved")
     records: list[dict[str, Any]] = field(default_factory=list)
     tickets: dict[int, Ticket] = field(default_factory=dict)
@@ -93,7 +100,7 @@ class ConsequenceAuthority:
         args = json.dumps({"raw": cmd.raw, "args": cmd.args}, sort_keys=True, default=str).encode()
         intent = {
             "request_id": uuid.uuid4().hex,
-            **self.identity.__dict__,
+            **self.identity.fields(),
             "profile": self.policy.profile_id,
             "capability": effect.capability,
             "target": effect.target or "unknown",

@@ -70,11 +70,27 @@ it for reconciliation.
 
 ## Approver key custody
 
-T1 (this tree): an Ed25519 key in `<data_dir>/maple-approver.key`, mode 0600,
-used only after the user answers yes. Anyone with the user's account can read
-it. T2 (planned): a platform authenticator (Secure Enclave on macOS, TPM on
-Windows) that signs only with user presence, in the app process rather than
-the brain.
+T1: an Ed25519 key in `<data_dir>/maple-approver.key`, mode 0600, used only
+after the user answers yes. Anyone with the user's account can read it.
+
+T2 on macOS (MAPLE-NEXUS-004 §6): `glide maple enroll --enclave` creates a
+P-256 key inside the Secure Enclave with user presence and prints
+`se-p256:<hex>` for the MAPLE policy. Each approval then needs Touch ID or the
+login password; the private key never leaves the hardware, and Glide keeps
+only the enclave's wrapped blob (`<data_dir>/maple-approver.se`). The helper
+is `src/glide/authority/enclave.swift`, built on first use with `swiftc` (or
+`GLIDE_ENCLAVE`). Once enrolled it replaces the file key. TPM on Windows is
+still planned.
+
+## Hermon-bound sessions
+
+With `--hermon-token-file` (a 0600 file holding a Hermon API key scoped to
+exactly `maple:effect:v1`), Glide asks MAPLE to `bind` the session. MAPLE
+introspects the key with Hermon Infra and answers with the tenant and
+principal Hermon says this is; `--maple-tenant` and `--maple-principal` are
+then optional, and a value that disagrees stops Glide. Every intent carries
+the binding, and MAPLE re-checks the key with Hermon right before each
+effect, so revoking it in Hermon stops Glide's next consequential line.
 
 ## Tests
 

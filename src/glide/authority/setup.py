@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 
 from .. import profiles
-from . import ApproverKey, ConsequenceAuthority, Identity, MapleClient, MapleError, SessionPolicy
+from . import ApproverKey, ConsequenceAuthority, EnclaveApproverKey, Identity, MapleClient, MapleError, SessionPolicy
 
 
 def add_run_flags(r) -> None:
@@ -27,10 +27,40 @@ def add_run_flags(r) -> None:
     g.add_argument(
         "--maple-agent", default=os.environ.get("GLIDE_MAPLE_AGENT"), help="this Glide's agent name in the policy"
     )
+    g.add_argument(
+        "--hermon-token-file",
+        default=os.environ.get("GLIDE_HERMON_TOKEN_FILE"),
+        help="0600 file with a Hermon API key scoped to maple:effect:v1; MAPLE then takes tenant and principal "
+        "from Hermon Infra instead of these flags",
+    )
 
 
 def approver_path(data_dir: str) -> Path:
     return Path(data_dir) / "maple-approver.key"
+
+
+def enclave_path(data_dir: str) -> Path:
+    return Path(data_dir) / "maple-approver.se"
+
+
+def load_approver(data_dir: str) -> ApproverKey | EnclaveApproverKey:
+    """The enrolled approver: the Secure Enclave key when one is enrolled
+    (it then wins, never silently falling back to the file key)."""
+    se = enclave_path(data_dir)
+    if se.exists():
+        return EnclaveApproverKey.load(se, data_dir)
+    return ApproverKey.load_or_create(approver_path(data_dir))
+
+
+def read_token(path: str) -> str:
+    p = Path(path)
+    st = p.stat()
+    if os.name == "posix" and (st.st_mode & 0o077 or st.st_uid != os.getuid()):
+        raise MapleError(f"{p} must be owned by you and mode 600")
+    token = p.read_text().strip()
+    if len(token) != 67 or not token.startswith("hk_"):
+        raise MapleError(f"{p} does not hold a Hermon API key")
+    return token
 
 
 def from_args(args, data_dir: str, mode: str) -> ConsequenceAuthority | None:
@@ -50,15 +80,35 @@ def from_args(args, data_dir: str, mode: str) -> ConsequenceAuthority | None:
             raise profiles.ProfileError(why)
     authority = ConsequenceAuthority(policy=policy)
     if socket_path:
-        missing = [n for n in ("maple_tenant", "maple_principal", "maple_agent") if not getattr(args, n, None)]
+        token_file = getattr(args, "hermon_token_file", None)
+        needed = ("maple_agent",) if token_file else ("maple_tenant", "maple_principal", "maple_agent")
+        missing = [n for n in needed if not getattr(args, n, None)]
         if missing:
             raise MapleError("--maple-socket also needs " + ", ".join("--" + m.replace("_", "-") for m in missing))
         client = MapleClient(socket_path)
         client.hello()
         authority.maple = client
-        authority.identity = Identity(args.maple_tenant, args.maple_principal, args.maple_agent, uuid.uuid4().hex)
-        authority.approver = ApproverKey.load_or_create(approver_path(data_dir))
+        session = uuid.uuid4().hex
+        if token_file:
+            authority.identity = bind_session(client, read_token(token_file), args, session)
+        else:
+            authority.identity = Identity(args.maple_tenant, args.maple_principal, args.maple_agent, session)
+        authority.approver = load_approver(data_dir)
     return authority
+
+
+def bind_session(client: MapleClient, token: str, args, session: str) -> Identity:
+    """Bind this desktop session to the Hermon credential. MAPLE answers with
+    the tenant and principal Hermon Infra says this is; flags that disagree
+    stop Glide rather than act under the wrong identity."""
+    r = client.call({"op": "bind", "token": token, "agent": args.maple_agent, "session": session})
+    for flag, got in (("maple_tenant", r.get("tenant")), ("maple_principal", r.get("principal"))):
+        want = getattr(args, flag, None)
+        if want and want != got:
+            raise MapleError(f"Hermon says this session is {flag.split('_')[1]} {got!r}, not {want!r}")
+    if not all(isinstance(r.get(k), str) for k in ("binding", "tenant", "principal")):
+        raise MapleError("MAPLE answered bind without a binding")
+    return Identity(r["tenant"], r["principal"], args.maple_agent, session, r["binding"])
 
 
 def add_parser(sub) -> None:
@@ -66,6 +116,16 @@ def add_parser(sub) -> None:
     psub = p.add_subparsers(dest="maple_cmd", required=True)
     e = psub.add_parser("enroll", help="print the approver public key to put in the MAPLE policy")
     e.add_argument("--config", help="TOML config path")
+    e.add_argument(
+        "--enclave",
+        action="store_true",
+        help="generate the key inside this Mac's Secure Enclave (prints se-p256:...); it replaces the file key",
+    )
+    e.add_argument(
+        "--no-presence",
+        action="store_true",
+        help="with --enclave: do not require Touch ID or the password for each approval (automation only)",
+    )
     s = psub.add_parser("status", help="say hello to maple-effectd")
     s.add_argument("--maple-socket", default=os.environ.get("GLIDE_MAPLE_SOCKET"), required=False)
     p.set_defaults(func=cmd_maple)
@@ -76,7 +136,18 @@ def cmd_maple(args) -> int:
         from ..config import load_config
 
         cfg = load_config(getattr(args, "config", None))
-        key = ApproverKey.load_or_create(approver_path(cfg.data_dir))
+        try:
+            if getattr(args, "enclave", False):
+                se = enclave_path(cfg.data_dir)
+                if se.exists():
+                    key = EnclaveApproverKey.load(se, cfg.data_dir)
+                else:
+                    key = EnclaveApproverKey.create(se, cfg.data_dir, presence=not args.no_presence)
+            else:
+                key = load_approver(cfg.data_dir)
+        except MapleError as exc:
+            print(f"error: {exc}")
+            return 1
         print(key.public_hex)
         return 0
     if not args.maple_socket:

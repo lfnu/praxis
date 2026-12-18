@@ -69,8 +69,8 @@ class ApproverKey:
     """The Ed25519 key whose signature is this user's approval.
 
     T1 custody: a 0600 file in Glide's data folder, used only after the user
-    answers yes to a confirmation. The T2 target is a platform authenticator
-    (Secure Enclave, TPM) with user presence; see the authority model doc.
+    answers yes to a confirmation. T2 is ``EnclaveApproverKey`` below: a
+    Secure Enclave key with user presence (``glide maple enroll --enclave``).
     """
 
     def __init__(self, secret: bytes):
@@ -101,3 +101,89 @@ class ApproverKey:
 
     def sign(self, message: bytes) -> str:
         return self._key.sign(message).hex()
+
+
+ENCLAVE_SOURCE = Path(__file__).with_name("enclave.swift")
+
+
+def enclave_helper(data_dir: str | os.PathLike[str]) -> str:
+    """Path to the Secure Enclave helper: $GLIDE_ENCLAVE, or built once from
+    the bundled Swift source into Glide's data folder (keyed by its digest,
+    so an edited source never runs an old binary)."""
+    import hashlib
+    import shutil
+    import subprocess
+    import sys
+
+    explicit = os.environ.get("GLIDE_ENCLAVE")
+    if explicit:
+        return explicit
+    if sys.platform != "darwin":
+        raise MapleError("hardware approver keys need the Secure Enclave (macOS)")
+    digest = hashlib.sha256(ENCLAVE_SOURCE.read_bytes()).hexdigest()[:16]
+    out = Path(data_dir) / "bin" / f"glide-enclave-{digest}"
+    if not out.exists():
+        swiftc = shutil.which("swiftc")
+        if not swiftc:
+            raise MapleError("building the Secure Enclave helper needs swiftc (xcode-select --install)")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_suffix(".tmp")
+        r = subprocess.run([swiftc, "-O", str(ENCLAVE_SOURCE), "-o", str(tmp)], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise MapleError(f"could not build the Secure Enclave helper: {r.stderr.strip()[-400:]}")
+        tmp.replace(out)
+    return str(out)
+
+
+class EnclaveApproverKey:
+    """A P-256 approver key generated inside the Secure Enclave. The private
+    key never leaves the hardware; Glide keeps only the enclave's wrapped
+    blob (useless on any other Mac). Enrolled with user presence, each
+    approval needs Touch ID or the login password at the moment of signing.
+
+    MAPLE sees it as ``se-p256:<x9.63 hex>``; a principal with
+    ``hardware_approval`` accepts only such keys (MAPLE-NEXUS-004 §6)."""
+
+    PREFIX = "se-p256:"
+
+    def __init__(self, blob: Path, helper: str, public: str):
+        self.blob = blob
+        self.helper = helper
+        self._public = public
+
+    @staticmethod
+    def _run(*args: str, timeout: float = 120.0) -> str:
+        import subprocess
+
+        try:
+            r = subprocess.run(list(args), capture_output=True, text=True, timeout=timeout)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise MapleError(f"Secure Enclave helper failed: {exc}") from None
+        if r.returncode != 0:
+            raise MapleError(r.stderr.strip() or "Secure Enclave helper failed")
+        return r.stdout.strip()
+
+    @classmethod
+    def load(cls, blob: str | os.PathLike[str], data_dir: str | os.PathLike[str]) -> "EnclaveApproverKey":
+        p = Path(blob)
+        if os.name == "posix" and stat.S_IMODE(p.stat().st_mode) & 0o077:
+            raise MapleError(f"{p} is readable by other users; chmod 600 it")
+        helper = enclave_helper(data_dir)
+        return cls(p, helper, cls._run(helper, "public", str(p)))
+
+    @classmethod
+    def create(
+        cls, blob: str | os.PathLike[str], data_dir: str | os.PathLike[str], presence: bool = True
+    ) -> "EnclaveApproverKey":
+        p = Path(blob)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        helper = enclave_helper(data_dir)
+        args = [helper, "create", str(p)] + (["--presence"] if presence else [])
+        return cls(p, helper, cls._run(*args))
+
+    @property
+    def public_hex(self) -> str:
+        return self.PREFIX + self._public
+
+    def sign(self, message: bytes) -> str:
+        return self._run(self.helper, "sign", str(self.blob), message.hex())
