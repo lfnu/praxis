@@ -45,12 +45,14 @@ The first things a security reviewer will ask about.
 
 **Exit:** a signed Maple Glide 0.4.0 for macOS, Windows and Linux; written threat model reviewed.
 
-## Phase 3: Integrate (Planned)
+## Phase 3: Integrate (In progress)
+
+- [x] Effect classification: consequential lines named with Maple capability names before MAPLE sees them (`src/glide/authority/effects.py`).
+- [x] MAPLE consequence authority (CAP v1): single-use grants bound to the intent and the observed state, fresh signed approval, redemption at the consequence boundary, signed receipts; fail-closed ([CONSEQUENCE-AUTHORITY.md](ecosystem/CONSEQUENCE-AUTHORITY.md)).
 
 - `hermon` and `hermon-infra` providers for planner, decisions, grounding and speech ([integrations/hermon-engine](../integrations/hermon-engine/README.md), [hermon-infra](../integrations/hermon-infra/README.md)).
 - Hermon Knowledge Pack resolution for profiles ([integrations/hermon-knowledge](../integrations/hermon-knowledge/README.md)).
-- Effect classification: consequential actions mapped to Maple capability names before they reach the gate.
-- Optional Maple Guard grants checked in addition to the floor.
+- [x] Optional MAPLE grants checked in addition to the floor (MAPLE can require more, never less).
 - Glide as a capability in Wish and Maple Code (MCP now, IABI next).
 
 **Exit:** a Hermon-only profile runs end to end with no other provider; a Guard grant is required for a named effect and the floor still asks.
@@ -58,7 +60,7 @@ The first things a security reviewer will ask about.
 ## Phase 4: Glide Profiles (Preview shipped, runtime Planned)
 
 - [x] Format v0alpha1, JSON Schema, validator with the safety floor, Ed25519 detached signatures, `glide profile validate | show | keygen | sign`, five reference profiles.
-- [ ] Load a profile into a session: capabilities become the allow-list, confirmations join the floor, modes and capture are restricted.
+- [x] Load a profile into a session (`glide run --profile`): capabilities become the allow-list, confirmations join the floor, modes are restricted. Capture restrictions: next.
 - [ ] Trusted publisher keys and revocation; organisation-managed trust through Maple Guard.
 - [ ] Evaluation runner: drive Glide in dry-run against FixtureApp scenarios and report pass rates per suite.
 - [ ] One generic and one domain reference profile qualified end to end.

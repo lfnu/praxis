@@ -1,0 +1,88 @@
+# Consequence authority: profiles and MAPLE grants
+
+**Status: Preview (roadmap phases 3 and 4).** Shipping in this tree, off by
+default. Without `--profile` or `--maple-socket` the gate is exactly the
+shipping gate.
+
+Glide keeps three authorities apart ([AUTHORITY-MODEL.md](../security/AUTHORITY-MODEL.md)).
+This document covers the third, **consequence**: the effects a line may cause
+in the world. It is implemented in `src/glide/authority/` and, on the MAPLE
+side, by `maple-kernel-effect` and the `maple-effectd` daemon (CAP v1,
+MAPLE-NEXUS-003 in the MAPLE repository).
+
+## The three layers
+
+Every line still goes through the safety gate first. Then, in command order:
+
+| Layer | Module | What it does | Can it lower a verdict? |
+|---|---|---|---|
+| 1. Effect classification | `authority/effects.py` | Names the effect behind the gate's reason: `sends:` is `external.send`, `target is button "Pay now"` is `payment.submit`, an unnamed risk is `effect.unknown` | No |
+| 2. Profile session | `authority/session.py` | The session's Glide Profile: denied capabilities are refused, `confirmationRequired` and the floor ask, a named consequence the profile neither lists nor asks for is refused (deny by default), the run's mode must be allowed | No |
+| 3. MAPLE grant | `authority/__init__.py`, `authority/maple.py` | For a consequential live line: ask `maple-effectd` for a decision, sign MAPLE's challenge with the user's approver key after the user says yes, redeem the single-use grant right before the line runs, report the outcome for a signed receipt | No |
+
+Only lines the gate escalated carry a consequence. Plain interaction (a
+scroll, a click on a link, typing in a search field) never reaches MAPLE, so
+the fast path and instant commands are unchanged.
+
+`--no-confirm` removes Glide's local question, not the consequence: an effect
+MAPLE requires approval for is asked about anyway.
+
+## Running it
+
+```bash
+# Profile only: the research assistant's rules apply to this session.
+glide run --live --profile profiles/reference/research-assistant.glide.toml --text "..."
+
+# Signed profile: refuse to start unless it verifies against this key.
+glide run --profile p.glide.toml --trusted-key org.example=BASE64PUB ...
+
+# With MAPLE: print this Glide's approver key, put it in the tenant policy,
+# then point Glide at the daemon.
+glide maple enroll
+glide maple status --maple-socket ~/.maple/agent.sock
+glide run --live --maple-socket ~/.maple/agent.sock \
+  --maple-tenant acme --maple-principal alice --maple-agent glide@macbook ...
+```
+
+The same values can come from `GLIDE_MAPLE_SOCKET`, `GLIDE_MAPLE_TENANT`,
+`GLIDE_MAPLE_PRINCIPAL` and `GLIDE_MAPLE_AGENT`. A configuration Glide cannot
+honour (a missing identity flag, an unreachable daemon, a profile that does
+not validate or verify, a mode the profile does not allow) refuses to start.
+
+## The protocol, from Glide's side
+
+```text
+gate verdict ─▶ classify ─▶ profile ─▶ intend ──grant──────────────────────────▶ redeem ─▶ run ─▶ report
+                                          └─approval_required─▶ user says yes ─▶ approve ─┘
+```
+
+| Step | Sent | Bound to |
+|---|---|---|
+| `intend` | tenant, principal, agent, session, profile, capability, target, `args_digest`, `pre_state_digest` | The SHA-256 of the line and its arguments; the SHA-256 of the frame the model saw. No pixels or text leave the machine |
+| `approve` | challenge, approver public key, Ed25519 signature over `maple-cap-v1/approve\n{intent}\n{challenge}\n{pre_state}\n{standing}` | Only after the user's own yes in this confirmation |
+| `redeem` | grant id, intent digest, current state digest | MAPLE refuses if the screen changed, the grant expired or was used, or the agent or principal was revoked |
+| `report` | outcome (`done`, `failed`, `interrupted`), post-state digest | The signed receipt is the evidence |
+
+Every failure is a denial: an unreachable daemon, a refusal, a timeout or a
+malformed answer stops the line. The user's Esc twice still wins; a redeemed
+line that a stop skipped is reported as `interrupted` so MAPLE does not hold
+it for reconciliation.
+
+## Approver key custody
+
+T1 (this tree): an Ed25519 key in `<data_dir>/maple-approver.key`, mode 0600,
+used only after the user answers yes. Anyone with the user's account can read
+it. T2 (planned): a platform authenticator (Secure Enclave on macOS, TPM on
+Windows) that signs only with user presence, in the app process rather than
+the brain.
+
+## Tests
+
+`tests/test_authority.py`: classification table; the research profile as a
+session policy; a property test that profiles only escalate; signed and
+tampered profiles; MAPLE grant, approval, refusal, unreachable, dry-run and
+no-authority paths against a scripted server; and two end-to-end runs against
+the real `maple-effectd` (fresh approval, signed receipt, witness checkpoint
+and offline verification; a screen change during the question; revocation on
+the admin socket). The end-to-end tests run when `../maple/target/debug/maple-effectd`
+or `MAPLE_EFFECTD` exists and are skipped otherwise.

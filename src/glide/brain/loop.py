@@ -1092,6 +1092,11 @@ class Brain:
         the gate's held keys before this line's finalize."""
         timing.dispatched_t = self.clock.now()
         timing.extra["skipped"] = "interrupted"
+        authority = getattr(self.gate, "authority", None)
+        if authority is not None and id(cmd) in authority.tickets:
+            # A redeemed MAPLE grant whose line never went out: report it as
+            # interrupted so it is not left awaiting reconciliation.
+            asyncio.ensure_future(authority.after(cmd, "stopped before it was sent"))
         if held is not None and held != self.gate.held:
             # finalize counted a hold (or a release) that never reached the OS.
             self.gate.held.clear()
@@ -1382,6 +1387,9 @@ class Brain:
         elif cmd.verb == "done":
             self._done_summary = cmd.args["text"] or "done"
 
+        authority = getattr(self.gate, "authority", None)
+        if authority is not None and frame is not None:
+            authority.observe(frame)
         if assessment is None:
             context = f"Task: {self.task}\nRecent: {'; '.join(self.confirmed[-4:])}"
             plan = self._plan(cmd)
@@ -1474,6 +1482,9 @@ class Brain:
                     self._skip_stopped(cmd, timing, held)
                     return
         timing.dispatched_t = res.posted_t if res.posted_t is not None else self.clock.now()
+        if authority is not None:
+            # The receipt for a MAPLE-granted line: what was sent, or why not.
+            await authority.after(cmd, res.error)
         if moves_focus(cmd):
             self._note_focus_moved()
         if res.error is None:

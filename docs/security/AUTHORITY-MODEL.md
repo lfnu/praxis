@@ -35,9 +35,12 @@ kinds of authority as separate grants that never stand in for each other.
 | Phase | Change |
 |---|---|
 | 2. Harden | Per-session observation ledger (what was captured, which provider got it); MCP clients get scoped grants (observe-only, interact, act) instead of one bearer token for everything |
-| 3. Integrate | Consequential actions are classified into Maple capability names (`external.send`, `payment.submit`, ...) before they reach the gate, so the same effect gets the same decision whatever button triggers it |
-| 4. Profiles | Profile capabilities become the allow-list for a session; profile confirmations are added to the floor; signatures are checked against trusted publisher keys |
+| 3. Integrate (preview shipped) | Consequential actions are classified into Maple capability names (`external.send`, `payment.submit`, ...) before they reach the gate, so the same effect gets the same decision whatever button triggers it |
+| 4. Profiles (session loading shipped) | Profile capabilities become the allow-list for a session; profile confirmations are added to the floor; signatures are checked against trusted publisher keys |
 | 5. Missions | When MAPLE is present, consequence authority comes from **Maple Guard** grants scoped to capability, target and effect, with Resonance approval for high-impact actions, and each grant and outcome is written to **WorldLine** as evidence |
+
+How phases 3 and 4 work today, and the MAPLE protocol behind them, is in
+[CONSEQUENCE-AUTHORITY.md](../ecosystem/CONSEQUENCE-AUTHORITY.md).
 
 ## Rules for anyone changing this
 

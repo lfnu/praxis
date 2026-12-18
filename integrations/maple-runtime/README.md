@@ -1,6 +1,10 @@
 # MAPLE Runtime integration
 
-**Status: Planned (roadmap phases 3–5).**
+**Status: consequence authority in preview; missions planned (roadmap phases 3–5).**
+
+Per-effect MAPLE grants already work: see
+[docs/ecosystem/CONSEQUENCE-AUTHORITY.md](../../docs/ecosystem/CONSEQUENCE-AUTHORITY.md)
+(`glide run --maple-socket ...`). What follows is the mission path built on it.
 
 When MAPLE is present, Glide can run multi-step, consequential work as
 **missions** with authority, evidence and recovery. The fast local path stays

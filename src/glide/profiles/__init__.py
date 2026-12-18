@@ -12,8 +12,9 @@ It declares; it is never trusted authority:
   cannot be smuggled in under a new name.
 
 Preview status: this module validates and explains profiles, and verifies
-detached Ed25519 signatures against a key the caller trusts. The brain does
-not load profiles into a session yet (roadmap phase 4).
+detached Ed25519 signatures against a key the caller trusts.
+`glide run --profile` loads one into a session through
+`glide.authority.session.SessionPolicy` (roadmap phase 4).
 
 Profiles are TOML (`*.glide.toml`, the same format as Glide's config) or JSON
 (`*.glide.json`); both map to the same JSON Schema

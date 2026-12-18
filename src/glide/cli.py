@@ -983,6 +983,27 @@ async def _run_async(args, cfg: Config) -> int:
         confirmations=cfg.confirmations and not getattr(args, "no_confirm", False),
         fast_path=cfg.risk_fast_path,
     )
+    from .authority import MapleError
+    from .authority.setup import from_args as authority_from_args
+    from .profiles import ProfileError
+
+    try:
+        gate.authority = authority_from_args(args, cfg.data_dir, "drive" if live else "dry-run")
+    except (MapleError, ProfileError) as exc:
+        out(f"refusing to start: {exc}")
+        capturer.stop()
+        tele.close()
+        return 2
+    if gate.authority is not None:
+        a = gate.authority
+        out(
+            f"authority: profile {a.policy.profile_id} ({a.policy.verification}), "
+            + (
+                f"MAPLE grants for {a.identity.tenant}/{a.identity.principal} as {a.identity.agent}"
+                if a.maple
+                else "no MAPLE"
+            )
+        )
     tasks = TaskStore(Path(cfg.data_dir) / "tasks.sqlite", session=tele.session_id)
     from .act.ax import element_chain
     from .act.focus import make_front_app
@@ -1494,6 +1515,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-confirm", action="store_true", help="never ask before sending, deleting, paying or entering credentials"
     )
     r.add_argument("--quiet", action="store_true", help="hide mapped OS events")
+    from .authority.setup import add_run_flags
+
+    add_run_flags(r)
     r.set_defaults(func=cmd_run)
 
     d = sub.add_parser("doctor", help="check permissions, keys and providers")
@@ -1583,6 +1607,9 @@ def build_parser() -> argparse.ArgumentParser:
     from .profiles import add_parser as add_profile_parser
 
     add_profile_parser(sub)  # glide profile validate|show|keygen|sign (docs/profiles/GLIDE-PROFILES.md)
+    from .authority.setup import add_parser as add_maple_parser
+
+    add_maple_parser(sub)  # glide maple enroll|status (docs/ecosystem/CONSEQUENCE-AUTHORITY.md)
 
     notes = sub.add_parser("notes", help="per-app notes: instructions the model follows in one app only")
     notes.add_argument("--config", help="TOML config path")

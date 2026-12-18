@@ -1891,6 +1891,10 @@ class SafetyGate:
         self.system_combos = WINDOWS_SYSTEM_COMBOS if self.platform == "windows" else []
         self.send_combos = WINDOWS_SEND_COMBOS if pc else SEND_COMBOS
         self.safe_combos = WINDOWS_SAFE_COMBOS if pc else SAFE_COMBOS
+        # Consequence authority (glide.authority.ConsequenceAuthority): the
+        # session's profile and, when configured, MAPLE grants. It can only
+        # escalate a verdict; None keeps the gate exactly as it was.
+        self.authority = None
 
     @property
     def typed_line(self) -> str:
@@ -2321,6 +2325,8 @@ class SafetyGate:
     async def finalize(self, cmd: Command, v: Verdict) -> Verdict:
         """Ask the user for confirmation in command order."""
         v = self.ordered_verdict(cmd, v)
+        if self.authority is not None:
+            v = await self.authority.before(cmd, v, self.live)
         if v.action == "confirm" and self.live:
             ok = False
             if self.confirm is not None:
@@ -2332,6 +2338,8 @@ class SafetyGate:
                 v.action, v.reason = "allow", v.reason + " (confirmed by user)"
             else:
                 v.action, v.reason = "deny", v.reason + " (not confirmed)"
+        if self.authority is not None:
+            v = await self.authority.settle(cmd, v)
         if v.action != "deny":
             if cmd.verb == "hold":
                 self.held.add(cmd.args["key"])
