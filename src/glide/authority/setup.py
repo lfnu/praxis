@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import uuid
 from pathlib import Path
@@ -41,6 +42,10 @@ def approver_path(data_dir: str) -> Path:
 
 def enclave_path(data_dir: str) -> Path:
     return Path(data_dir) / "maple-approver.se"
+
+
+def cert_path(data_dir: str) -> Path:
+    return Path(data_dir) / "maple-approver.cert.json"
 
 
 def load_approver(data_dir: str) -> ApproverKey | EnclaveApproverKey:
@@ -122,6 +127,18 @@ def add_parser(sub) -> None:
         help="generate the key inside this Mac's Secure Enclave (prints se-p256:...); it replaces the file key",
     )
     e.add_argument(
+        "--attest",
+        action="store_true",
+        help="with --enclave: run the enrollment ceremony through MAPLE (Hermon certifies, the witness "
+        "countersigns) and save the certificate; MAPLE refuses se-p256 keys without one",
+    )
+    e.add_argument("--maple-socket", default=os.environ.get("GLIDE_MAPLE_SOCKET"), help="maple-effectd agent socket")
+    e.add_argument(
+        "--hermon-token-file",
+        default=os.environ.get("GLIDE_HERMON_TOKEN_FILE"),
+        help="0600 file with your Hermon API key scoped to maple:effect:v1 (for --attest)",
+    )
+    e.add_argument(
         "--no-presence",
         action="store_true",
         help="with --enclave: do not require Touch ID or the password for each approval (automation only)",
@@ -145,6 +162,23 @@ def cmd_maple(args) -> int:
                     key = EnclaveApproverKey.create(se, cfg.data_dir, presence=not args.no_presence)
             else:
                 key = load_approver(cfg.data_dir)
+            if getattr(args, "attest", False):
+                if not getattr(args, "enclave", False):
+                    raise MapleError("--attest needs --enclave")
+                if not args.maple_socket or not args.hermon_token_file:
+                    raise MapleError("--attest needs --maple-socket and --hermon-token-file")
+                from .maple import attest
+
+                cert = attest(MapleClient(args.maple_socket), read_token(args.hermon_token_file), key)
+                out = cert_path(cfg.data_dir)
+                fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w") as f:
+                    json.dump(cert, f, indent=2, sort_keys=True)
+                print(key.public_hex)
+                print(f"certificate: {out}")
+                print("add to the principal in the MAPLE policy:")
+                print(json.dumps({"approver_keys": [key.public_hex], "approver_certs": [cert]}, sort_keys=True))
+                return 0
         except MapleError as exc:
             print(f"error: {exc}")
             return 1

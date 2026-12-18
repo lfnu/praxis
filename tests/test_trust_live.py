@@ -99,3 +99,58 @@ def test_live_flags_cannot_override_hermon():
     cfg = live()
     with pytest.raises(MapleError, match="Hermon says this session is principal 'alice'"):
         from_args(args(cfg, maple_principal="mallory"), cfg["data_dir"], "act")
+
+
+# --- attested approver keys (MAPLE-NEXUS-005 G2) -----------------------------
+
+
+def test_enrollment_bytes_match_maple_and_hermon():
+    import hashlib
+
+    from glide.authority.maple import canonical_json, enroll_pop_message
+
+    device = {"platform_uuid": "U", "model": "M", "helper_sha256": "0" * 64}
+    # The same pinned vector as hermon_auth::enroll and maple_kernel_effect::enrollment.
+    text = '{"helper_sha256":"' + "0" * 64 + '","model":"M","platform_uuid":"U"}'
+    assert canonical_json(device) == text.encode()
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    assert enroll_pop_message("c", "o", "u", "se-p256:k", device) == (
+        f"maple-approver-enroll-v1\nc\no\nu\nse-p256:k\n{digest}".encode()
+    )
+
+
+def test_attest_refuses_software_keys():
+    from glide.authority.maple import ApproverKey, MapleClient, attest
+
+    class Soft:
+        public_hex = "ab" * 32
+
+    with pytest.raises(MapleError, match="only Secure Enclave keys"):
+        attest(MapleClient("/tmp/none"), "hk_" + "a" * 64, Soft())
+    assert ApproverKey  # imported for the public surface
+
+
+def test_device_record_reads_this_mac():
+    import sys
+
+    from glide.authority.maple import device_record
+
+    if sys.platform != "darwin":
+        pytest.skip("macOS only")
+    d = device_record()
+    assert set(d) == {"platform_uuid", "model", "helper_sha256"}
+    assert len(d["helper_sha256"]) == 64
+
+
+def test_live_attested_enrollment():
+    """The real ceremony: Hermon's challenge, a proof by the Secure Enclave
+    key, Hermon's certificate, the witness's countersignature."""
+    cfg = live()
+    from glide.authority.maple import MapleClient, attest
+    from glide.authority.setup import load_approver
+
+    key = load_approver(cfg["data_dir"])
+    cert = attest(MapleClient(cfg["socket"]), read_token(cfg["token_file"]), key)
+    assert cert["body"]["approver_key"] == key.public_hex
+    assert cert["witness"]["sig"]
+    Path(cfg["out"]).with_suffix(".cert.json").write_text(json.dumps(cert))

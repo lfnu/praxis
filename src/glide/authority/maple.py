@@ -27,6 +27,70 @@ def approval_message(intent_digest: str, challenge: str, pre_state_digest: str, 
     return f"maple-cap-v1/approve\n{intent_digest}\n{challenge}\n{pre_state_digest}\n{int(standing_secs)}".encode()
 
 
+def canonical_json(value: Any) -> bytes:
+    """Keys sorted at every depth, no whitespace: the bytes MAPLE and Hermon
+    hash (maple_kernel_effect::codec::canonical)."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def device_record(helper_source: Path | None = None) -> dict[str, str]:
+    """What this Mac reports about itself at approver enrollment
+    (MAPLE-NEXUS-005 G2). Self-reported: Hermon records it, it cannot verify
+    it without Apple Managed Device Attestation."""
+    import hashlib
+    import re
+    import subprocess
+
+    src = helper_source or ENCLAVE_SOURCE
+    try:
+        io = subprocess.run(
+            ["ioreg", "-rd1", "-c", "IOPlatformExpertDevice"], capture_output=True, text=True, timeout=10
+        ).stdout
+        model = subprocess.run(["sysctl", "-n", "hw.model"], capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise MapleError(f"cannot read this Mac's identity: {exc}") from None
+    m = re.search(r'"IOPlatformUUID" = "([0-9A-F-]+)"', io)
+    if not m or not model:
+        raise MapleError("cannot read this Mac's platform UUID or model")
+    return {"platform_uuid": m.group(1), "model": model, "helper_sha256": hashlib.sha256(src.read_bytes()).hexdigest()}
+
+
+def enroll_pop_message(challenge: str, org: str, user: str, approver_key: str, device: dict[str, str]) -> bytes:
+    """The proof-of-possession bytes the new key signs. Must match
+    maple_kernel_effect::enrollment::pop_message and hermon_auth::enroll."""
+    import hashlib
+
+    digest = hashlib.sha256(canonical_json(device)).hexdigest()
+    return f"maple-approver-enroll-v1\n{challenge}\n{org}\n{user}\n{approver_key}\n{digest}".encode()
+
+
+def attest(client: "MapleClient", token: str, key: Any, device: dict[str, str] | None = None) -> dict[str, Any]:
+    """The enrollment ceremony (MAPLE-NEXUS-005 G2): Hermon issues a
+    single-use challenge for the user behind ``token``; the new key signs
+    the proof of possession (Touch ID when it needs presence); Hermon
+    certifies, MAPLE's witness countersigns, MAPLE ledgers it. Returns the
+    certificate to put in the policy next to the key."""
+    if not key.public_hex.startswith("se-p256:"):
+        raise MapleError("only Secure Enclave keys are attested; enroll with --enclave")
+    device = device or device_record()
+    begin = client.call({"op": "enroll_begin", "token": token})
+    msg = enroll_pop_message(begin["challenge"], begin["hermon_org"], begin["hermon_user"], key.public_hex, device)
+    r = client.call(
+        {
+            "op": "enroll",
+            "token": token,
+            "approver_key": key.public_hex,
+            "device": device,
+            "challenge": begin["challenge"],
+            "pop_sig": key.sign(msg),
+        }
+    )
+    cert = r.get("cert")
+    if not isinstance(cert, dict) or cert.get("body", {}).get("approver_key") != key.public_hex:
+        raise MapleError("MAPLE answered enroll without a certificate for this key")
+    return cert
+
+
 class MapleClient:
     def __init__(self, path: str | os.PathLike[str], timeout_s: float = 5.0):
         self.path = str(path)
