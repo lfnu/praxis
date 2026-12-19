@@ -2327,9 +2327,8 @@ class SafetyGate:
                         return f"{CLOSE_REASON}: {'+'.join(sorted(chord))}"
         return None
 
-    async def finalize(self, cmd: Command, v: Verdict) -> Verdict:
-        """Ask the user for confirmation in command order."""
-        v = self.ordered_verdict(cmd, v)
+    async def review(self, cmd, v: Verdict) -> Verdict:
+        """The shared human and CAP decision for lines and typed fixture effects."""
         if self.authority is not None:
             v = await self.authority.before(cmd, v, self.live)
         if v.action == "confirm" and self.live:
@@ -2345,6 +2344,12 @@ class SafetyGate:
                 v.action, v.reason = "deny", v.reason + " (not confirmed)"
         if self.authority is not None:
             v = await self.authority.settle(cmd, v)
+        return v
+
+    async def finalize(self, cmd: Command, v: Verdict) -> Verdict:
+        """Ask the user for confirmation in command order."""
+        v = self.ordered_verdict(cmd, v)
+        v = await self.review(cmd, v)
         if v.action != "deny":
             if cmd.verb == "hold":
                 self.held.add(cmd.args["key"])
