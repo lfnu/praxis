@@ -60,6 +60,20 @@ class LostReplyDesk(ReceivingDesk):
         raise ConnectionError("fixture dropped its reply after commit")
 
 
+def check_witness(home: Path, receipt: dict, verified: str) -> None:
+    """Require a fully witnessed ledger with exactly our one effect."""
+    entries = (home / "ledger.jsonl").read_text().splitlines()
+    count = len(entries)
+    if (
+        count != len((home / "cps.jsonl").read_text().splitlines())
+        or sum(json.loads(entry) == receipt for entry in entries) != 1
+    ):
+        raise RuntimeError("receipt does not match the witnessed ledger")
+    # Match the entire pinned CLI response. A substring would accept 11 receipts.
+    if verified != f"ok: {count} entries, 1 receipts, {count} covered by witness checkpoints":
+        raise RuntimeError("unexpected receipt count or incomplete witness coverage")
+
+
 async def execute(args, desk, plan, stop, report):
     trust, stack = trust_fixture()
     try:
@@ -143,14 +157,7 @@ async def execute(args, desk, plan, stop, report):
             text=True,
             timeout=10,
         ).strip()
-        entries = (h / "ledger.jsonl").read_text().splitlines()
-        if (
-            len(entries) != len((h / "cps.jsonl").read_text().splitlines())
-            or sum(json.loads(entry) == receipt for entry in entries) != 1
-        ):
-            raise RuntimeError("receipt does not match the witnessed ledger")
-        if "1 receipts" not in verified:
-            raise RuntimeError("unexpected receipt count")
+        check_witness(h, receipt, verified)
         report.update(
             status="verified",
             restart="reconciled in fresh read-only process",

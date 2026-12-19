@@ -267,3 +267,24 @@ def test_missing_receipt_never_triggers_a_second_write(receipt):
     assert desk.reconcile(plan)
     with pytest.raises(Stale):
         asyncio.run(desk.apply(plan, a, yes, stop))
+
+
+def test_witness_requires_single_matching_receipt_and_full_coverage(tmp_path, monkeypatch):
+    import runpy
+
+    monkeypatch.setenv("TRUST_ROOT", str(ROOT.parent))
+    monkeypatch.setenv("TRUST_WORK", str(tmp_path))
+    check = runpy.run_path(str(ROOT / "scripts/stock_demo.py"))["check_witness"]
+    receipt = {"id": "approved"}
+    (tmp_path / "ledger.jsonl").write_text('{}\n{"id":"approved"}\n')
+    (tmp_path / "cps.jsonl").write_text("{}\n{}\n")
+    valid = "ok: 2 entries, 1 receipts, 2 covered by witness checkpoints"
+    check(tmp_path, receipt, valid)
+    for bad in (valid.replace("1 receipts", "11 receipts"), valid.replace("2 covered", "1 covered")):
+        with pytest.raises(RuntimeError):
+            check(tmp_path, receipt, bad)
+    with pytest.raises(RuntimeError):
+        check(tmp_path, {"id": "unrelated"}, valid)
+    (tmp_path / "cps.jsonl").write_text("{}\n")
+    with pytest.raises(RuntimeError):
+        check(tmp_path, receipt, valid)
