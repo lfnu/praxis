@@ -37,6 +37,7 @@ def escalate(v: Verdict, action: str, why: str, note: bool = False) -> Verdict:
 @dataclass
 class SessionPolicy:
     profile_id: str = "none"
+    provider_policy: str = "any"
     capabilities: frozenset[str] = frozenset()
     denied: frozenset[str] = frozenset()
     always_confirm: frozenset[str] = field(default_factory=lambda: frozenset(profiles.SAFETY_FLOOR))
@@ -61,6 +62,7 @@ class SessionPolicy:
         eff = profiles.effective_policy(report.profile)
         return cls(
             profile_id=f"{eff['id']}@{eff['version']}",
+            provider_policy=report.profile.get("intelligence", {}).get("providerPolicy", "any"),
             capabilities=frozenset(eff["capabilities"]),
             denied=frozenset(eff["denied"]),
             always_confirm=frozenset(eff["alwaysConfirm"]) | frozenset(profiles.SAFETY_FLOOR),
@@ -69,6 +71,21 @@ class SessionPolicy:
             deny_by_default=bool(report.profile.get("authority", {}).get("denyByDefault", True)),
             verification=status,
         )
+
+    def check_routes(self, cfg, voice: bool = False) -> None:
+        from ..safety.egress import is_local, stt_is_local
+
+        if self.provider_policy not in ("hermon-only", "local-only"):
+            return
+        for kind, spec in (("provider", cfg.provider), ("decider", cfg.decider)):
+            if self.provider_policy == "hermon-only":
+                allowed = spec == ("hermon:qwen3:0.6b" if kind == "provider" else "structured:hermon:qwen3:0.6b")
+            else:
+                allowed = is_local(kind, spec, cfg)
+            if not allowed:
+                raise profiles.ProfileError(f"{kind} conflicts with {self.provider_policy}")
+        if voice and (self.provider_policy == "hermon-only" or not stt_is_local(cfg.stt, cfg)):
+            raise profiles.ProfileError("speech route conflicts with the profile")
 
     def check_mode(self, mode: str) -> str | None:
         if mode not in self.allowed_modes:

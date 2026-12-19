@@ -1252,6 +1252,16 @@ async def _voice_start(args, cfg: Config, decider, brain, out):
 
 def cmd_run(args) -> int:
     cfg = _config_from_args(args)
+    if args.profile:
+        from . import profiles
+        from .authority import SessionPolicy
+
+        try:
+            policy = SessionPolicy.from_profile(args.profile, profiles._trusted(args.trusted_key) or None)
+            policy.check_routes(cfg, bool(args.voice or args.voice_file))
+        except profiles.ProfileError as exc:
+            print(f"Profile refused the session. {exc}", file=sys.stderr)
+            return 2
     # A blank path is falsy below and would quietly fall back to the mic or --text.
     if args.voice_file is not None and not args.voice_file.strip():
         print("error: --voice-file requires a nonblank WAV path", file=sys.stderr)

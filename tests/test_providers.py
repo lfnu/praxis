@@ -481,3 +481,49 @@ def test_anthropic_reports_invalid_text_delta_as_a_provider_error(mock, monkeypa
     with pytest.raises(ProviderError, match="invalid content block delta"):
         collect(provider, images=())
     assert provider.timing.done_at is None
+
+
+def test_hermon_local_stream_and_modality_limits(monkeypatch):
+    from types import SimpleNamespace
+    from glide.providers import hermon
+    from glide.safety.egress import is_local
+
+    class Local:
+        def generate(self, messages, **kwargs):
+            assert kwargs["max_tokens"] == 256
+            assert messages[1]["content"] == "do it"
+            kwargs["on_delta"]("first")
+            kwargs["on_delta"](" second")
+            return "", {"metrics": {"usage": {"inputTokens": 15, "outputTokens": 2}}}
+
+    monkeypatch.setattr(
+        hermon, "local_sdk", lambda _: SimpleNamespace(Gateway=lambda *_: Local(), GatewayError=ValueError)
+    )
+    for name in ("SDK", "PROVIDER", "MODEL"):
+        monkeypatch.setenv("GLIDE_HERMON_" + name, "unused")
+    provider = get_provider("hermon:qwen3:0.6b")
+    assert is_local("provider", provider.name, Config())
+
+    async def generate(**kw):
+        return [x async for x in provider.stream(MSGS, max_tokens=800, **kw)]
+
+    assert asyncio.run(generate()) == ["first", " second"]
+    assert provider.timing.output_tokens == 2
+    with pytest.raises(ProviderError):
+        asyncio.run(generate(images=[FRAME]))
+    with pytest.raises(ProviderError):
+        get_provider("hermon:vision")
+
+
+def test_hermon_profile_blocks_cloud_and_speech():
+    from glide.authority import SessionPolicy
+    from glide.profiles import ProfileError
+
+    p = SessionPolicy(provider_policy="hermon-only")
+    cfg = Config(provider="hermon:qwen3:0.6b", decider="structured:hermon:qwen3:0.6b")
+    p.check_routes(cfg)
+    with pytest.raises(ProfileError):
+        p.check_routes(cfg, True)
+    cfg.decider = "openai:x"
+    with pytest.raises(ProfileError):
+        p.check_routes(cfg)
