@@ -17,3 +17,8 @@ This series records the NEXUS-001 source preview. The [engineering ledger](../..
 - [GLA-013 · Cross-platform clients and SDK](GLA-013.md) · experimental
 - [GLA-014 · Evaluation and qualification](GLA-014.md) · experimental
 - [GLA-015 · Product, deployment and release gates](GLA-015.md) · blocked
+
+## Decision and adoption
+
+- [ADR-001 · Desktop protocol and the managed fixture](ADR-001.md)
+- [Setup and migration](MIGRATION.md)
