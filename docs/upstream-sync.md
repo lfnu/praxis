@@ -21,3 +21,9 @@ git log --oneline HEAD..upstream/main
 2. Translate relevant changes across the Python, Swift and Rust names. Keep the Praxis bundle IDs, runtime directories, signing keys, profile schema, installer URLs and update feed. Preserve LFNU’s lab, ATHENA preview, university examples and visual identity.
 3. Run `make test-brain test-clients test-protocol` and `make test-macos` on a Mac. For gate changes run `make test-gate-parity test-lines-parity`. Verify the local lab using `node --test tests/lab.test.cjs`. Review both parents and the resulting diff before updating `origin/main`.
 4. Contribute shared fixes from a separate Glide checkout in Glide’s own namespace. Retain MIT notices and keep university data out of fixtures. Avoid replacing either project’s main branch with the other’s tree.
+
+## Reviewed baseline
+
+[Glide 24354fc](https://github.com/mapleaiorg/glide/commit/24354fc) includes the shared Guide prompts, Dry-run fallback, launch checks across all three product names and installer validation. Praxis already carries those behaviors under its own identifiers. The integration retains the LFNU palette, book mark, university profiles, lab, product version, installer identities and release destinations.
+
+To check for later changes, fetch upstream and run `git log --oneline HEAD..upstream/main`. Immediately after this sync the list should be empty.
