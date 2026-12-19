@@ -82,3 +82,40 @@ def test_roles_follow_rust_wire_classes_even_on_newer_hosts():
     assert _clean_role("AX\u1c89\u1c8aB") == "AX B"
     assert _clean_role("AXTex\u200btField") == "AXTextField"
     assert _clean_role("AXΣΑΣ") == "AXΣΑΣ"
+
+
+@pytest.mark.parametrize("route", ["mcp", "live", "insert", "instant", "routine"])
+def test_managed_sessions_stop_before_client_delivery(tmp_path, monkeypatch, route):
+    from glide.providers.fake import FakeProvider
+    from test_routines import app, send_plan
+
+    as_brain_host(monkeypatch, "macos")
+    monkeypatch.setenv("GLIDE_MAPLE_SOCKET", "/fixture-no-authority")
+
+    async def exercise():
+        async with app(tmp_path, monkeypatch, mode="background") as client:
+            session = client.session
+            session.platform = "macos"
+            if route in ("mcp", "live", "insert"):
+                monkeypatch.setattr("glide.server.session.get_provider", lambda *_: FakeProvider())
+            if route in ("mcp", "live"):
+                for case in CASES:
+                    lines = [case["line"]]
+                    if route == "mcp":
+                        await session.call("act", lines=lines)
+                    else:
+                        await session.live_act(lines)
+            elif route == "insert":
+                await session.insert_answer("synthetic")
+                if session.job:
+                    await session.job
+            elif route == "instant":
+                await client.ask("scroll down")
+            else:
+                await client.register(send_plan())
+                await client.ask()
+            denials = [event for event in client.data("computer.safety.finished") if event.get("outcome") == "block"]
+            assert len(denials) == (len(CASES) if route in ("mcp", "live") else 1)
+            assert not client.commands and not session.acted and not client.data("confirm.request")
+
+    asyncio.run(exercise())
