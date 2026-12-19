@@ -81,6 +81,9 @@ def classify(cmd: Command, verdict: Verdict) -> Effect | None:
         if cmd.verb == "release" and key not in {"mouse", "all"}:
             return None
         if cmd.verb not in {
+            "move",
+            "scroll",
+            "el_focus",
             "click",
             "double",
             "drag",

@@ -477,6 +477,7 @@ public struct FrameMeta: Codable, Equatable, Sendable {
 // MARK: - Typed payloads (brain -> client)
 
 public struct SessionCreated: Codable, Equatable, Sendable {
+    public var operation_contract: String? = nil
     public var routines: Bool? = nil
     public var session: String
     public var brain: String?

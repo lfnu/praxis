@@ -179,13 +179,17 @@ public final class ClientSession {
     var lastFocus: (role: String, title: String, context: String)?
     var lastFocusAfter: String?  // the last command run when `lastFocus` was read
     var lastRanCmd: String?  // cmd_id of the last command this client finished
-    var seenCmds = SeenCommands()  // each cmd_id runs once per session
+    var seenCmds = SeenCommands(capacity: 65_536, evict: false)  // each cmd_id runs once per session
     var readingFocus = false
     var stateTimer: Timer?
     /// The brain answered session.created and, for the brain the app
     /// started, proved it holds the owner token. Until then nothing leaves
     /// this client but session.create, and nothing the brain sends runs.
     var brainVerified = false
+    // Neither a peer nor a subsequent mode switch can relax a local requirement.
+    private(set) var managedOperations = ProcessInfo.processInfo.environment.keys.contains {
+        $0.hasPrefix("GLIDE_MAPLE_") || $0 == "GLIDE_HERMON_TOKEN_FILE"
+    }
     /// The owner proof the brain must send back (nil: no owner token, any brain).
     var expectedBrainProof: String?
     /// Events, frames, audio and state may go to the brain, and its events
@@ -262,6 +266,8 @@ public final class ClientSession {
     /// What this client tells the brain it can do.
     var capabilities: [String] {
         var c = Glide.capabilities
+        c.append("operation.v1")
+        if managedOperations { c.append("operation.v1.managed") }
         if overlay != nil {
             c.append("draw")
             if config.drawingsVisible && config.captureMode == .screen && !config.isPrivate { c.append("draw.visible") }
@@ -382,6 +388,14 @@ public final class ClientSession {
                 return false
             }
         }
+        guard c.operation_contract == "managed/v1" ||
+                (!managedOperations && (c.operation_contract == nil || c.operation_contract == "local/v1")) else {
+            events.log("incompatible desktop operation contract")
+            events.disconnected(Self.unverifiedBrain)
+            close()
+            return false
+        }
+        managedOperations = c.operation_contract == "managed/v1"
         brainVerified = true
         if config.captureEnabled {
             startCapture()
@@ -914,7 +928,7 @@ public final class ClientSession {
                 events.label(l)
             }
         case EventType.commands:
-            guard !takeoverPending else { return }  // old commands may still be in flight
+            guard brainVerified, !takeoverPending else { return }  // old commands may still be in flight
             if let c = try? env.payload(CommandsEvent.self) {
                 // A command delivered again never runs twice; the brain
                 // already has (or will get) the first run's result.
@@ -1207,6 +1221,12 @@ public final class ClientSession {
         let cmd = queue.removeFirst()
         inFlight = cmd
         busy = true
+        // Refuse at the last common point before Insert, AX, clipboard and input.
+        // A raw command cannot supply a grant, even from a verified brain.
+        if managedOperations && (config.mode != .dryRun || (cmd.mode ?? "dry-run") != "dry-run") {
+            finish(cmd, ExecOutcome(ok: false, error: "managed_input_requires_verified_operation", via: "none"))
+            return
+        }
         // An Insert's `type` line, checked before any backend is picked.
         if insertPending, case .type? = CommandParser.parse(cmd.line)?.command {
             insertPending = false

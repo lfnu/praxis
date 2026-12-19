@@ -1,0 +1,71 @@
+"""Cross-client refusal corpus with no screen, real input or authority service."""
+
+import asyncio
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+from brain_host import as_brain_host
+
+from glide.authority import MapleError
+from glide.authority.setup import from_args
+from glide.commands import parse_line
+from glide.config import Config
+from glide.safety.gate import Verdict
+from glide.server.dispatch import WireGate, WireSink
+from glide.server.session import Session
+
+CASES = json.loads((Path(__file__).parents[1] / "protocol/managed-refusals.v1.json").read_text())
+
+
+@pytest.mark.parametrize("managed_here", [True, False])
+@pytest.mark.parametrize("platform", ["macos", "windows", "linux"])
+def test_managed_input_has_two_independent_refusals(managed_here, monkeypatch, tmp_path, platform):
+    as_brain_host(monkeypatch, platform)
+    if managed_here:
+        monkeypatch.setenv("GLIDE_MAPLE_SOCKET", "")
+    caps = ["operation.v1"] if managed_here else ["operation.v1", "operation.v1.managed"]
+
+    async def exercise():
+        session = Session(Config(provider="fake:demo", decider="fake", data_dir=str(tmp_path)))
+        session.emit = AsyncMock()
+        session.request = AsyncMock(side_effect=AssertionError("command reached wire"))
+        try:
+            await session.create({"platform": platform, "capabilities": caps, "modes": ["dry-run"], "mode": "dry-run"})
+            assert session.emit.await_args_list[0].kwargs["operation_contract"] == "managed/v1"
+            session.mode = "background"
+            monkeypatch.delenv("GLIDE_MAPLE_SOCKET", raising=False)
+            gate = WireGate(session, None)
+            sink = WireSink(session)
+            for case in CASES:
+                session.cmd_id = case["cmd_id"]
+                cmd = parse_line(case["line"], elements={2: {"role": "AXButton", "title": "Synthetic"}})
+                result = await gate.finalize(cmd, Verdict("allow"))
+                assert result.action == "deny" and "identity" in result.reason
+                for session.local in (True, False):
+                    assert (await sink.execute(cmd, None)).error == "managed_input_requires_verified_operation"
+            session.request.assert_not_awaited()
+        finally:
+            session.tasks.close()
+
+    asyncio.run(exercise())
+
+
+def test_partial_managed_configuration_cannot_downgrade_cli(monkeypatch, tmp_path):
+    monkeypatch.setenv("GLIDE_HERMON_TOKEN_FILE", "")
+    with pytest.raises(MapleError, match="managed environment"):
+        from_args(SimpleNamespace(), str(tmp_path), "drive")
+
+
+def test_cli_corpus_requires_redeemed_ticket_before_input():
+    from glide.authority import ConsequenceAuthority, Identity
+
+    for case in CASES:
+        cmd = parse_line(case["line"], elements={2: {"role": "AXButton", "title": "Synthetic"}})
+        authority = ConsequenceAuthority(maple=SimpleNamespace())
+        assert asyncio.run(authority.before(cmd, Verdict("allow"), live=True)).action == "deny"
+        authority.identity = Identity("t", "user", "agent", "s")
+        with pytest.raises(MapleError, match="missing redeemed"):
+            authority.begin_dispatch(cmd)

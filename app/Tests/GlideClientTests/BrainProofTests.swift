@@ -160,3 +160,31 @@ import Testing
         #expect(note.contains("port 8765") && note.contains("Start the brain automatically"))
     }
 }
+
+extension BrainProofTests {
+    @Test func managedCommandsAreRejectedBeforeBackendSelection() throws {
+        let (s, _) = session(owner: false)
+        defer { s.close() }
+        var results: [ExecOutcome] = []
+        s.events.commandDone = { _, out in results.append(out) }
+        s.handle(Envelope(type: EventType.sessionCreated, ts: 0,
+                          data: ["session": "s", "brain": "fake", "operation_contract": "managed/v1"]))
+        #expect(s.brainVerified && s.managedOperations)
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("protocol/managed-refusals.v1.json"))
+        for command in try JSONDecoder().decode([JSONValue].self, from: data) {
+            s.handle(Envelope(type: EventType.commands, ts: 1, data: ["cmds": [command]]))
+        }
+        #expect(results.count == 7)
+        #expect(results.allSatisfy { !$0.ok && $0.error == "managed_input_requires_verified_operation" && $0.via == "none" })
+        s.handle(created(proof: nil))
+        #expect(s.managedOperations)
+    }
+
+    @Test func fullSessionDoesNotRecycleCommandIdentifiers() {
+        var seen = SeenCommands(capacity: 2, evict: false)
+        let results = ["a", "b", "c", "a"].map { seen.take($0) }
+        #expect(results == [true, true, false, false])
+    }
+}

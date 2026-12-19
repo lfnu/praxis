@@ -80,6 +80,7 @@ class Ticket:
     standing_secs: int = 0
     grant: dict[str, Any] | None = None
     redeemed: bool = False
+    dispatched: bool = False
 
 
 @dataclass
@@ -178,6 +179,31 @@ class ConsequenceAuthority:
                 g.get(k) != ticket.intent[k] for k in ("tenant", "principal", "agent", "capability", "target")
             ):
                 raise MapleError("grant for a different intent")
+
+    def begin_dispatch(self, cmd: Command | Operation) -> None:
+        """Consume the local permission synchronously immediately before execution.
+
+        check() is also used during approval, when no grant may exist yet.
+        Only this stricter boundary can transition a ticket to dispatched.
+        """
+        ticket = self.tickets.get(id(cmd))
+        if ticket is None and isinstance(cmd, Command):
+            if self.maple is None and self.identity is None:
+                return  # Local profile, no managed transport.
+            if cmd.verb == "release" or classify(cmd, Verdict("allow")) is None:
+                return  # In particular, never prevent emergency key release.
+        if not self.maple or not self.identity or not ticket or not ticket.redeemed or not ticket.grant:
+            raise MapleError("missing redeemed grant")
+        if ticket.dispatched:
+            raise MapleError("replayed dispatch")
+        if (
+            any(ticket.intent.get(k) != v for k, v in self.identity.fields().items())
+            or ticket.intent.get("binding") != self.identity.binding
+            or ticket.intent.get("profile") != self.policy.profile_id
+        ):
+            raise MapleError("dispatch identity changed")
+        self.check(cmd)
+        ticket.dispatched = True
 
     async def settle(self, cmd: Command | Operation, v: Verdict) -> Verdict:
         """After the user answered: approve with the user's key, then redeem

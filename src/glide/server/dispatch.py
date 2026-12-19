@@ -12,6 +12,7 @@ from .. import draw
 from ..act.quartz import DryRunBackend
 from ..act.executor import Executor, ExecResult
 from ..brain.loop import STOPPED_BEFORE_SEND, Brain
+from ..authority.contract import managed_wire
 from ..clock import ActionTiming
 from ..commands import COORD_VERBS, ELEMENT_REF_VERBS, GUIDE_VERBS, MUTATING, Command, describe_command, parse_line
 from ..elements import _clean_text
@@ -123,7 +124,7 @@ class WireGate(SafetyGate):
         self.s = session
         # A wire session has no authenticated CAP binding yet. Never silently
         # downgrade a managed deployment to local execution.
-        self.requires_maple = any(k.startswith("GLIDE_MAPLE_") or k == "GLIDE_HERMON_TOKEN_FILE" for k in os.environ)
+        self.requires_maple = managed_wire(session)
         cfg = session.cfg
         live = session.mode != "dry-run"
         super().__init__(
@@ -194,7 +195,7 @@ class WireGate(SafetyGate):
 
     async def finalize(self, cmd, v):
         v = self.ordered_verdict(cmd, v)
-        if self.live and self.requires_maple and self.authority is None and cmd.verb in MUTATING:
+        if self.live and self.requires_maple and cmd.verb in MUTATING | {"move"}:
             from ..safety.gate import Verdict
 
             v = Verdict("deny", "managed wire session has no MAPLE identity binding")
@@ -279,6 +280,10 @@ class WireSink(Executor):
 
     async def execute(self, cmd, frame):
         s = self.s
+        # A second check covers direct MCP, routine and instant execution,
+        # mode changes and the in-process sink before any native side effect.
+        if s.mode != "dry-run" and managed_wire(s) and cmd.verb in MUTATING | {"move"}:
+            return ExecResult(cmd, error="managed_input_requires_verified_operation")
         if self.scripted and not s.scripted_ok(s.mode):
             return ExecResult(cmd, error="dry_run_only")
         if s.mode == "guide" and cmd.verb not in GUIDE_VERBS:

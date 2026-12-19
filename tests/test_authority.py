@@ -567,3 +567,25 @@ def test_managed_wire_refuses_before_dispatch(monkeypatch):
         assert v.action == "deny" and "identity" in v.reason
     finally:
         s.tasks.close()
+
+
+def test_boundary_consumes_grant_only_once(tmp_path):
+    fake = FakeMaple("grant")
+    try:
+        authority = authority_for(fake, tmp_path)
+        gate, _ = gate_with(authority)
+        c = cmd("click 2 4")
+        assert run(gate.finalize(c, Verdict("allow"))).action == "allow"
+        who = authority.identity
+        authority.identity = Identity("acme", "alice", "glide@test", "other-session")
+        with pytest.raises(MapleError, match="identity changed"):
+            authority.begin_dispatch(c)
+        authority.identity = who
+        authority.begin_dispatch(c)
+        with pytest.raises(MapleError, match="replayed"):
+            authority.begin_dispatch(c)
+        run(authority.after(c, None))
+        with pytest.raises(MapleError, match="missing redeemed"):
+            authority.begin_dispatch(c)
+    finally:
+        fake.close()

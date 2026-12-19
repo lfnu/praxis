@@ -269,7 +269,7 @@ class ReceivingDesk:
             ticket = authority.tickets.get(id(op))
             if answer.action != "allow" or not ticket or not ticket.redeemed or not ticket.grant:
                 raise PermissionError(answer.reason)
-            authority.check(op)
+            authority.begin_dispatch(op)
             try:
                 self._commit(plan, ticket.grant["grant_id"], stop)
             except ConnectionError:

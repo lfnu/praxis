@@ -1469,7 +1469,8 @@ class Brain:
             from ..authority import MapleError
 
             try:
-                authority.check(cmd)
+                if self.gate.live:
+                    authority.begin_dispatch(cmd)
             except MapleError as exc:
                 refocus_error = f"stopped before send: {exc}"
         if refocus_error:

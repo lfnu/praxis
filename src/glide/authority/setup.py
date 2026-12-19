@@ -8,6 +8,7 @@ import os
 import uuid
 from pathlib import Path
 
+from .contract import managed_environment
 from .. import profiles
 from . import ApproverKey, ConsequenceAuthority, EnclaveApproverKey, Identity, MapleClient, MapleError, SessionPolicy
 
@@ -77,6 +78,8 @@ def from_args(args, data_dir: str, mode: str) -> ConsequenceAuthority | None:
     socket_path = getattr(args, "maple_socket", None)
     if socket_path is not None and not socket_path:
         raise MapleError("empty MAPLE socket")
+    if not socket_path and managed_environment():
+        raise MapleError("managed environment requires --maple-socket")
     if not socket_path and any(
         getattr(args, k, None) for k in ("maple_tenant", "maple_principal", "maple_agent", "hermon_token_file")
     ):
