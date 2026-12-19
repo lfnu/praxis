@@ -436,6 +436,7 @@ class Brain:
         # None = no tables here, coordinates only.
         self.elements = elements
         self.table = None  # the table shown to the model this turn
+        self.world = None  # initialized only for authority-bound sessions
         # Where the pointer and keyboard focus will be once the lines assessed
         # so far have run (safety gate targets, `_plan`), and where the
         # held mouse button went down.
@@ -1389,7 +1390,16 @@ class Brain:
 
         authority = getattr(self.gate, "authority", None)
         if authority is not None:
+            from ..world import DigitalWorld, Stale
+
+            if self.world is None:
+                self.world = DigitalWorld(clock=self.clock.now)
             authority.observe(frame)
+            if frame is not None:
+                try:
+                    self.world.observe(frame, self.table, self._plan_app)
+                except Stale:
+                    authority.state = ""
 
             def fresh_state():
                 from ..authority import sha256_hex
