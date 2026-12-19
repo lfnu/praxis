@@ -14,6 +14,8 @@ public struct SessionConfig {
     /// the brain's own settings decide and this client can only be stricter.
     public var ownerToken: String?
     public var targetApp: String?
+    /// Opt-in for one already focused AX control. A changed document must be previewed again.
+    public var documentBinding: DocumentBinding?
     /// `screen` (default): stream the whole display. `app`: Private mode.
     public var captureMode: CaptureMode = .defaultMode
     /// Ask before sending, deleting, paying or entering credentials. Off: ask
@@ -41,7 +43,9 @@ public struct SessionConfig {
     public var interruptOnUserInput: Bool? = nil
     /// Guide never acts, so the user's own clicks (following the pointer)
     /// never stop it.
-    public var interruptsOnInput: Bool { interruptOnUserInput ?? (mode != .background && mode != .guide) }
+    public var interruptsOnInput: Bool {
+        documentBinding != nil || (interruptOnUserInput ?? (mode != .background && mode != .guide))
+    }
     /// How much pointer motion counts as a takeover (Settings > Safety).
     /// Applies in Drive and Dry-run; Background keeps Standard.
     public var pointerTolerance: PointerTolerance = .standard
@@ -216,6 +220,7 @@ public final class ClientSession {
         speakLive = config.speakLive
         self.overlay = overlay
         executor = Executor(mode: config.mode, targetApp: config.targetApp, clock: clock)
+        executor.documentBinding = config.documentBinding
         executor.restrictClicksToTarget = config.captureMode.restrictsClicks(targetApp: config.targetApp)
         simulation.targetApp = config.targetApp  // element commands check the target even in dry-run
         connection = BrainConnection(url: config.brainURL)
@@ -1310,6 +1315,7 @@ public final class ClientSession {
     func runElement(_ cmd: WireCommand, _ command: Command, backend: Executor, ticket: UUID) {
         guard let ref = cmd.element, ref.n == command.element, let entry = tables.lookup(table: ref.table, n: ref.n) else {
             // An unknown or dropped table: the brain replans on a newer one.
+            backend.documentBinding?.cancel()
             finish(cmd, ExecOutcome(ok: false, error: "stale_target", via: "none"))
             return
         }
@@ -1382,6 +1388,7 @@ public final class ClientSession {
 
     /// Cancel pending work, release held input, tell the brain.
     func halt(nack scope: NackScope?) {
+        executor.documentBinding?.cancel()
         let interruptPlan = scope == .userInput && config.interruptsOnInput && planning && !takeoverPending
         planning = false
         overlay?.model.cancelPreview()  // nothing previewed runs after a stop
