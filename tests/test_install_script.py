@@ -211,6 +211,15 @@ def test_linux_good_hash_installs_the_appimage(tmp_path, linux_release):
     assert not leftovers(tmp_path)
 
 
+def test_empty_download_is_refused_even_with_matching_hash(tmp_path, linux_release):
+    (linux_release / APPIMAGE).write_bytes(b"")
+    write_sums(linux_release, {APPIMAGE: sha256(linux_release / APPIMAGE)})
+    dest = tmp_path / "bin"
+    r = run(tmp_path, linux_release, dest, PRAXIS_OS="Linux", PRAXIS_ARCH="x86_64")
+    assert r.returncode != 0 and "could not download" in r.stderr
+    assert not (dest / "praxis").exists() and not leftovers(tmp_path)
+
+
 def test_linux_bad_hash_installs_nothing(tmp_path, linux_release):
     write_sums(linux_release, {APPIMAGE: "f" * 64})
     dest = tmp_path / "bin"

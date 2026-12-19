@@ -1,5 +1,11 @@
 # Release notes
 
+## Unreleased
+
+- Mac connections without a mode and requests for Drive without consent fall back to Dry-run.
+- The planner checks Guide before processing any learning request, including routine replay.
+- The [teaching guide](docs/README.md) and [brand kit](docs/brand/BRAND.md) include a practice exercise, wordmarks and presentation artwork.
+
 ## 0.1.0 · 19 December 2026 · Source preview
 
 LFNU Praxis starts a new version line from MapleAI Glide at `ad29d84`. See [NOTICE](NOTICE.md) for the upstream history.

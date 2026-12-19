@@ -415,3 +415,12 @@ def test_learning_request_cannot_replay_into_acting_mode():
             assert session.current is None
 
     asyncio.run(check())
+
+
+@pytest.mark.parametrize("text", ["/learn hint submit", "/learn unknown"])
+def test_direct_planner_cannot_replay_learning_in_an_acting_mode(text):
+    brain, rec = guide_brain("press return\n")
+    brain.cfg.guide = False
+    result = asyncio.run(brain.run(text))
+    assert result.status == "error"
+    assert not brain.provider.calls and not rec.seen

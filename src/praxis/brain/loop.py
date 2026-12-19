@@ -2363,6 +2363,14 @@ class Brain:
         return acting() if not self.cfg.dry_run and not self.cfg.guide else nullcontext()
 
     async def _run(self, task: str) -> RunResult:
+        # Terminal tasks and routine replays can enter the planner without Session.start.
+        from ..learning import stage
+
+        try:
+            if stage(task) and not self.cfg.guide:
+                return RunResult("error", error="Learning Mode needs Guide. Select Guide and try again.")
+        except ValueError as exc:
+            return RunResult("error", error=str(exc))
         self.task = task
         start = self.clock.now()
         if self.tasks.active() is None:

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="LFNU Praxis">
+
+<defs>
+<radialGradient id="sky" cx=".77" cy=".47" r=".65">
+<stop stop-color="#155260"/><stop offset=".84" stop-color="#10253c"/></radialGradient>
+<linearGradient id="flow"><stop stop-color="#10253c"/><stop offset=".5" stop-color="#52e1c5"/><stop offset=".82" stop-color="#ffca65"/><stop offset="1" stop-color="#52e1c5"/></linearGradient>
+<pattern id="points" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.1" fill="#f7f8f3" opacity=".17"/></pattern>
+</defs>
+<rect width="1280" height="640" fill="url(#sky)"/>
+<rect x="640" width="640" height="640" fill="url(#points)"/>
+<g fill="none"><path d="M505 700 Q627 118 1025 477 Q1237 267 1370 260" stroke="url(#flow)" stroke-width="2" opacity="0.25"/>
+<path d="M511 700 Q631 128 1025 486 Q1237 277 1370 266" stroke="url(#flow)" stroke-width="1" opacity="0.2636842105263158"/>
+<path d="M517 700 Q635 138 1025 495 Q1237 287 1370 272" stroke="url(#flow)" stroke-width="1" opacity="0.2773684210526316"/>
+<path d="M523 700 Q639 148 1025 504 Q1237 297 1370 278" stroke="url(#flow)" stroke-width="1" opacity="0.29105263157894734"/>
+<path d="M529 700 Q643 158 1025 513 Q1237 307 1370 284" stroke="url(#flow)" stroke-width="1" opacity="0.30473684210526314"/>
+<path d="M535 700 Q647 168 1025 522 Q1237 317 1370 290" stroke="url(#flow)" stroke-width="1" opacity="0.31842105263157894"/>
+<path d="M541 700 Q651 178 1025 531 Q1237 327 1370 296" stroke="url(#flow)" stroke-width="1" opacity="0.33210526315789474"/>
+<path d="M547 700 Q655 188 1025 540 Q1237 337 1370 302" stroke="url(#flow)" stroke-width="1" opacity="0.34578947368421054"/>
+<path d="M553 700 Q659 198 1025 549 Q1237 347 1370 308" stroke="url(#flow)" stroke-width="1" opacity="0.35947368421052633"/>
+<path d="M559 700 Q663 208 1025 558 Q1237 357 1370 314" stroke="url(#flow)" stroke-width="2" opacity="0.37315789473684213"/>
+<path d="M565 700 Q667 218 1025 567 Q1237 367 1370 320" stroke="url(#flow)" stroke-width="1" opacity="0.3868421052631579"/>
+<path d="M571 700 Q671 228 1025 576 Q1237 377 1370 326" stroke="url(#flow)" stroke-width="1" opacity="0.40052631578947373"/>
+<path d="M577 700 Q675 238 1025 585 Q1237 387 1370 332" stroke="url(#flow)" stroke-width="1" opacity="0.4142105263157895"/>
+<path d="M583 700 Q679 248 1025 594 Q1237 397 1370 338" stroke="url(#flow)" stroke-width="1" opacity="0.42789473684210527"/>
+<path d="M589 700 Q683 258 1025 603 Q1237 407 1370 344" stroke="url(#flow)" stroke-width="1" opacity="0.44157894736842107"/>
+<path d="M595 700 Q687 268 1025 612 Q1237 417 1370 350" stroke="url(#flow)" stroke-width="1" opacity="0.4552631578947368"/>
+<path d="M601 700 Q691 278 1025 621 Q1237 427 1370 356" stroke="url(#flow)" stroke-width="1" opacity="0.46894736842105267"/>
+<path d="M607 700 Q695 288 1025 630 Q1237 437 1370 362" stroke="url(#flow)" stroke-width="1" opacity="0.4826315789473684"/>
+<path d="M613 700 Q699 298 1025 639 Q1237 447 1370 368" stroke="url(#flow)" stroke-width="2" opacity="0.4963157894736842"/>
+<path d="M619 700 Q703 308 1025 648 Q1237 457 1370 374" stroke="url(#flow)" stroke-width="1" opacity="0.51"/>
+<path d="M625 700 Q707 318 1025 657 Q1237 467 1370 380" stroke="url(#flow)" stroke-width="1" opacity="0.5236842105263158"/>
+<path d="M631 700 Q711 328 1025 666 Q1237 477 1370 386" stroke="url(#flow)" stroke-width="1" opacity="0.5373684210526316"/>
+<path d="M637 700 Q715 338 1025 675 Q1237 487 1370 392" stroke="url(#flow)" stroke-width="1" opacity="0.5510526315789475"/>
+<path d="M643 700 Q719 348 1025 684 Q1237 497 1370 398" stroke="url(#flow)" stroke-width="1" opacity="0.5647368421052632"/>
+<path d="M649 700 Q723 358 1025 693 Q1237 507 1370 404" stroke="url(#flow)" stroke-width="1" opacity="0.578421052631579"/>
+<path d="M655 700 Q727 368 1025 702 Q1237 517 1370 410" stroke="url(#flow)" stroke-width="1" opacity="0.5921052631578947"/>
+<path d="M661 700 Q731 378 1025 711 Q1237 527 1370 416" stroke="url(#flow)" stroke-width="1" opacity="0.6057894736842105"/>
+<path d="M667 700 Q735 388 1025 720 Q1237 537 1370 422" stroke="url(#flow)" stroke-width="2" opacity="0.6194736842105264"/>
+<path d="M673 700 Q739 398 1025 729 Q1237 547 1370 428" stroke="url(#flow)" stroke-width="1" opacity="0.6331578947368421"/>
+<path d="M679 700 Q743 408 1025 738 Q1237 557 1370 434" stroke="url(#flow)" stroke-width="1" opacity="0.6468421052631579"/>
+<path d="M685 700 Q747 418 1025 747 Q1237 567 1370 440" stroke="url(#flow)" stroke-width="1" opacity="0.6605263157894736"/>
+<path d="M691 700 Q751 428 1025 756 Q1237 577 1370 446" stroke="url(#flow)" stroke-width="1" opacity="0.6742105263157895"/>
+<path d="M697 700 Q755 438 1025 765 Q1237 587 1370 452" stroke="url(#flow)" stroke-width="1" opacity="0.6878947368421053"/>
+<path d="M703 700 Q759 448 1025 774 Q1237 597 1370 458" stroke="url(#flow)" stroke-width="1" opacity="0.7015789473684211"/>
+<path d="M709 700 Q763 458 1025 783 Q1237 607 1370 464" stroke="url(#flow)" stroke-width="1" opacity="0.7152631578947368"/>
+<path d="M715 700 Q767 468 1025 792 Q1237 617 1370 470" stroke="url(#flow)" stroke-width="1" opacity="0.7289473684210526"/>
+<path d="M721 700 Q771 478 1025 801 Q1237 627 1370 476" stroke="url(#flow)" stroke-width="2" opacity="0.7426315789473684"/>
+<path d="M727 700 Q775 488 1025 810 Q1237 637 1370 482" stroke="url(#flow)" stroke-width="1" opacity="0.7563157894736843"/></g>
+<g transform="translate(82 82) scale(.56)"><g>
+  <rect width="100" height="100" rx="23" fill="#10253c"/>
+  <path fill="#f2fff9" d="M15 31l31 16v36L15 67z"/>
+  <path fill="#52e1c5" d="M54 47l31-16v36L54 83z"/>
+  <path fill="#ffca65" d="M50 10l14 14-14 14-14-14z"/>
+
+</g><g fill="#f7f8f3"><text x="121" y="73" font-family="Helvetica Neue,Arial,sans-serif" font-size="70" font-weight="700" letter-spacing="-2">LFNU Praxis</text></g></g>
+<g font-family="Helvetica Neue,Arial,sans-serif" font-size="106" letter-spacing="-4" font-weight="700" fill="#f7f8f3">
+<text x="78" y="307">Think. Speak.</text>
+<text x="78" y="424">See. Act. <tspan fill="#52e1c5">Learn.</tspan></text>
+</g>
+<text x="84" y="550" font-size="19" font-weight="500" fill="#f7f8f3" letter-spacing="3" font-family="Menlo,monospace">AI FOR THE UNIVERSITY</text>
+<path transform="translate(800 105) scale(1.1)" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10" fill="#ffca65"/><path transform="translate(1180 183) scale(1.8)" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10" fill="#f7f8f3"/><path transform="translate(716 472) scale(0.8)" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10" fill="#52e1c5"/><path transform="translate(1052 558) scale(1)" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10" fill="#ffca65"/>
+<g transform="translate(866 116) scale(3.06)">
+
+  <path fill="#f2fff9" d="M15 31l31 16v36L15 67z"/>
+  <path fill="#52e1c5" d="M54 47l31-16v36L54 83z"/>
+  <path fill="#ffca65" d="M50 10l14 14-14 14-14-14z"/>
+
+</g>
+</svg>

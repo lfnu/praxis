@@ -8,3 +8,5 @@ Version 0.1.0 is a source preview. Guide supports learning prompts. The local pe
 - [Security](https://github.com/lfnu/praxis/blob/main/SECURITY.md)
 - [Educational profiles](https://github.com/lfnu/praxis/blob/main/EDUCATIONAL-PROFILES.md)
 - [Lineage](https://github.com/lfnu/praxis/blob/main/NOTICE.md)
+- [Teaching guide](https://github.com/lfnu/praxis/blob/main/docs/README.md)
+- [Brand kit](https://github.com/lfnu/praxis/tree/main/docs/brand)

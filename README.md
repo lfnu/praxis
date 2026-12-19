@@ -1,4 +1,4 @@
-<img src="assets/praxis-mark.svg" width="84" alt="LFNU Praxis open book">
+![LFNU Praxis — Think. Speak. See. Act. Learn.](docs/og.png)
 
 # LFNU Praxis
 
@@ -6,7 +6,7 @@
 
 Praxis helps you learn by using real software. Ask about a control on your screen, test a prediction, or hand an approved step to the computer. Switch between voice and text, choose a local or hosted model, and stop with **Esc twice**.
 
-[Source preview 0.1.0](CHANGELOG.md) · [Build](#install) · [Privacy](#what-leaves-your-computer) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
+[Source preview 0.1.0](CHANGELOG.md) · [Build](#install) · [Teaching guide](docs/README.md) · [Brand kit](docs/brand/BRAND.md) · [Privacy](#what-leaves-your-computer) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
 
 ## Try an experiment
 
@@ -182,11 +182,11 @@ Live mode is a preview. Results with real models are still being measured, and t
 Praxis for Mac is a menu-bar app in `app/` (Swift, macOS 14 or later). It captures the screen, streams it with your voice to the Praxis brain, and runs the brain's commands. Build it with the Command Line Tools; Xcode is not needed.
 
 ```bash
-make app                             # .venv brain + app/build/Praxis.app, ad-hoc signed
+make app                             # .venv brain + app/build/Praxis.app, stable local signature
 make app-debug                       # same with a faster debug build
 ```
 
-Every ad-hoc build has a new signature, and macOS ties Screen Recording, Accessibility, Input Monitoring and Microphone to it, so after a rebuild those permissions quietly stop working (System Settings still shows them on, for the old build). If you rebuild often, use `make app-stable`: it creates a self-signed signing identity in its own keychain on the first run (`app/scripts/local-identity.sh`) and signs every later build with it, so the permissions you grant once are kept. The identity stays on your Mac and is not a Developer ID. Switching an existing install from ad-hoc to `make app-stable` needs one last round of granting.
+By default, `make app` creates a stable self-signed identity in a local keychain. This helps retain macOS permissions across builds. Use `make app-adhoc` for a disposable build. Rebuilding that way can require granting permissions again. Neither option produces a notarized release.
 
 When nothing answers at the brain URL (`ws://127.0.0.1:8765/v1/session` by default), the app starts the brain from this folder's `.venv` (or with `uv run`) using the model you picked, and stops it when you quit. The key you paste in onboarding or Settings is stored in your login Keychain and handed only to that brain process, as its environment: never over the network, never to files or logs. Saving a key or picking another model restarts that brain, so a pasted key works right away. If something is missing, the popover says what to run. The brain's log is `~/Library/Logs/Praxis/brain.log`.
 
@@ -452,5 +452,7 @@ Replace the example URL with your gateway URL; for a gateway on another host, us
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Use offline fixtures and synthetic data. Report sensitive issues privately through [SECURITY.md](SECURITY.md).
 
 ## License and lineage
+
+[MapleAI Glide](https://github.com/mapleaiorg/glide) is the direct upstream of Praxis. See the [maintenance guide](docs/upstream-sync.md) for the fetch and review process.
 
 LFNU Praxis is an MIT fork of [MapleAI Glide](https://github.com/mapleaiorg/glide), descended from [Freefall](https://github.com/walidboulanouar/freefall). The original commits, copyright notices and [license](LICENSE) are preserved. See [NOTICE](NOTICE.md) for the component history and third-party dependencies.

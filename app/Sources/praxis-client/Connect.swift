@@ -17,7 +17,7 @@ enum Connect {
             guard let u = URL(string: s) else { fail("bad --brain URL") }
             cfg.brainURL = u
         }
-        cfg.mode = args.mode(default: .background)
+        cfg.mode = args.mode()
         cfg.driveConsent = args.flags.contains("drive-consent")
         if cfg.mode == .drive && !cfg.driveConsent { fail("drive mode needs --drive-consent (it moves your real pointer)") }
         cfg.targetApp = args.app
