@@ -190,6 +190,7 @@ fn full_screen_dry_run_plans_and_posts_nothing() {
 fn confirmations_are_denied_and_queries_never_read_other_apps() {
     let (mut c, mut brain, h) = session(Mode::DryRun, false);
     assert_eq!(c.cfg.confirm, ConfirmPolicy::Deny);
+    c.cfg.confirm = ConfirmPolicy::Approve; // A legacy static yes must still fail closed.
     brain.say(
         "confirm.request",
         json!({"confirm_id": "k1", "cmd_id": "c1", "summary": "press return (send)", "countdown_s": 60}),

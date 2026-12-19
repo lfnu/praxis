@@ -28,7 +28,7 @@ public struct SessionConfig {
     /// the reported frontmost app stay limited to that app.
     public var isPrivate: Bool { captureMode.guardsFrames(targetApp: targetApp) }
     public var captureEnabled = true
-    /// Without an overlay (glide-client), confirmations are answered by this policy.
+    /// Legacy configuration only. Without an overlay, requests are denied.
     public var autoConfirm: Bool? = nil
     public var staleMs: Double = 1500
     /// The companion flies to each pointer or element action. It flies
@@ -1021,9 +1021,8 @@ public final class ClientSession {
             o.model.requestConfirm(id: r.confirm_id, summary: r.summary,
                                    countdown: Self.confirmWait(requested: r.countdown_s, limit: confirmCountdown))
         } else {
-            let ok = config.autoConfirm ?? false
-            events.log("confirmation \(ok ? "approved" : "denied") by --confirm policy")
-            send(EventType.confirmReply, ConfirmReply(confirmID: r.confirm_id, approved: ok))
+            events.log("confirmation denied without a human response")
+            send(EventType.confirmReply, ConfirmReply(confirmID: r.confirm_id, approved: false))
         }
     }
 

@@ -38,7 +38,7 @@ echo "   search-field at frame px $FIELD, search-button at $BUTTON"
 FRONT_BEFORE="$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')"
 
 echo "== glide-client connect --mode background --target-app FixtureApp --capture app (Private mode)"
-"$GLIDE_CLIENT" connect --brain ws://127.0.0.1:8765 --mode background --target-app FixtureApp --capture app --confirm yes --once 40 \
+"$GLIDE_CLIENT" connect --brain ws://127.0.0.1:8765 --mode background --target-app FixtureApp --capture app --overlay --once 40 \
   >"$LOG/glide-client.log" 2>&1 &
 CLIENTPID=$!
 sleep 4

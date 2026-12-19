@@ -136,10 +136,9 @@ def test_dangerous_shell_text_still_wins(monkeypatch):
     assert verdict(monkeypatch, typed("glide run --live --text hi; rm -rf ~")) == "deny"
 
 
-def test_confirmations_off_still_refuses_but_lets_a_plain_run_through(monkeypatch):
-    # With confirmations off every confirm runs; the deny holds.
+def test_confirmations_off_still_refuses_and_asks_about_plain_run(monkeypatch):
     assert verdict(monkeypatch, typed("glide run --live --yes-live --text hi"), confirmations=False) == "deny"
-    assert verdict(monkeypatch, typed("glide run --live --text hi"), confirmations=False) == "allow"
+    assert verdict(monkeypatch, typed("glide run --live --text hi"), confirmations=False) == "confirm"
 
 
 @pytest.mark.parametrize("brk", sorted(LINE_BREAKS), ids=lambda ch: f"U+{ord(ch):04X}")

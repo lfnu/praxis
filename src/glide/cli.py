@@ -1511,9 +1511,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--fps", type=float)
     r.add_argument("--runs-dir")
     r.add_argument("--no-tap", action="store_true", help="disable the input monitor (dry-run only on Windows)")
-    r.add_argument(
-        "--no-confirm", action="store_true", help="never ask before sending, deleting, paying or entering credentials"
-    )
+    r.add_argument("--no-confirm", action="store_true", help="legacy flag, safety confirmations remain mandatory")
     r.add_argument("--quiet", action="store_true", help="hide mapped OS events")
     from .authority.setup import add_run_flags
 

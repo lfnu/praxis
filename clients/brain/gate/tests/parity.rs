@@ -121,13 +121,8 @@ fn rust_rule(c: &Value) -> RuleOut {
         reason: OFF_REASON.into(),
     };
     let off = rules.without_confirmations(&cmd, ask, &held);
-    // without_confirmations asks exactly when closes() names the line.
-    let closes = rules.closes(&cmd, &held);
-    assert_eq!(
-        closes.as_deref(),
-        (off.action == Action::Confirm).then_some(off.reason.as_str()),
-        "closes and without_confirmations disagree on {c}"
-    );
+    assert_eq!(off.action, Action::Confirm, "lost mandatory confirmation on {c}");
+    assert_eq!(rules.closes(&cmd, &held).as_deref().unwrap_or(OFF_REASON), off.reason);
     let off = (off.action.as_str().to_string(), off.reason);
     rules.mode = "off".into();
     (v, r, rules.needs_risk_check(&cmd, &held), off)
@@ -139,7 +134,7 @@ fn python_rule(c: &Value) -> RuleOut {
         .map(|v| (v[0].as_str().unwrap().to_string(), v[1].as_str().unwrap().to_string()));
     let off = match c.get("x").and_then(Value::as_str) {
         Some(reason) => ("confirm".to_string(), reason.to_string()),
-        None => ("allow".to_string(), format!("{OFF_REASON} (confirmations off)")),
+        None => ("confirm".to_string(), OFF_REASON.to_string()),
     };
     (v, c["r"] == 1, c["o"] == 1, off)
 }

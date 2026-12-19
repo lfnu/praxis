@@ -38,9 +38,7 @@ word, a credential, payment, identity or recovery stem in any language of
 the lists, digits, or a script it does not cover). The name floor must be
 empty too. Everything else takes the normal path.
 
-`confirmations=False` (the user turned confirmations off) turns every
-`confirm` into `allow`, except quit and close shortcuts (CLOSE_COMBOS),
-which still ask; deny rules still apply.
+The legacy confirmations switch cannot lower any safety verdict.
 
 `platform` is the client's OS (session.create; None: the brain's own OS).
 On Windows and Linux, Shift+Delete confirms and ctrl navigation combos skip
@@ -1876,7 +1874,7 @@ class SafetyGate:
         self.fallback = LocalDecider()
         self.threshold = threshold
         self.timeout_s = timeout_s
-        self.mode = mode
+        self.mode = "mutating" if live and mode == "off" else mode
         self.levels = levels
         self.confirm = confirm
         self.live = live
@@ -2244,8 +2242,7 @@ class SafetyGate:
         # assessed before earlier holds ran is checked again against the keys
         # held now, so `hold cmd` then `press delete` asks like `press
         # cmd+delete` even when both were assessed at once (public #332).
-        # Holding a key does not ask by itself. With confirmations off,
-        # only quit and close shortcuts ask; deny rules still hold.
+        # The legacy switch may refine a close reason. It cannot approve.
         if v.action == "allow":
             again = self.rule_check(cmd)
             if again is not None and again.action != "allow":
@@ -2265,7 +2262,6 @@ class SafetyGate:
             if closes:
                 # Quit and close shortcuts ask even with confirmations off.
                 return Verdict("confirm", closes, v.risk, v.decision_ms, v.backend)
-            return Verdict("allow", v.reason + " (confirmations off)", v.risk, v.decision_ms, v.backend)
         return v
 
     def line_check(self, cmd: Command) -> Verdict | None:
@@ -2334,7 +2330,7 @@ class SafetyGate:
                     ok = await self.confirm(cmd, v)
                 except Exception:
                     ok = False
-            if ok:
+            if ok is True:
                 v.action, v.reason = "allow", v.reason + " (confirmed by user)"
             else:
                 v.action, v.reason = "deny", v.reason + " (not confirmed)"
