@@ -33,6 +33,15 @@ stops the command. A matching image alone cannot prove native window identity.
 The [receiving fixture](../../integrations/maple-runtime/STOCK.md) supplies a
 typed target and checks a revision under a database write lock.
 
+## Managed desktop connections
+
+[Operation negotiation](../architecture/GLA-016.md) can only add restrictions.
+An operation.v1.managed client rejects an omitted or incompatible response.
+The wire server has no raw-input grant transport. It blocks managed input.
+CLI sessions with a CAP binding consume the approved grant once at dispatch.
+An identifier already accepted by a native client cannot be admitted again
+during that same session. See [fault qualification](../../integrations/maple-runtime/MISSIONS.md).
+
 ## Running it
 
 ```bash

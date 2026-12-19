@@ -1,9 +1,18 @@
 # Maple Glide architecture
 
+## GLIDE-NEXUS-002 · Operation admission
+
+[GLA-016](docs/architecture/GLA-016.md) describes operation.v1 negotiation,
+managed desktop restrictions and single-use Mac document binding. The
+[mission experiment](integrations/maple-runtime/MISSIONS.md) uses the MAPLE
+reference supervisor and its signed WorldLine evidence for local reservations.
+Only a separate CAP path may change the synthetic receiving bin. Neither
+fixture provides permission to inject desktop input.
+
 ## Experimental path in GLIDE-NEXUS-001
 
 The [GLA series](docs/architecture/README.md) and [decision record](docs/architecture/ADR-001.md)
-describe the source preview. The existing wire contract is unchanged in shape.
+describe the source preview. The receiving desk does not extend the desktop command schema.
 The desktop brain now projects authorized observations into a bounded world.
 The inventory demo has its own local proposal schema and shares the gate's
 human review and CAP path. It cannot call an OS executor.
@@ -14,8 +23,8 @@ typed receipt → bounded grammar → qualified HKP → Hermon proposal → prev
     → compare receipt with verified ledger and witness checkpoints
 ```
 
-The current milestone stops at one synthetic effect. The mission compiler,
-WorldLine integration, general teaching and native OS adapters remain open.
+The receiving desk stops at one synthetic CAP effect. General teaching and
+production native adapters remain open.
 
 This document describes Glide as it runs today, the architecture it is growing
 into, and the rules that keep the two connected. It is written for engineers

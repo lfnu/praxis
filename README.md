@@ -27,6 +27,15 @@ Glide is open source (MIT) and local-first. Basic voice, screen and navigation w
 
 > **Lineage.** Glide began as a fork of [Freefall](https://github.com/walidboulanouar/freefall) v0.3.0 by the Freefall contributors (MIT). Its working perception, planning, safety and execution stack is kept intact and credited in [NOTICE.md](NOTICE.md). What MapleAI adds on top is described below and tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## Verified execution across clients
+
+**GLIDE-NEXUS-002 · local engineering preview.** Managed desktop sessions
+refuse unsupported raw input. The CLI checks redeemed grants at dispatch.
+The [mission and crash guide](integrations/maple-runtime/MISSIONS.md) shows
+how to exercise the inventory control, terminate disposable workers and
+verify a MAPLE WorldLine receipt offline. See the [engineering report](docs/audit/GLIDE-NEXUS-002-REPORT.md)
+for the native qualification gaps. Production remains **NO-GO**.
+
 ## Glide — Intent to Verified Outcome
 
 **Experimental, GLIDE-NEXUS-001.** Try a synthetic receiving desk. Local Hermon

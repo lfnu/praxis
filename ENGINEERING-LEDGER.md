@@ -1,5 +1,30 @@
 # Maple Glide engineering ledger
 
+## GLIDE-NEXUS-002 · 2026-12-19
+
+Local branch `feat/glide-nexus-002-verified-execution`, base
+`3615f025f4b0366ad68c4691b42fdea4d46222e6`. Only Glide changed here.
+[Report](docs/audit/GLIDE-NEXUS-002-REPORT.md) · [Execution inventory](docs/architecture/GLA-016.md) ·
+[Replay guide](integrations/maple-runtime/MISSIONS.md) · [Results](docs/audit/GLIDE-NEXUS-002-results.json).
+
+The receiving control, six CAP worker interruptions and five MAPLE mission
+interruptions passed. Managed raw commands are refused. Native authorization,
+off-host trust, Hermon speech and signed package qualification remain open.
+Production NO-GO. No additional desktop application was admitted.
+
+- `0e97acc7bc3fd76d98faa21d71d577e3768d03e8` Negotiate managed desktop restrictions, consume grants at dispatch and reject native command replay
+- `5b40f107a3b80c0931133ecbcb8611063ebcbdd9` Compile a local MAPLE reservation and verify signed WorldLine history across five worker interruptions
+- `51d5339f56668979cd533c32b02b79f477964ed6` Bind a single Mac accessibility press to the previewed process, window, document revision and focus
+- `861d1f425594fb4fb18fb29961c1effce954ec3e` Normalize accessibility roles using the same Unicode wire tables on Python 3.13 and 3.15
+- `1fa3627d2470a4ce11babd27b3a4281e8efa6ab8` Measure Hermon proposals and opt-in qualification reuse with networking denied
+- `872794166cf5d01d23c6cc287eff68fc3743b416` Run managed denial regressions through MCP, Live, Insert, instant and routine jobs
+- `47f198f851d1c422d5f7aceb848f5e83bf968dcc` Exercise real CAP worker termination at six boundaries and compare outstanding grants
+- `beb436c37597d1464cbfc4e3d346329eebef3f78` Reject restored mission snapshots and incorrectly linked signed WorldLine outcomes
+- `88c74e1468c268031afe429433bc44a174cd9ef4` Reject incompatible operation contract versions before accepting a session
+
+The audit commit follows these implementation commits. Recover its exact
+revision with `git log -1 --format=%H --fixed-strings --grep='Record GLIDE-NEXUS-002 qualification and admission limits' -- ENGINEERING-LEDGER.md`.
+
 ## GLIDE-NEXUS-001 · 2026-12-19
 
 Local branch `feat/glide-nexus-001-knowledge-native-interaction` in
