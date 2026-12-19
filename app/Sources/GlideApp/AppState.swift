@@ -172,7 +172,7 @@ final class AppState: ObservableObject {
         set { defaults.set(newValue, forKey: "providerPickedForMe") }
     }
     var pickingFirstModel = false
-    @Published var driveConsent: Bool { didSet { defaults.set(driveConsent, forKey: "driveConsent"); if !driveConsent && mode == .drive { mode = .background } } }
+    @Published var driveConsent: Bool { didSet { defaults.set(driveConsent, forKey: "driveConsent"); if !driveConsent && mode == .drive { mode = .dryRun } } }
     /// Ask before sending, deleting, paying or entering credentials (default
     /// on). Off: Glide asks only before quitting an app or closing a window
     /// or tab. Sent to the brain in session.create.
@@ -194,7 +194,7 @@ final class AppState: ObservableObject {
     @Published var letModelSeeGlide: Bool { didSet { defaults.set(letModelSeeGlide, forKey: "seeGlide") } }
     /// Drawings (Settings > General): the model may draw on screen, sees its
     /// own drawings in the frames (on by default, so it can check them), and
-    /// the companion glides at this speed.
+    /// the companion moves at this speed.
     @Published var drawingOn: Bool {
         didSet { defaults.set(drawingOn, forKey: "drawingOn"); overlay.drawing.store.setPaused(!drawingOn) }
     }
@@ -462,7 +462,7 @@ final class AppState: ObservableObject {
         } else {
             companion = CompanionSettings.load(from: d)
         }
-        mode = InputMode(rawValue: d.string(forKey: "mode") ?? "") ?? .background
+        mode = InputMode(rawValue: d.string(forKey: "mode") ?? "") ?? .dryRun
         brainURL = d.string(forKey: "brainURL") ?? Glide.defaultBrainURL
         if let saved = d.string(forKey: "provider") {
             provider = saved

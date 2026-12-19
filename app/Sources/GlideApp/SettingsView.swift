@@ -553,7 +553,7 @@ struct SettingsView: View {
         Form {
             Section {
                 HStack(spacing: 12) {
-                    DropMark(size: 36)
+                    GlideMark(size: 36)
                     VStack(alignment: .leading) {
                         Text("Glide").font(T.title)
                         Text("Version \(Glide.version). Open source, model-agnostic.").font(T.callout).foregroundStyle(P.ink2)

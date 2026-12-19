@@ -1,4 +1,4 @@
-# Maple Glide in the MapleAI × Hermon ecosystem
+# MapleAI Glide in the MapleAI × Hermon ecosystem
 
 Glide is MapleAI's universal computer-use and human–intelligence interaction
 runtime. This document defines where it sits, what it owns, what it borrows,
@@ -16,7 +16,7 @@ non-consequential navigation never require MapleAI infrastructure.
 |---|---|
 | **MapleAI** | Foundational intelligence infrastructure (the company and platform) |
 | **MAPLE** | The intelligence operating system: Runtime, Harness, Guard, Resonance, WorldLine |
-| **Maple Glide** | Universal computer-use intelligence: observe and operate applications |
+| **MapleAI Glide** | Universal computer-use intelligence: observe and operate applications |
 | **Hermon** | Neural and knowledge intelligence: Engine, Infra, Knowledge, Studio |
 | **Wish** | The human–intelligence workspace (and Wish Code for coding) |
 | **Maple Code** | Coordination of existing coding agents |
@@ -28,7 +28,7 @@ computer is an operating and execution responsibility.
 
 | Product | Owns | Glide's relationship |
 |---|---|---|
-| **Maple Glide** | Perception, interaction, execution on real applications, the local safety floor | – |
+| **MapleAI Glide** | Perception, interaction, execution on real applications, the local safety floor | – |
 | **Wish** | Persistent human–intelligence workspace | Hosts Glide as a capability: "see my screen", "do this in that app" |
 | **Wish Code** | Coding-agent experience | Calls Glide for IDE, browser and dashboard work beside code |
 | **Maple Code** | Coordinating coding agents | Uses Glide as one more agent capability through MCP or IABI |

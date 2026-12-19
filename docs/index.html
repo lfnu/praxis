@@ -2,162 +2,59 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maple Glide: Speak. See. Act. Open-source computer use by MapleAI</title>
-<meta name="description" content="Maple Glide is MapleAI's universal computer-use runtime: a free, open-source (MIT) alternative to OpenAI Skydive for Mac, Windows and Linux. Talk to your computer and it sees the screen and clicks, types and scrolls in your apps, with any model: OpenAI, Anthropic, Gemini, OpenRouter or a local model.">
-<link rel="canonical" href="https://mapleaiorg.github.io/glide/">
-<meta name="robots" content="index, follow">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Maple Glide">
-<meta property="og:title" content="Maple Glide: Speak. See. Act.">
-<meta property="og:description" content="Your intelligence, across every application. Talk to your computer: Glide sees the screen and acts in your apps. Free, MIT, any model, on Mac, Windows and Linux.">
-<meta property="og:url" content="https://mapleaiorg.github.io/glide/">
-<meta property="og:image" content="https://mapleaiorg.github.io/glide/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://mapleaiorg.github.io/glide/og.png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MapleAI Glide · Speak. See. Act.</title>
+<meta name="description" content="Try a desktop task in four modes. Preview what Glide would do, get a hint or choose how much control to share.">
+<meta property="og:image" content="https://raw.githubusercontent.com/mapleaiorg/glide/main/docs/og.png">
+<link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://mapleaiorg.github.io/glide/#app",
-      "name": "Maple Glide",
-      "description": "MapleAI's universal computer-use runtime and open-source alternative to OpenAI Skydive for Mac, Windows and Linux. You talk to your computer and it sees the screen and acts (clicks, types, scrolls) in your apps. Works with OpenAI, Anthropic, Google Gemini, OpenRouter or a local model (Ollama, LM Studio).",
-      "url": "https://mapleaiorg.github.io/glide/",
-      "sameAs": ["https://github.com/mapleaiorg/glide"],
-      "downloadUrl": "https://github.com/mapleaiorg/glide/releases/tag/v0.3.0",
-      "softwareVersion": "0.3.0",
-      "applicationCategory": "UtilitiesApplication",
-      "operatingSystem": "macOS 14 or later (Apple silicon), Windows x64 (preview), Linux x86_64 (preview)",
-      "license": "https://opensource.org/licenses/MIT",
-      "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "featureList": [
-        "Downloads for Mac, Windows and Linux (Windows and Linux in preview)",
-        "Voice and text control of your computer",
-        "Full-duplex Live voice (opt-in): talk over it and it stops, say stop and the work stops",
-        "Picks the best working model from its public benchmark on first launch",
-        "Sign in with ChatGPT on Mac",
-        "Sees the screen and clicks, types and scrolls in your apps",
-        "Any model: OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama, LM Studio",
-        "Background mode: acts inside an app without moving your mouse pointer",
-        "MCP server so Claude Code, Codex and Cursor can drive it",
-        "Confirmation before sending messages, deleting, buying or paying, enforced in code on your computer",
-        "On Windows and Linux, nothing is captured or sent before you agree",
-        "Press Esc twice to stop everything",
-        "No telemetry"
-      ],
-      "dateModified": "2026-12-17"
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://mapleaiorg.github.io/glide/#site",
-      "name": "Glide",
-      "url": "https://mapleaiorg.github.io/glide/"
-    }
-  ]
-}
-</script>
+<script defer src="demo.js"></script>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="./" aria-label="Maple Glide home">
-      <img class="light" src="assets/glide-logo-light.png" alt="Maple Glide" width="107" height="24">
-      <img class="dark" src="assets/glide-logo-dark.png" alt="Maple Glide" width="107" height="24">
-    </a>
-    <nav aria-label="Main">
-      <a href="glide-vs-openai-skydive/">Vs OpenAI Skydive</a>
-      <a href="best-openai-skydive-alternatives/">Alternatives</a>
-      <a href="what-leaves-your-computer/">Privacy</a>
-      <a class="nav-gh" href="https://github.com/mapleaiorg/glide">GitHub</a>
-    </nav>
-  </div>
+<header>
+<a class="name" href="index.html"><img src="favicon.svg" width="40" height="40" alt="">MapleAI Glide</a>
+<nav><a href="#start">Docs</a><a href="what-leaves-your-computer/index.html">Privacy</a><a href="brand/index.html">Brand kit</a><a href="https://github.com/mapleaiorg/glide">GitHub ↗</a></nav>
 </header>
-
 <main>
-  <section class="hero wrap">
-    <h1>Speak. See. Act.</h1>
-    <p class="lede">Maple Glide is MapleAI's universal computer-use runtime and the open-source alternative to OpenAI Skydive. Talk to your computer: Glide sees the screen and clicks, types and scrolls in your apps, with any model you choose, and connects to MAPLE and Hermon Intelligence when you want more. Free and open source (MIT), on Mac, Windows and Linux.</p>
-    <a class="btn" href="https://github.com/mapleaiorg/glide">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z"/></svg>
-      Star on GitHub
-    </a>
-    <p class="stars">Built on <a href="https://github.com/walidboulanouar/freefall">Freefall</a> (MIT), with its upstream credit kept in full.</p>
-    <div class="hero-media">
-      <img src="assets/glide-hook-talk-small.gif" alt="Glide in motion: you say what you want, and the Glide companion flies to the right spot on the screen and does it." width="600" height="600" loading="eager">
-    </div>
-  </section>
-
-  <section class="wrap">
-    <h2 id="whats-new">What's new in v0.3.0</h2>
-    <p class="muted small">Released 17 Dec 2026. <a href="https://github.com/mapleaiorg/glide/releases/tag/v0.3.0">Release notes and downloads</a>.</p>
-    <p>Maple Glide starts from the Freefall v0.3.0 feature set, about 200 changes since 0.2.0, under the Glide name. Signed Maple Glide downloads arrive with the first MapleAI release; until then, build from source.</p>
-    <ul>
-      <li><b>Mac, Windows and Linux downloads.</b> A Mac app, a Windows installer and a Linux AppImage in one release. Windows and Linux are previews.</li>
-      <li><b>Full-duplex Live voice (opt-in).</b> Google's gemini-live-duplex-1 listens while it talks: talk over it and its voice and running actions stop; say "stop" and the work stops.</li>
-      <li><b>The best model, picked for you.</b> On first launch Glide picks the best working model from <a href="https://github.com/mapleaiorg/glide/blob/main/BENCHMARKS.md">its public benchmark</a>, one that passed every safety check. A model you choose always wins.</li>
-      <li><b>Sign in with ChatGPT on Mac.</b> One click runs the Codex sign-in and switches to your ChatGPT plan, with the usual disclosure first.</li>
-      <li><b>Consent before the first frame on Windows and Linux.</b> Nothing is captured or sent before you agree. The client names every service that gets your screen and asks once.</li>
-      <li><b>Push to talk always hears you.</b> When your speech-to-text has no key or is down, Glide uses a speech model already on your computer.</li>
-    </ul>
-
-    <h2 id="install">Install</h2>
-    <p><b>Mac</b> (macOS 14 or later, Apple silicon): download <a href="https://github.com/mapleaiorg/glide/releases/latest/download/Glide-macOS.dmg"><code>Glide-macOS.dmg</code></a>, the app and its brain in one, no Python or command line tools needed. It is not signed with an Apple Developer ID yet, so open it once, then click <b>Open Anyway</b> in System Settings &gt; Privacy &amp; Security. Or install with one line in Terminal, which checks the download against the release's <code>SHA256SUMS</code> and skips that step:</p>
-<pre><code>curl -fsSL https://mapleaiorg.github.io/glide/install.sh | sh</code></pre>
-    <p><b>Windows</b> (preview): <a href="https://github.com/mapleaiorg/glide/releases/latest/download/Glide-windows-x64.msi"><code>Glide-windows-x64.msi</code></a>, the Windows client and its brain in one installer. It is not signed yet, so SmartScreen may warn the first time.</p>
-    <p><b>Linux</b> x86_64 (preview): <a href="https://github.com/mapleaiorg/glide/releases/latest/download/Glide-linux-x86_64.AppImage"><code>Glide-linux-x86_64.AppImage</code></a>. Make it executable (<code>chmod +x Glide-linux-x86_64.AppImage</code>) and run it, or use the same one-line installer.</p>
-    <p>On the Mac, onboarding signs you in with an agent you already use (or a key, saved in your login Keychain), asks for permissions and picks a speech model. "See it work first" shows a safe dry run before any setup. To build from source instead, see the <a href="https://github.com/mapleaiorg/glide#readme">README</a>.</p>
-
-    <h2>Why Glide</h2>
-    <ul>
-      <li><b>Mac, Windows and Linux.</b> One open-source agent on all three; Windows and Linux are in preview. OpenAI Skydive launched for macOS only.</li>
-      <li><b>Any model, the best one by default.</b> OpenAI, Anthropic, Google Gemini, OpenRouter, your ChatGPT plan, or a local model with Ollama or LM Studio. On first launch it picks the best working model from its public benchmark. OpenAI Skydive works only with OpenAI's model.</li>
-      <li><b>Free.</b> MIT licensed. You pay only your own model API usage, or nothing with a local model. Skydive needs a ChatGPT Pro plan ($100+ a month) or a Business Premium seat.</li>
-      <li><b>A voice you can interrupt.</b> Full-duplex Live voice (opt-in) stops when you talk over it, and "stop" stops the work.</li>
-      <li><b>Background mode.</b> Acts inside an app without moving your mouse pointer, so you keep working.</li>
-      <li><b>Safety checks in code.</b> A confirmation before sending messages, deleting, buying or paying is enforced on your computer, not left to the model. Quitting an app or closing a window always asks. Press Esc twice to stop everything.</li>
-      <li><b>You know what it sends.</b> Glide names every hosted service that gets your screen, text or audio, you can limit capture to the one app you pick, and there is no telemetry. <a href="what-leaves-your-computer/">What leaves your computer</a>.</li>
-      <li><b>Other agents can drive it.</b> An MCP server lets Claude Code, Codex and Cursor use it.</li>
-    </ul>
-
-    <h2>Part of the MapleAI ecosystem</h2>
-    <ul>
-      <li><b>Three authorities.</b> What Glide may see, what it may do in an app, and what effects it may cause are separate grants. Approving a click never approves the payment behind it.</li>
-      <li><b>Semantic before pixels.</b> Native APIs and accessibility first, verified vision next, raw coordinates only as a guarded fallback.</li>
-      <li><b>Glide Profiles.</b> Signed, versioned profiles add domain knowledge, capabilities and policies without forking the desktop agent, and can never remove the safety floor.</li>
-      <li><b>MAPLE and Hermon, when you want them.</b> Hermon Intelligence for models and knowledge, MAPLE for missions, authority and evidence. Basic use needs neither.</li>
-    </ul>
-    <p>Read the <a href="https://github.com/mapleaiorg/glide/blob/main/ARCHITECTURE.md">architecture</a> and the <a href="https://github.com/mapleaiorg/glide/blob/main/docs/ROADMAP.md">roadmap</a>.</p>
-
-    <h2>Read next</h2>
-    <ul class="links">
-      <li><a href="best-openai-skydive-alternatives/">Best OpenAI Skydive alternatives</a><br><span class="muted small">Verdict, comparison table with Opensky, DeskDive, Open Skydive and OpenDive, and FAQ, dated 17 Dec 2026.</span></li>
-      <li><a href="glide-vs-openai-skydive/">Glide vs OpenAI Skydive</a><br><span class="muted small">Models, price, platforms, region limits and safety, side by side.</span></li>
-      <li><a href="glide-vs-opensky/">Glide vs Opensky</a><br><span class="muted small">The two open-source OpenAI Skydive alternatives, compared.</span></li>
-      <li><a href="openai-skydive-alternative-windows/">OpenAI Skydive alternative for Windows</a> and <a href="openai-skydive-alternative-linux/">for Linux</a><br><span class="muted small">What runs there today. Glide v0.3.0 has a Windows installer and a Linux AppImage (preview).</span></li>
-      <li><a href="openai-skydive-alternative-france-eu/">OpenAI Skydive alternative in France and the EU</a><br><span class="muted small">No Business Premium seat needed, and data can stay on your computer.</span></li>
-      <li><a href="what-leaves-your-computer/">What leaves your computer</a><br><span class="muted small">Frames, audio and accessibility text, per provider.</span></li>
-    </ul>
-
-    <div class="cta">
-      <p>If Maple Glide is useful to you, star it on GitHub. It helps other people find it.</p>
-      <a class="btn" href="https://github.com/mapleaiorg/glide">Star on GitHub</a>
-    </div>
-  </section>
+<div class="hero">
+<section>
+<small>Desktop assistant &nbsp; / &nbsp; Open source</small>
+<h1>Speak. See.<br><em>Act.</em></h1>
+<p>Tell Glide what you want to do in an app. Preview the plan, get a hint, or give it permission to take the next step.</p>
+<a class="button" href="https://github.com/mapleaiorg/glide#install">Build for Mac ↗</a>
+<p class="note">Also in preview on <a href="openai-skydive-alternative-windows/index.html">Windows</a> and <a href="openai-skydive-alternative-linux/index.html">Linux</a></p>
+</section>
+<article aria-labelledby="request">
+<small>Interactive preview &nbsp; / &nbsp; 01</small>
+<h2 id="request">“Show me the open tasks.”</h2>
+<div class="switch" role="group" aria-label="Preview a mode">
+<button aria-pressed="true">Dry-run</button><button aria-pressed="false">Guide</button>
+<button aria-pressed="false">Background</button><button aria-pressed="false">Drive</button>
+</div>
+<div class="window">
+<div><b>Project log</b><button id="filter" disabled aria-pressed="false">Open only</button></div>
+<div>Review dashboard <span>Open</span></div>
+<div id="closed">Draft slides <span>Done</span></div>
+<div>Book studio <span>Open</span></div>
+</div>
+<p role="status">Glide would select “Open only”. The list stays unchanged. Try Guide to do it yourself.</p>
+<small>Simulation · No screen access or AI calls</small>
+<noscript>Enable JavaScript to switch modes.</noscript>
+</article>
+</div>
+<section id="start">
+<small>Field guide &nbsp; / &nbsp; 02</small>
+<h2>Start with one window.</h2>
+<div class="columns">
+<div><h3>01 &nbsp; Try Dry-run</h3>Build the app, choose Demo and use the practice screen. Dry-run starts with no input to apps. A real model can still receive frames.</div>
+<div><h3>02 &nbsp; Ask for a hint</h3>Choose a vision model and review its recipients. Share one app in Private mode. Select Guide, then Hint. Type your question and press Return.</div>
+<div><h3>03 &nbsp; Stay in control</h3>Background can act in the target app. Drive uses your mouse and keyboard after opt-in. Press Esc twice within a second on Mac to stop.</div>
+</div>
+<p><a href="https://github.com/mapleaiorg/glide/blob/main/docs/README.md">Browse the documentation ↗</a></p>
+</section>
+<section id="whats-new"><small>Source baseline · Freefall v0.3.0</small>
+<p>Glide builds on <a href="https://github.com/walidboulanouar/freefall/releases/tag/v0.3.0">Freefall’s 17 Dec 2026 release</a>. This source tree adds MapleAI profiles, optional MAPLE consequence checks and four coaching prompts in Guide.</p>
+</section>
 </main>
-
-<footer>
-  <nav class="wrap guides" aria-label="Guides"><a href="best-openai-skydive-alternatives/">Best OpenAI Skydive alternatives</a> · <a href="glide-vs-openai-skydive/">Glide vs OpenAI Skydive</a> · <a href="glide-vs-opensky/">Glide vs Opensky</a> · <a href="openai-skydive-alternative-windows/">For Windows</a> · <a href="openai-skydive-alternative-linux/">For Linux</a> · <a href="openai-skydive-alternative-france-eu/">France and the EU</a> · <a href="what-leaves-your-computer/">What leaves your computer</a></nav>
-  <div class="wrap">
-    <span>Maple Glide by MapleAI, open source under the MIT license, forked from Freefall. Not affiliated with OpenAI.</span>
-    <span><a href="https://github.com/mapleaiorg/glide">GitHub</a> · <a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">Sitemap</a></span>
-  </div>
-</footer>
-</body>
-</html>
+<footer>MapleAI Glide &nbsp; · &nbsp; <a href="https://github.com/mapleaiorg/glide/blob/main/NOTICE.md">Credits</a> &nbsp; · &nbsp; <a href="brand/index.html">Media downloads</a></footer>
+</body></html>

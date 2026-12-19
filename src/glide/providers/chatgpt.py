@@ -570,7 +570,7 @@ class CodexClient:
         await self.request(
             "initialize",
             {
-                "clientInfo": {"name": "glide", "title": "Maple Glide", "version": __version__},
+                "clientInfo": {"name": "glide", "title": "MapleAI Glide", "version": __version__},
                 "capabilities": {"experimentalApi": True},  # needed for dynamicTools
             },
             timeout=30,

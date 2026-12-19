@@ -149,8 +149,7 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         provider: str | None = None,
         decider: str | None = None,
     ) -> dict:
-        """Start a task in `mode`, or in the app's current mode (Background by default; dry-run
-        without the app). Poll glide_task_status with task_id. Drive needs explicit app consent."""
+        """Start a task in `mode`, or in the app's current mode (initially dry-run). Poll glide_task_status with task_id. Drive needs explicit app consent."""
         return await bridge.call("run_task", text=text, mode=mode, provider=provider, decider=decider)
 
     @m.tool()

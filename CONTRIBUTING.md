@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping build Maple Glide. A few rules keep this project safe to run on people's machines. If you work with an AI coding agent, point it at [AGENTS.md](AGENTS.md) first.
+Thanks for helping build MapleAI Glide. A few rules keep this project safe to run on people's machines. If you work with an AI coding agent, point it at [AGENTS.md](AGENTS.md) first.
 
 ## Setup
 

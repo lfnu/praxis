@@ -59,7 +59,7 @@ def good() -> dict:
             {
                 "Shortcut": "GlideStart",
                 "Directory_": "ProgramMenuFolder",
-                "Name": "Maple Glide",
+                "Name": "MapleAI Glide",
                 "Target": "[INSTALLFOLDER]glide.cmd",
             }
         ],

@@ -7,7 +7,7 @@
   installs the MSI silently and checks:
   - Apps and features lists Glide (an uninstall entry named Glide, with
     its version and the uninstall command);
-  - the Start menu entry "Maple Glide" points at glide.cmd in the install folder;
+  - the Start menu entry "MapleAI Glide" points at glide.cmd in the install folder;
   - the installed files are there, and the installed brain imports, with the
     parts of pywin32 that mcp uses;
   - bin\ is on the machine PATH, and glide-brain.cmd and glide-windows.exe
@@ -35,7 +35,7 @@ if (-not $Version) {
 }
 $Logs = Split-Path -Parent $Msi
 $InstallDir = Join-Path $env:ProgramFiles "Glide"
-$Shortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\Maple Glide.lnk"
+$Shortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\MapleAI Glide.lnk"
 $UninstallKeys = @(
   "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
   "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*"
@@ -43,7 +43,7 @@ $UninstallKeys = @(
 
 function Get-AppsEntry {
   @(Get-ItemProperty -Path $UninstallKeys -ErrorAction SilentlyContinue |
-    Where-Object { $_.PSObject.Properties["DisplayName"] -and $_.DisplayName -ceq "Maple Glide" })
+    Where-Object { $_.PSObject.Properties["DisplayName"] -and $_.DisplayName -ceq "MapleAI Glide" })
 }
 
 function Invoke-Msiexec([string[]] $Arguments) {

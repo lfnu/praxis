@@ -14,7 +14,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package
-      Name="Maple Glide"
+      Name="MapleAI Glide"
       Manufacturer="MapleAI"
       Version="$(var.Version)"
       UpgradeCode="55F53020-3E54-409B-827F-633AACF3E922"
@@ -49,8 +49,8 @@
     <StandardDirectory Id="ProgramMenuFolder">
       <Component Id="StartMenuEntry" Guid="D44E930E-104D-4DA0-B9F5-8ED5C4C1D8FC">
         <Shortcut Id="GlideStart"
-                  Name="Maple Glide"
-                  Description="Start the Maple Glide brain and give it tasks"
+                  Name="MapleAI Glide"
+                  Description="Start the MapleAI Glide brain and give it tasks"
                   Target="[INSTALLFOLDER]glide.cmd"
                   WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\Glide" Name="StartMenuEntry" Type="integer" Value="1" KeyPath="yes" />

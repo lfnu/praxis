@@ -1100,7 +1100,11 @@ class Session:
         self.idle()
         if not text.strip():
             raise ValueError("empty task")
+        from ..learning import stage
+
         self.validate_mode(mode or self.mode)
+        if stage(text) and (mode or self.mode) != "guide":
+            raise ValueError("Learning Mode needs Guide. Select Guide and try again.")
         routine = None
         if user and key is None and provider is None:
             routine = routines.match(self.routines, text)

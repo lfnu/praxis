@@ -2,16 +2,15 @@
 
 **One Glide runtime. Many intelligence profiles. Independent domain ecosystems.**
 
-A Glide Profile is a signed, versioned declaration of how one deployment of
-Maple Glide behaves: what it calls itself, which knowledge it uses, which
+A Glide Profile is a versioned, optionally signed declaration of how one deployment of
+MapleAI Glide behaves: what it calls itself, which knowledge it uses, which
 capabilities it may exercise, which effects need confirmation, which models it
 prefers, and how it is evaluated. Profiles let Demeter, Athena, Pheme, Themis
 or any organisation specialise Glide without forking a security-critical
 desktop agent.
 
 Status: **Preview.** The format, its JSON Schema, the validator, signatures and
-the `glide profile` command ship in this tree. The brain does not load a
-profile into a session yet; that is roadmap phase 4.
+the `glide profile` command ship in this tree. Use `glide run --profile FILE` to enforce capability, confirmation and mode restrictions in a CLI session. Add `--trusted-key ID=BASE64` to require a trusted signature. Capture restrictions are planned. See [consequence authority](../ecosystem/CONSEQUENCE-AUTHORITY.md).
 
 ---
 

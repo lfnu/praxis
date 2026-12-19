@@ -7,7 +7,7 @@ full contributor rules; this file is the short, strict version.
 
 ## What this repository is
 
-Maple Glide is a computer-use agent: it sees the user's screen and can move
+MapleAI Glide is a computer-use agent: it sees the user's screen and can move
 their mouse and type on their keyboard. A bug here does not fail a request; it
 clicks the wrong button on someone's real computer. Act accordingly.
 
@@ -62,7 +62,7 @@ Running only what you changed is fine while iterating; run the relevant
 
 ## Naming
 
-- Product: **Maple Glide** on first mention and in titles, **Glide** after.
+- Product: **MapleAI Glide** on first mention and in titles, **Glide** after.
 - Code: `glide` (Python package and command), `Glide*` (Swift targets),
   `glide-*` (Rust crates), `GLIDE_*` (environment variables),
   `org.mapleai.glide.*` (bundle and package identifiers).

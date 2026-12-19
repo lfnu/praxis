@@ -23,6 +23,8 @@ from brain_host import as_brain_host
 TERMINAL = 'text area "Terminal"'
 
 DENY = [
+    "praxis run --live --yes-live",
+    "freefall run --live --yes-live",
     "glide run --live --yes-live --text hi",
     'glide run --live --yes-live --max-turns 3 --text "open Notepad and type: hello"',
     "glide run --li --yes --text hi",  # argparse prefixes: live, yes-live

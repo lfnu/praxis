@@ -1,41 +1,44 @@
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/glide-logo-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/glide-logo-light.png">
-    <img src="assets/glide-logo-light.png" alt="Maple Glide" width="360">
-  </picture>
-</h1>
+![MapleAI Glide — Speak. See. Act.](docs/og.png)
 
-<p align="center"><b>Speak. See. Act.</b><br><i>Your intelligence, across every application.</i></p>
+# MapleAI Glide
 
-<p align="center">
-  <a href="https://github.com/mapleaiorg/glide/actions/workflows/ci.yml"><img src="https://github.com/mapleaiorg/glide/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="macOS 14 or later">
-  <img src="https://img.shields.io/badge/Windows-preview-0078D4" alt="Windows preview">
-  <img src="https://img.shields.io/badge/Linux-preview-555555" alt="Linux preview">
-  <img src="https://img.shields.io/badge/MapleAI-ecosystem-C8102E" alt="Part of the MapleAI ecosystem">
-</p>
+Use voice or text to operate desktop software. Glide can explain an unfamiliar screen, preview an action or carry it out with your permission. Choose your model and check what each provider receives before sharing.
 
-<p align="center">
-  <img src="assets/glide-hook-talk-small.gif" alt="Glide in motion: you say what you want, and the Glide companion flies to the right spot on screen and does it." width="420">
-</p>
+[Build](#install) · [Field guide](docs/README.md) · [Privacy](#what-leaves-your-computer) · [Safety](SECURITY.md) · [Brand kit](docs/brand/BRAND.md) · [MIT](LICENSE)
 
-**Maple Glide** is MapleAI's universal computer-use runtime: the layer where human intent becomes governed action on a real computer. You talk, it watches the screen, and it starts acting while you are still speaking, on macOS today and on Windows and Linux in preview. It works with any model (OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, or a model on your own machine) and is built to plug into **Hermon Intelligence** for models and knowledge and into **MAPLE** for missions, authority and evidence.
+## Try Glide
 
-Glide is open source (MIT) and local-first. Basic voice, screen and navigation work on one machine with no MapleAI account, no cloud and, with a local model, nothing leaving your computer.
+Open [docs/index.html](docs/index.html) in a browser. Choose **Guide** and select **Open only** in the sample project log. Compare Dry-run, Background and Drive. This local simulation needs no model, account or screen access.
 
-> **Lineage.** Glide began as a fork of [Freefall](https://github.com/walidboulanouar/freefall) v0.3.0 by the Freefall contributors (MIT). Its working perception, planning, safety and execution stack is kept intact and credited in [NOTICE.md](NOTICE.md). What MapleAI adds on top is described below and tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
+In the Mac app, choose a vision model and share a practice app in Private mode. Select **Guide** and try the four coaching buttons. Each prepares an editable question. Press Return to send it. You do the clicking and typing.
 
-## Why Glide
+| Step | Try this in a sample spreadsheet |
+|---|---|
+| Predict | What will happen to my total if I filter out a row? |
+| Hint | Where should I look for the filter control? |
+| Check | Does the displayed total match my prediction? |
+| Reflect | How can I tell whether hidden rows count? |
 
-Most computer-use agents are a screenshot, a big model and a mouse. Glide is built around five ideas that we think decide who wins this category.
+The same requests work as `/learn predict`, `/learn hint`, `/learn check` and `/learn reflect` in a Guide session. Other modes refuse them. Model explanations can be wrong. Check the result yourself.
 
-1. **Act while you speak.** Glide streams the screen and your voice continuously, routes bounded yes/no questions to a fast decision model, and runs each planned command the moment its line is written. Instant commands ("scroll down", "next tab", "open Safari") run in about 25 ms with no model at all. Speed is a feature you feel, so we measure it on six clocks for every action ([BENCHMARKS.md](BENCHMARKS.md)).
-2. **Three authorities, never interchangeable.** What Glide may *see* (observation), what it may *do* in an interface (interaction) and what effects it may *cause* in the world (consequence) are separate grants. A screen-recording permission is not a licence to send your screenshots anywhere, and approving a click is not approving the payment behind it. See [docs/security/AUTHORITY-MODEL.md](docs/security/AUTHORITY-MODEL.md).
-3. **Semantic before pixels.** Glide prefers a typed operation ("save the active document, then confirm the new revision") over "click at 640,380". It climbs a ladder from native API to semantic adapter to accessibility tree to verified vision, and uses raw coordinates only as a guarded fallback. See [docs/research/SEMANTIC-COMPUTER-INTERACTION.md](docs/research/SEMANTIC-COMPUTER-INTERACTION.md).
-4. **One runtime, many minds.** Domain ecosystems customise Glide with signed **Glide Profiles** (knowledge packs, capabilities, policies, models, evaluation) instead of forking a security-critical desktop agent. A profile can add restrictions and never remove the safety floor. See [docs/profiles/GLIDE-PROFILES.md](docs/profiles/GLIDE-PROFILES.md).
-5. **Evidence, not vibes.** Every action already carries timing on six clocks. Glide is moving toward a full execution record per mission (what was seen, decided, authorised, done and verified), written to MAPLE WorldLine when it is present.
+<img src="assets/glide-desktop.png" width="620" alt="MapleAI Glide practice screen with Dry-run selected">
+
+## Install
+
+This is a source build for Apple silicon on macOS 14 or later. Install the Command Line Tools and Python 3.11+ or uv. See the [Windows and Linux client guide](clients/README.md) for the preview clients. Signed MapleAI releases and trusted automatic updates are pending.
+
+```bash
+git clone https://github.com/mapleaiorg/glide.git
+cd glide
+make app
+open app/build/Glide.app
+```
+
+1. Choose **Demo** to try scripted steps. Review the capture and provider disclosures before granting permissions.
+2. Start with **Dry-run**. Glide remembers your selection. Dry-run prevents input to apps, but a configured remote model can still receive images.
+3. Try **Guide** to follow a hint, or opt into **Background** or **Drive** to let Glide act. Press **Esc twice** within a second to stop on Mac.
+
+<img src="assets/glide-vision.png" width="620" alt="Glide Private mode capture settings with a synthetic example">
 
 ## Where Glide fits
 
@@ -43,7 +46,7 @@ Most computer-use agents are a screenshot, a big model and a mouse. Glide is bui
 |---|---|---|
 | Foundation | **MapleAI** | Intelligence infrastructure |
 | Operating system | **MAPLE** (Runtime, Harness, Guard, WorldLine) | Missions, agents, authority, policy, provenance |
-| **Computer use** | **Maple Glide** | Observe and operate applications through authorised interaction |
+| **Computer use** | **MapleAI Glide** | Observe and operate applications through authorised interaction |
 | Intelligence | **Hermon** (Engine, Infra, Knowledge, Studio) | Neural inference, knowledge compilation, authoring |
 | Workspace | **Wish**, Wish Code, Maple Code | Human–intelligence workspace and coding-agent experiences |
 
@@ -65,99 +68,13 @@ The MapleAI target loop, which Glide grows into one stage at a time without brea
 | Understand (planner and decision models) | Shipping | `src/glide/brain`, `src/glide/decide`, `src/glide/providers` |
 | Resolve knowledge (Hermon Knowledge Packs) | Planned, phase 3 | `integrations/hermon-knowledge` |
 | Compile mission (MIR through Maple Harness) | Planned, phase 5 | `integrations/maple-runtime` |
-| Authorise (safety gate today, Maple Guard next) | Gate shipping, Guard planned | `src/glide/safety`, `clients/brain/gate` |
+| Authorise (safety gate today, Maple Guard next) | Local gate, optional MAPLE grants in preview | `src/glide/safety`, `clients/brain/gate` |
 | Execute (accessibility, background input, drive) | Shipping | `src/glide/act`, `clients/*` |
 | Verify (decision model "is it done?") | Shipping, evidence record planned | `src/glide/decide` |
 | Learn (per-app notes today, profile evaluation next) | Partial | `src/glide/app_notes.py`, `profiles/` |
 | Glide Profiles (schema, validator, CLI) | Preview | `src/glide/profiles`, `glide profile validate` |
 
-## Install
-
-Maple Glide 0.3.0 is the upstream Freefall 0.3.0 feature set under the Glide name. Mac: macOS 14 or later on Apple silicon; Intel Macs are not supported ([see below](#intel-mac)). Windows and Linux are in preview.
-
-**Signed Maple Glide binaries are not published yet.** The first MapleAI release (DMG, MSI and AppImage) will appear on the [releases page](https://github.com/mapleaiorg/glide/releases/latest), signed with MapleAI's own keys. Until then, build from source (below). The one-line installer and `glide update` already point at `mapleaiorg/glide` and will find nothing until that release exists.
-
-Once the first Maple Glide release is out, one line in Terminal (checks the SHA-256 before it installs anything, no sudo):
-
-```bash
-curl -fsSL https://mapleaiorg.github.io/glide/install.sh | sh
-```
-
-Homebrew is not published yet. Use the one-line installer or the DMG above.
-
-From source (needs the Command Line Tools, `xcode-select --install`, no Xcode, and Python 3.11+ or [uv](https://docs.astral.sh/uv/)):
-
-```bash
-git clone https://github.com/mapleaiorg/glide && cd glide
-make app                      # Python brain in .venv + Glide.app, one command
-open app/build/Glide.app
-```
-
-**First open of the DMG.** Glide is not signed with an Apple Developer ID yet, so macOS blocks the first open:
-
-1. Drag Glide to Applications and open it once. macOS says it cannot check it.
-2. Open System Settings > Privacy & Security and click **Open Anyway** (on macOS 14 you can instead right-click the app and choose **Open**).
-
-Once is enough. The one-line installer skips this step: it checks the download against the release's `SHA256SUMS` first and only then clears the quarantine flag on Glide.app.
-
-The app starts its own brain. Before you pick anything, **See it work first** on the first page runs "scroll down" as a dry run: no model, no key, no permission; nothing is captured and nothing leaves your Mac. Onboarding then asks for three permissions, lets you pick a model and paste its key (saved in your login Keychain), tells you plainly what it will send and to whom (see [What leaves your computer](#what-leaves-your-computer)), then runs a **dry run**: Glide plans steps on your real screen and shows where it would act, and clicks nothing. No key yet? Pick **Demo**, a scripted model that needs no key and no network.
-
-### Install with an AI agent
-
-You can ask an AI coding agent to install Glide. The agent can download and build it; only you can grant macOS permissions, and they must go to **Glide**, not to the agent's terminal or editor. A permission granted to Terminal, iTerm, Ghostty, Cursor or VS Code does nothing for Glide.app.
-
-Steps for the agent:
-
-```bash
-curl -fsSL https://mapleaiorg.github.io/glide/install.sh | sh      # checks the SHA-256, installs Glide.app, opens it
-# or, from source:
-git clone https://github.com/mapleaiorg/glide && cd glide && make app && open app/build/Glide.app
-```
-
-Steps for you, in the Glide window that opens:
-
-1. Pick a model and paste its key, or pick **Demo** (no key) or **Local** (Ollama on this Mac).
-2. Read what is sent and to whom, and accept.
-3. Turn on **Glide** under System Settings > Privacy & Security > Screen & System Audio Recording, then Accessibility (on macOS 27.3 and later this page is called System & App Protection Override), then Microphone. After Screen Recording, choose **Quit & Reopen**.
-4. Hold the talk shortcut (⌃Space by default) and speak, or click the menu bar icon and type.
-
-Then the agent checks what Glide.app itself is missing:
-
-```bash
-cat ~/Library/Application\ Support/Glide/readiness.json   # an empty problems list when ready
-make doctor                                                  # source checkout only
-```
-
-The app writes `readiness.json` when it opens and on every request (permissions, whether the model key is saved, the talk shortcut; never a key or your text). In `make doctor`, the section **Glide.app's own permissions** is the one that counts; the permissions at the top belong to the terminal and matter only for `glide run` there. If a request does nothing, the answer card names the missing permission and where to turn it on.
-
-**Linux x86_64 preview.** The one-line installer puts the AppImage in `~/.local/bin/glide`. Running it without arguments checks the connection and exits. For a downloaded AppImage, run `chmod +x Glide-linux-x86_64.AppImage` and replace `glide` below with `./Glide-linux-x86_64.AppImage`.
-
-To try the offline demo with a simulated screen, use two terminals. Start with no other Glide brain running.
-
-1. Run `glide brain --provider fake:demo --decider local` in the first terminal. Wait for `brain listening` and check that it says `provider=fake:demo`.
-2. Run `glide client --fake --mode dry-run --text hi` in the second. Look for `ok=true` and a dry-run message. The `--fake` flag simulates the desktop. The first command selects the offline model.
-3. Press Ctrl+C in the first terminal to stop the brain.
-
-**Python CLI.** With the Python CLI installed, run `glide run --provider fake:demo --decider local --text hi`. If the demo's usual click falls outside the screenshot, it uses the center instead.
-
-Terminal only, no app:
-
-```bash
-make demo                     # scripted dry run, no key needed
-make doctor                   # what is missing, and how to fix it, in plain words
-```
-
-To test provider access, run `glide doctor --ping`. This sends a short text request to each
-supported provider with a key and may incur charges. It uses your configured model for a matching
-text provider and defaults for the others. To test just one model, use
-`glide doctor --ping --ping-spec gemini:YOUR_MODEL_ID`. A ping that returns no text within
-20 tokens is inconclusive about model access and appears as a failed check.
-
 ## How it works
-
-<p align="center">
-  <img src="assets/glide-feature-how-it-works.png" alt="How Glide works: the screen stream and voice feed a planner model that writes one command per line, a fast decision model answers quick questions, each line passes a safety gate and goes to the executor on your Mac, and fresh frames flow back. Esc twice stops everything; touching the mouse or keyboard pauses it.">
-</p>
 
 ```mermaid
 flowchart LR
@@ -173,14 +90,6 @@ flowchart LR
 ```
 
 ## Features
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/glide-readme-hero-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/glide-readme-hero-light.png">
-    <img src="assets/glide-readme-hero-light.png" alt="Talk, it clicks. A spoken request, &quot;Find Jev in Directory&quot;, and the Glide cursor moving to the search field of a contacts app on a Mac.">
-  </picture>
-</p>
 
 - **Native macOS app.** A menu-bar app with push to talk (hold the talk shortcut, ⌃Space by default), an on-screen companion that shows where it is about to act, and four input modes: Dry-run, Background (works inside another app while your pointer stays put), Drive, and Guide (explains, points and draws, never acts). See [The macOS app](#the-macos-app).
 - **Spoken replies, off by default.** Answers are written on screen. Turn on Speak replies (Settings > Voice) and every reply is spoken as it arrives, on your Mac with no key and no network. An OpenAI voice is optional. The talk shortcut (⌃Space by default) or Esc stops it at once.
@@ -201,7 +110,7 @@ flowchart LR
 - **Six clocks.** Every action logs observation, transport, inference, dispatch, app response and feedback time to local JSONL. `glide replay` prints the table; `glide bench` measures capture and provider latency.
 - **MCP server.** `glide mcp` lets other agents (Claude Code, Codex, Cursor) watch the screen, start tasks and send commands through the same safety gate. See [Use it from other agents](#use-it-from-other-agents-mcp).
 - **Brain server.** `glide serve` runs the planner, decision model, safety gate and task list behind a local WebSocket. The macOS app streams frames and audio to it.
-- **Out of your way.** The app acts in Background mode by default and asks only before sending, deleting, paying or entering a password. Esc twice stops everything. The command line stays dry-run unless you pass `--live`. See [Safety](#safety).
+- **Dry-run on first use.** Choose Guide for a hint, Background to act inside the app or Drive to use the pointer after consent.
 
 ## Command line
 
@@ -284,23 +193,14 @@ Live mode is a preview. Results with real models are still being measured, and t
 
 ## The macOS app
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/glide-app-popover-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/glide-app-popover-light.png">
-    <img src="assets/glide-app-popover-light.png" alt="The Glide menu-bar popover: a field to ask Glide to do something with a Control-Space hint, the Dry-run, Background and Drive mode switch, and a running task, Search for Jev, with its finished steps, a Press Search step waiting 3 seconds, and a Stop button." width="360">
-  </picture>
-  <img src="assets/glide-app-onboarding-light.png" alt="Glide onboarding, step 4 of 6: Pick a model, with a provider menu, the model name, a field to paste the key into the Keychain, and a link to use the Demo model instead." width="440">
-</p>
-
 Glide for Mac is a menu-bar app in `app/` (Swift, macOS 14 or later). It captures the screen, streams it with your voice to the Glide brain, and runs the brain's commands. Build it with the Command Line Tools; Xcode is not needed.
 
 ```bash
-make app                             # .venv brain + app/build/Glide.app, ad-hoc signed
+make app                             # .venv brain + app/build/Glide.app, stable local signature
 make app-debug                       # same with a faster debug build
 ```
 
-Every ad-hoc build has a new signature, and macOS ties Screen Recording, Accessibility, Input Monitoring and Microphone to it, so after a rebuild those permissions quietly stop working (System Settings still shows them on, for the old build). If you rebuild often, use `make app-stable`: it creates a self-signed signing identity in its own keychain on the first run (`app/scripts/local-identity.sh`) and signs every later build with it, so the permissions you grant once are kept. The identity stays on your Mac and is not a Developer ID. Switching an existing install from ad-hoc to `make app-stable` needs one last round of granting.
+By default, `make app` creates a stable self-signed identity in a local keychain. This helps retain macOS permissions across builds. Use `make app-adhoc` for a disposable build. Rebuilding that way can require granting permissions again. Neither option produces a notarized release.
 
 When nothing answers at the brain URL (`ws://127.0.0.1:8765/v1/session` by default), the app starts the brain from this folder's `.venv` (or with `uv run`) using the model you picked, and stops it when you quit. The key you paste in onboarding or Settings is stored in your login Keychain and handed only to that brain process, as its environment: never over the network, never to files or logs. Saving a key or picking another model restarts that brain, so a pasted key works right away. If something is missing, the popover says what to run. The brain's log is `~/Library/Logs/Glide/brain.log`.
 
@@ -335,30 +235,18 @@ If screen capture cannot start, the overlay says why. Check Screen Recording for
 
 **Four modes.** Pick one in the popover.
 
-<p align="center">
-  <img src="assets/glide-feature-modes.png" alt="Three modes. Dry-run shows what it would do and clicks nothing. Background works inside the target app and your pointer never moves. Drive uses your real mouse and keyboard, and you move to take over. Esc twice stops everything.">
-</p>
-
 | Mode | What it does | Your pointer | When you touch the mouse or keyboard |
 |---|---|---|---|
-| Dry-run | Plans the input and shows the companion at the target. Posts nothing. | untouched | the current command stops |
-| Background (app default) | Acts in the app it is working on through Accessibility (press, focus, insert text), else sends input to that app only. Another app can stay in front. | never moves | nothing: keep working in other apps |
+| Dry-run (first use) | Plans the input and shows the companion at the target. Posts nothing. | untouched | the current command stops |
+| Background | Acts in the app it is working on through Accessibility (press, focus, insert text), else sends input to that app only. Another app can stay in front. | never moves | nothing: keep working in other apps |
 | Drive | Uses the real mouse and keyboard, like a person. Needs "Allow Drive mode" in Settings. | moves | you take over: the command stops and held keys and buttons are released |
 | Guide | Answers "how do I...?" out loud, then flies the companion to the right spot with a label and can circle, highlight or draw an arrow. Never clicks or types: the app refuses every acting command in this mode. | never moves | nothing: you are meant to follow along |
 
 In Drive and Dry-run, moving the mouse or typing can interrupt a request while the model is still planning. Use the confirmation prompt normally when Glide asks for approval.
 
-In every mode, **Esc twice** within one second stops everything. Actions that need your confirmation show a countdown pill with Cancel and Now:
-
-<p align="center">
-  <img src="assets/glide-app-confirm-light.png" alt="A confirmation pill over a Directory window: Press Search in 30 seconds, with Cancel and Now buttons, while the paused Glide companion waits on the Search button." width="600">
-</p>
+In every mode, **Esc twice** within one second stops everything. Actions that need your confirmation show a countdown pill with Cancel and Now.
 
 The companion shows what Glide is doing at a glance:
-
-<p align="center">
-  <img src="assets/glide-app-states-dark.png" alt="The Glide companion in seven states: Idle follows your cursor, Listening shows rings that follow your voice, Thinking shimmers, Working flies and leaves a trail, Paused is amber and still, Error shakes once with a plain message, Done has landed and verified.">
-</p>
 
 In Background mode, Glide checks that Cmd+A selected the entire text field before replacing its contents.
 
@@ -427,7 +315,7 @@ glide profile keygen --out publisher.key                                   # Ed2
 glide profile sign my.glide.toml --key publisher.key --key-id org.example/2026-12
 ```
 
-The brain does not load profiles into sessions yet; that is roadmap phase 4. Format and rules: [docs/profiles/GLIDE-PROFILES.md](docs/profiles/GLIDE-PROFILES.md).
+Use `glide run --profile FILE` for a CLI session. Set `--trusted-key ID=BASE64` to require a particular signer. Capture restrictions remain planned. Format and rules: [docs/profiles/GLIDE-PROFILES.md](docs/profiles/GLIDE-PROFILES.md).
 
 ## Use any model
 
@@ -467,41 +355,9 @@ Keys are read from environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
 
 Pointer lane (optional): with `GLIDE_POINTER=dexter` and `GLIDE_DEXTER_URL=ws://host:port/ws` pointing at a running Dexter-1 server, the planner can write `point "Click the \"Apply\" button"` and a small pointer model finds the target. The clicks, scrolls and drags it returns go through the same safety gate and modes. It only sees frames of the one app the client targets. On an M1 Pro (MLX) a step takes about 0.95 s; a 4090-class GPU is built for about 0.13 s. `glide doctor` checks the connection. The instruction text and the app's frames go to that server: for a remote one use `wss://` or an SSH tunnel and set `DEXTER_SERVER_KEY` (server) and `GLIDE_DEXTER_KEY` (Glide); `ws://` to another host is refused unless `GLIDE_DEXTER_ALLOW_CLEARTEXT=1`.
 
-## Why it feels fast
+## Latency
 
-- **Continuous screen, not screenshot turns.** Frames stream in as the screen changes, so the planner always sees a recent picture without waiting for a capture step.
-- **Commands dispatched line by line.** The first click runs while the model is still writing the second line.
-- **Quick judgments on a decision model.** Yes/no and pick-one questions go to a model built for them instead of the planner. On one screenshot, five typed judgments took 736 ms on the OpenAI Decisions API versus 2,619 ms to first text on the Responses API (single run, not a benchmark).
-- **Risk checks overlap with streaming.** Each command is assessed as soon as its line arrives, so safety does not wait for the whole reply.
-
-### Latency
-
-From releasing the talk keys to the first acknowledged action, 20 runs each on an Apple M1 Pro, offline, with a simulated app that acknowledges in 20 ms:
-
-| Request | Glide alone (model answers at once) | With measured model times |
-|---|---:|---:|
-| Instant command ("scroll down"), no model | 23 ms p50, 27 ms p95 | 24 ms p50, 33 ms p95 |
-| Type into a field (element command) | 46 ms p50, 56 ms p95 | 1,232 ms p50, 1,408 ms p95 |
-| Click a pixel (waits for the safety decision) | 45 ms p50, 49 ms p95 | 1,678 ms p50, 1,816 ms p95 |
-
-The model adds its time to first token: 1.2 s median for Gemini 3.1 Flash Lite through OpenRouter in our live runs. A pixel click also waits for one safety decision, about 0.4 s median on the OpenAI Decisions API; typing one plain line into an ordinary text field is checked locally instead, in microseconds. Speech to text is not included: add the time of the speech model you pick. Live mode (Gemini Live by default) hears, sees and answers in one session and is not in these numbers. Raw runs and the full tables: [BENCHMARKS.md](BENCHMARKS.md), "Push to talk".
-
-Measured from the end of speech to feedback, the first action and the first answer: [BENCHMARKS.md](BENCHMARKS.md). The benchmark runs offline with no model or network (`make bench-speed`), and the page is rendered from the committed raw runs.
-
-## Glide compared
-
-<p align="center">
-  <img src="assets/glide-feature-compare.png" alt="Glide compared with the two products in the table below on open source, models, platforms and price. Glide: MIT, any model, macOS, free apart from your model usage.">
-</p>
-
-| | Glide | OpenAI Skydive | HeyClicky |
-|---|---|---|---|
-| Open source | Yes, MIT | No | No (an old MIT snapshot exists) |
-| Models | Any: OpenAI, Anthropic, Gemini, OpenRouter, local | OpenAI only | Chosen by the vendor |
-| Platforms | macOS, Windows and Linux (Windows and Linux in preview) | macOS | macOS and Windows |
-| Price | Free, you pay your model usage | ChatGPT Pro, from $100 a month | Free tier, $20 and $100 plans |
-
-Details for other products as of December 2026.
+Glide dispatches commands line by line and checks each action while the planner streams. The [benchmark tables](BENCHMARKS.md) contain inherited measurements. To measure this checkout with synthetic data, run `make bench-speed` and record the machine, revision and scenario with the results.
 
 ## Command grammar
 
@@ -566,7 +422,7 @@ A local model keeps it all on your Mac. Settings > Privacy switches between the 
 
 Glide acts for you and stays out of your way, and you can always stop it:
 
-- **Background by default in the app.** It acts in your apps while your pointer stays put. Dry-run (plans, posts nothing) and Drive (real mouse and keyboard, its own opt-in in Settings) are one click away. The command line stays dry-run unless you pass `--live` and confirm.
+- **Dry-run on first use.** Choose Guide for a hint, Background to act inside the app or Drive to use the pointer after consent.
 - **Asks only before what you cannot undo.** Sending a message or email, deleting, purchases and payments, and entering credentials ask first, and so do quitting an app and closing a window or tab. Settings > Safety turns these confirmations off; quitting an app and closing a window or tab still ask.
 - **Esc twice stops everything.** Press it twice within one second; held keys are released. `--live` refuses to start if it cannot listen for this.
 - **Your input wins.** In the CLI and in the app's Drive and Dry-run modes, moving the mouse or typing stops the agent. In Background mode you keep working in other apps while it acts, and Esc twice still stops it. With a gamepad, head pointer or other assistive pointer, set Settings > Safety > Pointer tolerance to Assistive: pointer drift no longer counts as taking over, while a deliberate move, a click or a key still does.
@@ -591,7 +447,7 @@ ollama = "http://127.0.0.1:12345/v1"
 
 Replace the example URL with your gateway URL; for a gateway on another host, use HTTPS. The key goes only to that address, and `openai-compatible:<model>` keeps its own `OPENAI_COMPATIBLE_API_KEY`. To read the key from another variable, name it under `[keys]`, for example `ollama = "OPENAI_COMPATIBLE_API_KEY"`. The brain Glide.app starts gets only the keys saved in the app, which has no Ollama key field yet: use a brain you start yourself and turn off "Start the brain automatically" in Settings > Brain.
 
-**What leaves my Mac?** Your whole screen while Glide runs (or one app's windows in Private mode), your voice while you hold the talk shortcut (⌃Space by default) or while Live is on, and the text of the app you are using, sent to the providers you picked. See [What leaves your computer](#what-leaves-your-computer). There is no telemetry. Pick a local model if nothing should leave the machine.
+**What leaves my Mac?** Your whole screen while Glide runs (or one app's windows in Private mode), your voice while you hold the talk shortcut (⌃Space by default) or while Live is on, and the text of the app you are using, sent to the providers you picked. See [What leaves your computer](#what-leaves-your-computer). There is no telemetry. For local processing, check all providers, including decision, speech and grounding services.
 
 **Will it take over my mouse?** Only in Drive mode, which you have to allow in Settings. Dry-run posts nothing, and Background acts in your apps while your pointer stays put. Esc twice stops everything in every mode.
 
@@ -601,9 +457,9 @@ Replace the example URL with your gateway URL; for a gateway on another host, us
 
 **The app says it cannot find its brain.** Run `make app` in the Glide folder (it records where the brain lives), then click Retry. `make doctor` explains anything else that is missing.
 
-**Windows or Linux?** Yes, in preview. Next to the Mac app, v0.3.0 ships a Windows installer (an MSI, not signed yet) and a Linux AppImage (X11 and Wayland), on the [releases page](https://github.com/mapleaiorg/glide/releases/latest). On both, nothing is captured or sent before you agree to the services named. Both still need more testing on real machines, so expect rough edges and please report what you find.
+**Windows or Linux?** Both are in preview. See [client builds, limitations and stop controls](clients/README.md).
 
-<a id="intel-mac"></a>**Intel Mac?** Not supported, and not tested; Glide says so plainly instead of failing. `Glide-macOS.dmg` is built for Apple silicon only. A source install (`make app`) stops at the `cryptography` package: since version 49 it ships no ready-made wheel for Intel Macs, so pip builds it, which needs a Rust toolchain and OpenSSL 3 (macOS only has LibreSSL). Glide does not pin an older `cryptography` because those versions have known security advisories. To try anyway, at your own risk: install Rust with [rustup](https://rustup.rs) and OpenSSL 3 (for example Homebrew's `openssl@3` formula), then run `export OPENSSL_DIR="$(brew --prefix openssl@3)"` and `make app` (the [cryptography install docs](https://cryptography.io/en/latest/installation/#building-cryptography-on-macos) have the details). Other parts may still not work on an Intel Mac.
+**Intel Mac?** The supported Mac target is Apple silicon.
 
 ## Roadmap
 
@@ -611,10 +467,10 @@ Glide grows in phases. Each phase ships something usable on its own, and the fas
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0. Fork and qualify | Upstream lineage preserved, baseline tests, latency and permission baselines | Done for Python and Rust; macOS app build to qualify |
-| 1. Rebrand | Maple Glide identity across app, CLI, packages, docs and site | Done in this tree |
+| 0. Fork and qualify | Upstream lineage preserved, baseline tests, latency and permission baselines | Offline suites and Mac build tested, native platform qualification pending |
+| 1. Rebrand | MapleAI Glide identity across app, CLI, packages, docs and site | Done in this tree |
 | 2. Harden | Own signing keys, permission and egress audit, MCP authorisation, update signing | Next |
-| 3. Integrate | Hermon Engine and Hermon Infra providers, Hermon Knowledge Packs, consequential actions mapped to Maple capabilities | Planned |
+| 3. Integrate | Hermon Engine and Hermon Infra providers, Hermon Knowledge Packs, consequential actions mapped to Maple capabilities | In progress |
 | 4. Glide Profiles | Signed, versioned profiles with conformance tests; one generic and one domain reference profile | Schema, validator and CLI in preview |
 | 5. Compiled missions | MIR planning, state binding, evidence and recovery through MAPLE | Planned |
 | 6. Editions | Community, Pro, Teams, Enterprise, SDK, managed Hermon intelligence | Planned |
@@ -641,13 +497,13 @@ Pull requests are welcome. Tests run offline with no network and no real input. 
 Every change is reviewed by a MapleAI maintainer, and nothing lands unless `make ci` passes (every test offline, secret scan, dependency audit, workflow policy). Fixes that also apply to the upstream are offered back to Freefall where we can.
 
 ```bash
-make test                     # Python tests, then Swift tests (CI runs the same on macOS)
+make test-brain test-macos    # offline Python and Swift suites
 ```
 
 ## License and lineage
 
 MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
-Maple Glide is a fork of [Freefall](https://github.com/walidboulanouar/freefall) by the Freefall contributors, also MIT. The upstream copyright and permission notice are kept in full. "Maple Glide", "MapleAI", "MAPLE" and "Hermon" are names used by MapleAI Intelligence Inc.; this is a naming proposal, not a completed trademark clearance.
+MapleAI Glide is a fork of [Freefall](https://github.com/walidboulanouar/freefall) by the Freefall contributors, also MIT. The upstream copyright and permission notice are kept in full. "MapleAI Glide", "MapleAI", "MAPLE" and "Hermon" are names used by MapleAI Intelligence Inc.; this is a naming proposal, not a completed trademark clearance.
 
 The optional pointer lane talks to [Dexter-1 0.8B](https://huggingface.co/SteelmanLabs/Dexter-1-0.8B) by Steelman Labs, whose model and [server code](https://github.com/Steelman-Labs/dexter) are licensed under Apache 2.0. Neither is bundled; you run the server yourself.

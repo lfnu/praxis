@@ -1,6 +1,6 @@
 # Integrations
 
-Contracts between Maple Glide and the rest of the MapleAI ecosystem. Each
+Contracts between MapleAI Glide and the rest of the MapleAI ecosystem. Each
 folder starts with a README that states the contract, its status and the
 tests that will hold it. Code follows the contract, never the other way
 round.

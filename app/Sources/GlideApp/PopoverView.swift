@@ -2,6 +2,14 @@ import GlideClient
 import GlideCore
 import SwiftUI
 
+enum LearningDraft {
+    static func select(_ step: String, in draft: String) -> String {
+        let parts = draft.split(maxSplits: 2, whereSeparator: { $0.isWhitespace })
+        let goal = parts.first?.lowercased() == "/learn" ? (parts.count == 3 ? String(parts[2]) : "") : draft
+        return "/learn " + step.lowercased() + " " + goal
+    }
+}
+
 /// Menu-bar popover: ask, pick a mode, watch the steps. Width 360.
 struct PopoverView: View {
     @ObservedObject var state: AppState
@@ -144,8 +152,8 @@ struct PopoverView: View {
 
     var header: some View {
         HStack(spacing: 8) {
-            DropMark(size: 16)
-            Text("Glide").font(T.headline).foregroundStyle(P.ink)
+            GlideMark(size: 16)
+            Text("MapleAI Glide").font(T.headline).foregroundStyle(P.ink)
             Spacer()
             HStack(spacing: 5) {
                 Circle().fill(statusText.1).frame(width: 6, height: 6)
@@ -174,7 +182,7 @@ struct PopoverView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(state.listening ? "Stop listening" : "Talk")
             .help("Talk: hold \(state.companion.talk.display)")
-            TextField("Ask Glide to do something", text: $state.draft)
+            TextField(state.mode == .guide ? "What would you like to learn?" : "Ask Glide to help with a task", text: $state.draft)
                 .textFieldStyle(.plain)
                 .font(T.body)
                 .foregroundStyle(P.ink)
@@ -248,6 +256,22 @@ struct PopoverView: View {
 
     var mode: some View {
         VStack(alignment: .leading, spacing: 7) {
+            if state.mode == .guide {
+                HStack(spacing: 10) {
+                    Label("Learn", systemImage: "graduationcap").font(T.label)
+                    Spacer(minLength: 0)
+                    ForEach(["Predict", "Hint", "Check", "Reflect"], id: \.self) { step in
+                        Button(step) {
+                            state.draft = LearningDraft.select(step, in: state.draft)
+                            askFocused = true
+                        }
+                        .buttonStyle(LinkButton())
+                        .help("Prepare a " + step.lowercased() + " prompt. Press Return to ask.")
+                    }
+                }
+                .padding(8)
+                .background(RoundedRectangle(cornerRadius: 8).fill(P.canopySoft))
+            }
             liveToggle.padding(.bottom, 3)
             ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent)
             Text(BrainLaunch.provider(named: state.provider).scripted && state.mode != .guide

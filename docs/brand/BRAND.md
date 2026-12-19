@@ -1,64 +1,36 @@
-# Maple Glide brand
+# MapleAI Glide brand kit
 
-## Name
+![Speak. See. Act.](../og.png)
 
-- **Maple Glide** on first mention, in titles, app names and store listings.
-- **Glide** afterwards, in running text, in the menu bar and in commands
-  (`glide run`, `glide mcp`).
-- Never "MapleGlide", "Maple-Glide" or "GLIDE" in prose.
-- Code identifiers: `glide` (Python, CLI), `Glide*` (Swift), `glide-*` (Rust
-  crates), `GLIDE_*` (environment), `org.mapleai.glide.*` (bundle IDs).
+Glide helps you operate desktop apps by voice or text. Preview the plan, ask for guidance or let Glide act with your permission.
 
-The name is a proposal by MapleAI. Trademark and domain clearance are not yet
-complete.
+## Name and voice
 
-## Taglines
+Use **MapleAI Glide** in titles and on first mention, then **Glide**. Keep the command `glide`, distribution `maple-glide`, bundle IDs `org.mapleai.glide.*` and environment prefix `GLIDE_`. The Mac app is Glide.app.
 
-- Primary: **Speak. See. Act.**
-- Extended: **Your intelligence, across every application.**
-- Descriptor: *A universal intelligence companion for your computer.*
-- Endorsement: *Powered by MapleAI. Enhanced by Hermon Intelligence.*
+Use “Preview the plan” for Dry-run and “Show me where” for Guide. Explain which provider receives frames before inviting someone to share. Keep the live pointer’s tip aligned to the target. Render new screenshots using synthetic onboarding data.
 
-## Positioning
+The Mac icon builds with `swift app/scripts/make_icon.swift`. When changing the path, match [GlideMark](../../app/Sources/GlideApp/Components.swift), the [icon recipe](../../app/scripts/make_icon.swift), [Linux icon](../../clients/linux/packaging/glide.svg), [standalone mark](../../assets/glide-mark.svg) and [favicon](../favicon.svg). Keep [credits](../../NOTICE.md) with redistributed software. Trademark clearance remains open.
 
-The simplicity of natural computer interaction, supported by the authority,
-knowledge, execution and evidence infrastructure of an intelligence operating
-system. Effortless for a person; rigorous for a professional.
+## Artwork
 
-## Voice
+The paper plane in the maple leaf points toward the next action. Keep the space inside the leaf clear. Keep clear space of at least one quarter of the mark’s width. For small placements use the mark alone. Use the PNG exports to preserve exact text metrics. Use the SVG artwork for scaling, with Helvetica Neue or Arial available.
 
-- Plain and direct. Short sentences. Say what it does and what it sends.
-- Confident about what ships, explicit about what is planned.
-- Never vague about privacy: name the provider, the data and the moment.
-- No hype without a number behind it.
-
-## Colours
-
-| Token | Hex | Use |
-|---|---|---|
-| Maple Red | `#C8102E` | Brand accent, logo mark |
-| Ember | `#F2542D` | Gradient end, highlights, the companion's working trail |
-| Ink | `#14161A` | Text on light, dark backgrounds |
-| Paper | `#FAFAF7` | Light backgrounds, text on dark |
-| Slate | `#5B6270` | Secondary text |
-
-The companion's state colours (idle, listening, thinking, working, paused,
-error, done) are defined in the app's theme
-(`app/Sources/GlideClient/UI/Theme.swift`) and are not brand colours.
-
-## Logo
-
-The mark is a maple leaf whose stem becomes a gliding pointer trail: the leaf
-for MapleAI, the trail for movement across applications. Files:
-
-| File | Use |
+| Placement | Artwork |
 |---|---|
-| `assets/glide-logo-light.png`, `docs/assets/glide-logo-light.png` | Wordmark on light backgrounds |
-| `assets/glide-logo-dark.png`, `docs/assets/glide-logo-dark.png` | Wordmark on dark backgrounds |
-| `assets/glide-mark.svg` | The mark alone, vector |
-| `docs/favicon.svg` | Website favicon |
-| `clients/linux/packaging/glide.svg` | Linux desktop icon |
+| Symbol | [Vector](glide-mark.svg) · [App icon](glide-icon.png) |
+| On light | [SVG](glide-on-light.svg) · [PNG](glide-on-light.png) |
+| On dark | [SVG](glide-on-dark.svg) · [PNG](glide-on-dark.png) |
+| Social preview or slide cover | [SVG](glide-cover.svg) · [1280 × 640 PNG](../og.png) |
 
-The macOS `AppIcon.icns`, the screenshots and the animated demo still come
-from the upstream project and are due to be replaced (see
-[NOTICE.md](../../NOTICE.md)).
+## Color
+
+| Name | Value | Role |
+|---|---|---|
+| Ink | `#12131B` | Headings and dark surfaces |
+| Maple | `#D42A40` | Links on paper |
+| Coral | `#FF6265` | Highlights on ink |
+| Ember | `#FF864C` | Illustration details |
+| Paper | `#FFFAF6` | Light surfaces |
+
+Open [the download page](index.html) locally for a visual overview.

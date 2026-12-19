@@ -1,4 +1,4 @@
-# Maple Glide roadmap
+# MapleAI Glide roadmap
 
 Glide grows from a fast, working desktop agent into MapleAI's universal
 computer-use runtime. Every phase ships something usable on its own, and none
@@ -15,19 +15,19 @@ Goal: a clean, credited baseline we can measure everything against.
 - [x] Fork Freefall at upstream `main` `67d3757` (after v0.3.0), MIT notices and full git history kept ([NOTICE.md](../NOTICE.md)).
 - [x] Python brain suite green on Linux, apart from two environment-dependent tests that also fail on the untouched upstream.
 - [x] Rust workspace (clients and Rust brain) green.
-- [ ] Build and test the macOS app on Apple silicon (`make app`, `make test-macos`).
+- [x] Build the Mac app with ad hoc signing and run `make test-macos` on Apple silicon.
 - [ ] Record baseline latency (`make bench-speed`) and the permission matrix on a clean Mac, a Windows 11 VM and an Ubuntu Wayland VM.
 
 **Exit:** all suites green on the three platforms; baseline numbers committed.
 
 ## Phase 1: Rebrand (Done in this tree)
 
-- [x] Maple Glide identity across the app, CLI, Python package (`maple-glide`, import `glide`), Swift targets, Rust crates, environment variables, data folders, bundle IDs (`org.mapleai.glide.*`) and installers.
+- [x] MapleAI Glide identity across the app, CLI, Python package (`maple-glide`, import `glide`), Swift targets, Rust crates, environment variables, data folders, bundle IDs (`org.mapleai.glide.*`) and installers.
 - [x] New Windows upgrade code and component GUIDs, so Glide never upgrades or removes a Freefall install.
 - [x] README, website, security and contributing docs rewritten; upstream traction claims reattributed or removed.
 - [x] Ecosystem docs: architecture, agents guide, integration, profiles, authority model, research, editions, brand.
 - [x] New logo, favicon, Linux icon, social card and macOS app icon.
-- [ ] Re-record screenshots and the demo animation under the Glide name.
+- [x] Render new onboarding screenshots and replace the inherited GIF with an offline interactive mode preview.
 
 **Exit:** no user-visible "Freefall" outside attribution.
 
@@ -43,7 +43,7 @@ The first things a security reviewer will ask about.
 6. **Remote configuration and updates.** No remote switch can lower the floor; tests that prove it.
 7. **Dependency audit.** `make ci-security` in CI on every pull request; SBOM per release.
 
-**Exit:** a signed Maple Glide 0.4.0 for macOS, Windows and Linux; written threat model reviewed.
+**Exit:** a signed MapleAI Glide 0.4.0 for macOS, Windows and Linux; written threat model reviewed.
 
 ## Phase 3: Integrate (In progress)
 
@@ -57,7 +57,7 @@ The first things a security reviewer will ask about.
 
 **Exit:** a Hermon-only profile runs end to end with no other provider; a Guard grant is required for a named effect and the floor still asks.
 
-## Phase 4: Glide Profiles (Preview shipped, runtime Planned)
+## Phase 4: Glide Profiles (CLI preview)
 
 - [x] Format v0alpha1, JSON Schema, validator with the safety floor, Ed25519 detached signatures, `glide profile validate | show | keygen | sign`, five reference profiles.
 - [x] Load a profile into a session (`glide run --profile`): capabilities become the allow-list, confirmations join the floor, modes are restricted. Capture restrictions: next.

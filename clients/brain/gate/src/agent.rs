@@ -166,6 +166,8 @@ mod tests {
     /// Python's `starts_glide_agent` answers "deny" for these.
     const DENY: &[&str] = &[
         "glide run --live --yes-live --text hi",
+        "praxis run --live --yes-live --text hi",
+        "freefall run --live --yes-live --text hi",
         r#"glide run --live --yes-live --max-turns 3 --text "open Notepad and type: hello""#,
         "glide run --li --yes --text hi",
         "python -m glide run --live --no-c --text hi",

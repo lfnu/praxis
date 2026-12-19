@@ -5,14 +5,26 @@ import SwiftUI
 typealias P = Theme.Palette
 typealias T = Theme.Typography
 
-/// The Drop as a brand mark.
-struct DropMark: View {
+/// Maple leaf with a paper plane cut out of its trailing edge.
+struct GlideMark: View {
+    static let points: [CGPoint] = [
+        (50, 3), (59, 22), (69, 16), (65, 41), (80, 27),
+        (83, 36), (97, 33), (91, 50), (97, 54), (69, 75),
+        (72, 84), (51, 80), (73, 41), (28, 56), (47, 61),
+        (27, 94), (33, 75), (3, 54), (9, 50), (3, 33),
+        (17, 36), (20, 27), (35, 41), (31, 16), (41, 22),
+    ].map { CGPoint(x: $0.0, y: $0.1) }
+
     var size: CGFloat = 16
     var body: some View {
-        DropShape().fill(Theme.Gradient.body(for: .idle))
-            .overlay(DropShape().stroke(.white.opacity(0.9), lineWidth: 1))
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
+        Path { path in
+            path.addLines(Self.points.map { CGPoint(x: size * $0.x / 100, y: size * $0.y / 100) })
+            path.closeSubpath()
+        }
+        .fill(LinearGradient(colors: [0xFF864C, 0xFF4445, 0xCC103C].map { Color(nsColor: NSColor(hex: $0)) },
+                             startPoint: .topLeading, endPoint: .bottomTrailing))
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 

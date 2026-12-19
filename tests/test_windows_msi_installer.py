@@ -38,10 +38,10 @@ def wxs() -> ET.Element:
 
 def test_the_package_keeps_its_identity():
     pkg = wxs().find(f"{W}Package")
-    # Maple Glide's own upgrade code: later Glide MSIs upgrade it in place, and it never touches a Freefall install.
+    # MapleAI Glide's own upgrade code: later Glide MSIs upgrade it in place, and it never touches a Freefall install.
     assert pkg.get("UpgradeCode") == "55F53020-3E54-409B-827F-633AACF3E922"
     assert (
-        pkg.get("Scope") == "perMachine" and pkg.get("Name") == "Maple Glide" and pkg.get("Manufacturer") == "MapleAI"
+        pkg.get("Scope") == "perMachine" and pkg.get("Name") == "MapleAI Glide" and pkg.get("Manufacturer") == "MapleAI"
     )
     assert pkg.find(f"{W}MajorUpgrade") is not None
 
@@ -52,7 +52,7 @@ def test_a_start_menu_entry_runs_the_launcher():
     assert len(menu) == 1
     (comp,) = menu[0].findall(f"{W}Component")
     (link,) = comp.findall(f"{W}Shortcut")
-    assert link.get("Name") == "Maple Glide" and link.get("Target") == "[INSTALLFOLDER]glide.cmd"
+    assert link.get("Name") == "MapleAI Glide" and link.get("Target") == "[INSTALLFOLDER]glide.cmd"
     assert link.get("WorkingDirectory") == "INSTALLFOLDER"
     key = comp.find(f"{W}RegistryValue")
     assert key.get("KeyPath") == "yes" and key.get("Root") == "HKCU"  # ICE43
@@ -257,7 +257,7 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
     assert script.count('call "%CLIENT%" --fake') == 2 and "TASK-PROMPT" in script and 'start "' not in script
 
     def run(codes, default=0, *, client=True, brain=True, python=True, env=None):
-        here = tmp_path / f"case {len(list(tmp_path.iterdir()))}" / "Maple Glide (x86) & co"
+        here = tmp_path / f"case {len(list(tmp_path.iterdir()))}" / "MapleAI Glide (x86) & co"
         (here / "bin").mkdir(parents=True)
         (here / "glide.cmd").write_text(script, encoding="ascii")
         if client:
@@ -294,7 +294,7 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
         for text in named:
             assert text in out, (text, out)
 
-    client = "Maple Glide (x86) & co\\bin\\glide-windows.cmd"
+    client = "MapleAI Glide (x86) & co\\bin\\glide-windows.cmd"
     stopped(run([], client=False), "client is missing", client)
     stopped(run([2]), "code 2:", client)
     stopped(run([-1073741515]), "code -1073741515:", client)
@@ -306,8 +306,8 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
     # A token left in the environment is cleared: only the fresh one reaches the brain.
     code, _, _, started = run([1, 0], env={"GLIDE_OWNER_TOKEN": "stale" * 8})
     assert code == 0 and started
-    stopped(run([1], brain=False), "Maple Glide (x86) & co\\glide-brain.cmd")
-    stopped(run([1], python=False), "Maple Glide (x86) & co\\brain\\python\\python.exe")
+    stopped(run([1], brain=False), "MapleAI Glide (x86) & co\\glide-brain.cmd")
+    stopped(run([1], python=False), "MapleAI Glide (x86) & co\\brain\\python\\python.exe")
     # Unchanged: a brain that answers is reused without its files; one that
     # starts is waited for, through a crash on a retry; 61 probes then stop.
     code, out, probes, started = run([0], brain=False, python=False)
@@ -323,8 +323,8 @@ def test_ci_and_release_install_check_and_remove_the_msi():
         job = re.search(r"(?ms)^  msi:\n(.*?)(?=^  [\w-]+:\n|\Z)", text).group(1)
         assert job.index("build-msi.ps1") < job.index("check-msi.ps1"), name
     for needle in (
-        'DisplayName -ceq "Maple Glide"',
-        "Start Menu\\Programs\\Maple Glide.lnk",
+        'DisplayName -ceq "MapleAI Glide"',
+        "Start Menu\\Programs\\MapleAI Glide.lnk",
         'Join-Path $InstallDir "glide.cmd"',
         "/qn",
         "/l*v",

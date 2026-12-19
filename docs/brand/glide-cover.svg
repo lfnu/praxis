@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="MapleAI Glide">
+
+<defs>
+<radialGradient id="sky" cx=".77" cy=".47" r=".65">
+<stop stop-color="#542131"/><stop offset=".84" stop-color="#12131b"/></radialGradient>
+<linearGradient id="flow"><stop stop-color="#12131b"/><stop offset=".5" stop-color="#ff6265"/><stop offset=".82" stop-color="#ffab79"/><stop offset="1" stop-color="#ff6265"/></linearGradient>
+<pattern id="points" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.1" fill="#fffaf6" opacity=".17"/></pattern>
+</defs>
+<rect width="1280" height="640" fill="url(#sky)"/>
+<rect x="640" width="640" height="640" fill="url(#points)"/>
+<g fill="none"><path d="M215 705 C530 344 908 618 1350 -130" stroke="url(#flow)" stroke-width="2" opacity="0.25"/>
+<path d="M222 705 C536 353 915 614 1350 -122" stroke="url(#flow)" stroke-width="1" opacity="0.2636842105263158"/>
+<path d="M229 705 C542 362 922 610 1350 -114" stroke="url(#flow)" stroke-width="1" opacity="0.2773684210526316"/>
+<path d="M236 705 C548 371 929 606 1350 -106" stroke="url(#flow)" stroke-width="1" opacity="0.29105263157894734"/>
+<path d="M243 705 C554 380 936 602 1350 -98" stroke="url(#flow)" stroke-width="1" opacity="0.30473684210526314"/>
+<path d="M250 705 C560 389 943 598 1350 -90" stroke="url(#flow)" stroke-width="1" opacity="0.31842105263157894"/>
+<path d="M257 705 C566 398 950 594 1350 -82" stroke="url(#flow)" stroke-width="1" opacity="0.33210526315789474"/>
+<path d="M264 705 C572 407 957 590 1350 -74" stroke="url(#flow)" stroke-width="1" opacity="0.34578947368421054"/>
+<path d="M271 705 C578 416 964 586 1350 -66" stroke="url(#flow)" stroke-width="1" opacity="0.35947368421052633"/>
+<path d="M278 705 C584 425 971 582 1350 -58" stroke="url(#flow)" stroke-width="2" opacity="0.37315789473684213"/>
+<path d="M285 705 C590 434 978 578 1350 -50" stroke="url(#flow)" stroke-width="1" opacity="0.3868421052631579"/>
+<path d="M292 705 C596 443 985 574 1350 -42" stroke="url(#flow)" stroke-width="1" opacity="0.40052631578947373"/>
+<path d="M299 705 C602 452 992 570 1350 -34" stroke="url(#flow)" stroke-width="1" opacity="0.4142105263157895"/>
+<path d="M306 705 C608 461 999 566 1350 -26" stroke="url(#flow)" stroke-width="1" opacity="0.42789473684210527"/>
+<path d="M313 705 C614 470 1006 562 1350 -18" stroke="url(#flow)" stroke-width="1" opacity="0.44157894736842107"/>
+<path d="M320 705 C620 479 1013 558 1350 -10" stroke="url(#flow)" stroke-width="1" opacity="0.4552631578947368"/>
+<path d="M327 705 C626 488 1020 554 1350 -2" stroke="url(#flow)" stroke-width="1" opacity="0.46894736842105267"/>
+<path d="M334 705 C632 497 1027 550 1350 6" stroke="url(#flow)" stroke-width="1" opacity="0.4826315789473684"/>
+<path d="M341 705 C638 506 1034 546 1350 14" stroke="url(#flow)" stroke-width="2" opacity="0.4963157894736842"/>
+<path d="M348 705 C644 515 1041 542 1350 22" stroke="url(#flow)" stroke-width="1" opacity="0.51"/>
+<path d="M355 705 C650 524 1048 538 1350 30" stroke="url(#flow)" stroke-width="1" opacity="0.5236842105263158"/>
+<path d="M362 705 C656 533 1055 534 1350 38" stroke="url(#flow)" stroke-width="1" opacity="0.5373684210526316"/>
+<path d="M369 705 C662 542 1062 530 1350 46" stroke="url(#flow)" stroke-width="1" opacity="0.5510526315789475"/>
+<path d="M376 705 C668 551 1069 526 1350 54" stroke="url(#flow)" stroke-width="1" opacity="0.5647368421052632"/>
+<path d="M383 705 C674 560 1076 522 1350 62" stroke="url(#flow)" stroke-width="1" opacity="0.578421052631579"/>
+<path d="M390 705 C680 569 1083 518 1350 70" stroke="url(#flow)" stroke-width="1" opacity="0.5921052631578947"/>
+<path d="M397 705 C686 578 1090 514 1350 78" stroke="url(#flow)" stroke-width="1" opacity="0.6057894736842105"/>
+<path d="M404 705 C692 587 1097 510 1350 86" stroke="url(#flow)" stroke-width="2" opacity="0.6194736842105264"/>
+<path d="M411 705 C698 596 1104 506 1350 94" stroke="url(#flow)" stroke-width="1" opacity="0.6331578947368421"/>
+<path d="M418 705 C704 605 1111 502 1350 102" stroke="url(#flow)" stroke-width="1" opacity="0.6468421052631579"/>
+<path d="M425 705 C710 614 1118 498 1350 110" stroke="url(#flow)" stroke-width="1" opacity="0.6605263157894736"/>
+<path d="M432 705 C716 623 1125 494 1350 118" stroke="url(#flow)" stroke-width="1" opacity="0.6742105263157895"/>
+<path d="M439 705 C722 632 1132 490 1350 126" stroke="url(#flow)" stroke-width="1" opacity="0.6878947368421053"/>
+<path d="M446 705 C728 641 1139 486 1350 134" stroke="url(#flow)" stroke-width="1" opacity="0.7015789473684211"/>
+<path d="M453 705 C734 650 1146 482 1350 142" stroke="url(#flow)" stroke-width="1" opacity="0.7152631578947368"/>
+<path d="M460 705 C740 659 1153 478 1350 150" stroke="url(#flow)" stroke-width="1" opacity="0.7289473684210526"/>
+<path d="M467 705 C746 668 1160 474 1350 158" stroke="url(#flow)" stroke-width="2" opacity="0.7426315789473684"/>
+<path d="M474 705 C752 677 1167 470 1350 166" stroke="url(#flow)" stroke-width="1" opacity="0.7563157894736843"/></g>
+<g transform="translate(82 82) scale(.56)"><g>
+  <defs><linearGradient id="leaf" x2=".7" y2="1"><stop stop-color="#ff864c"/><stop offset=".52" stop-color="#ff4445"/><stop offset="1" stop-color="#cc103c"/></linearGradient></defs>
+  <path d="M50,3 59,22 69,16 65,41 80,27 83,36 97,33 91,50 97,54 69,75 72,84 51,80 73,41 28,56 47,61 27,94 33,75 3,54 9,50 3,33 17,36 20,27 35,41 31,16 41,22Z" fill="url(#leaf)"/>
+
+</g><g fill="#fffaf6"><text x="121" y="73" font-family="Helvetica Neue,Arial,sans-serif" font-size="70" font-weight="700" letter-spacing="-2">MapleAI Glide</text></g></g>
+<g font-family="Helvetica Neue,Arial,sans-serif" font-size="106" letter-spacing="-4" font-weight="700" fill="#fffaf6">
+<text x="78" y="307">Speak. See.</text>
+<text x="78" y="424"><tspan fill="#ff6265">Act.</tspan></text>
+</g>
+<text x="84" y="550" font-size="19" font-weight="500" fill="#fffaf6" letter-spacing="3" font-family="Menlo,monospace">AI FOR YOUR DESKTOP</text>
+<path transform="translate(800 105) scale(1.1)" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10" fill="#ffab79"/><path transform="translate(1180 183) scale(1.8)" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10" fill="#fffaf6"/><path transform="translate(716 472) scale(0.8)" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10" fill="#ff6265"/><path transform="translate(1052 558) scale(1)" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10" fill="#ffab79"/>
+<g transform="translate(817 116) scale(3.33)">
+  <defs><linearGradient id="leafLarge" x2=".7" y2="1"><stop stop-color="#ff864c"/><stop offset=".52" stop-color="#ff4445"/><stop offset="1" stop-color="#cc103c"/></linearGradient></defs>
+  <path d="M50,3 59,22 69,16 65,41 80,27 83,36 97,33 91,50 97,54 69,75 72,84 51,80 73,41 28,56 47,61 27,94 33,75 3,54 9,50 3,33 17,36 20,27 35,41 31,16 41,22Z" fill="url(#leafLarge)"/>
+
+</g>
+</svg>

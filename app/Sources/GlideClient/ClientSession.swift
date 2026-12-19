@@ -4,8 +4,8 @@ import GlideCore
 
 public struct SessionConfig {
     public var brainURL = URL(string: Glide.defaultBrainURL)!
-    /// Background (acting, pointer untouched) by default; Dry-run on request.
-    public var mode: InputMode = .background
+    /// Preview until the user explicitly chooses an acting mode.
+    public var mode: InputMode = .dryRun
     public var driveConsent = false
     /// The owner token of the brain the app started (BrainProcess), proved
     /// (never sent) in session.create so that brain honors the user's Drive

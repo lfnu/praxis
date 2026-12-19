@@ -391,3 +391,36 @@ def test_scripted_planner_may_guide():
 @pytest.mark.parametrize("lines", [parse_all('say "x"\npoint 1 1\ncircle 1 1 1\nclear\n', width=W, height=H)])
 def test_showing_lines_are_not_mutating(lines):
     assert all(c.verb not in MUTATING for c in lines)
+
+
+@pytest.mark.parametrize("step", ["predict", "hint", "check", "reflect"])
+def test_learning_steps_never_delegate_input(step):
+    from glide.learning import STAGES
+
+    brain, rec = guide_brain('press return\nsay "Try changing the angle."\n')
+    asyncio.run(brain.run(f"/learn {step} example learner text"))
+    system, user = brain.provider.calls[0]["messages"]
+    assert STAGES[step] in system.content
+    assert "example learner text" in user.content and "example learner text" not in system.content
+    assert rec.seen == ['say "Try changing the angle."']
+
+
+def test_learning_request_cannot_replay_into_acting_mode():
+    async def check():
+        async with client(mode="background") as (_, session):
+            with pytest.raises(ValueError, match="needs Guide"):
+                await session.start("  /LEARN hint submit")
+            with pytest.raises(ValueError, match="learning step"):
+                await session.start("/learn unknown")
+            assert session.current is None
+
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("text", ["/learn hint submit", "/learn unknown"])
+def test_direct_planner_cannot_replay_learning_in_an_acting_mode(text):
+    brain, rec = guide_brain("press return\n")
+    brain.cfg.guide = False
+    result = asyncio.run(brain.run(text))
+    assert result.status == "error"
+    assert not brain.provider.calls and not rec.seen

@@ -1,4 +1,4 @@
-# Maple Glide editions and commercial model
+# MapleAI Glide editions and commercial model
 
 **Status: proposal.** None of the paid editions below exist yet. This document
 records the intended shape so that engineering decisions today keep it

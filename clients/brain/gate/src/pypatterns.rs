@@ -223,7 +223,7 @@ pub const WIN_COMMAND_WORD: &str = r#"del|erase|rd|rmdir|deltree|diskpart|shutdo
 pub const WIN_SHELL_WORD: &str = r#"cmd|comspec|powershell|pwsh"#;
 
 /// `glide.safety.gate._GLIDE_AGENT`, as written (re.I | re.X).
-pub const GLIDE_AGENT: &str = "(?:\\A|(?<=[\\s;&|(`'\"\u{3}\\\u{a}\\\u{b}\\\u{c}\\\u{d}\u{1c}\u{1d}\u{1e}\u{85}\u{2028}\u{2029}]))\u{a}        (?:\u{a}            (?:[\\w.~:%$-]*[\\\\/])*(?:python[\\d.]*|py)(?:\\.exe)?['\"]?(?:\\s+-[\\w.]+)*\u{a}            \\s+-m\\s+(?:glide|glide)(?:\\.cli)?\u{a}          | (?:(?:uvx|pipx\\s+run|uv\\s+(?:tool\\s+)?run)\\s+)?\u{a}            (?:['\"][^'\"\u{3}\\\u{a}\\\u{b}\\\u{c}\\\u{d}\u{1c}\u{1d}\u{1e}\u{85}\u{2028}\u{2029}]*[\\\\/]|(?:[\\w.~:%$-]*[\\\\/])*)(?:glide|glide)(?:-client)?(?:\\.exe)?['\"]?\u{a}        )\u{a}        \\s+(?:run|serve|connect|mcp)\\b";
+pub const GLIDE_AGENT: &str = "(?:\\A|(?<=[\\s;&|(`'\"\u{3}\\\u{a}\\\u{b}\\\u{c}\\\u{d}\u{1c}\u{1d}\u{1e}\u{85}\u{2028}\u{2029}]))\u{a}        (?:\u{a}            (?:[\\w.~:%$-]*[\\\\/])*(?:python[\\d.]*|py)(?:\\.exe)?['\"]?(?:\\s+-[\\w.]+)*\u{a}            \\s+-m\\s+(?:glide|praxis|freefall)(?:\\.cli)?\u{a}          | (?:(?:uvx|pipx\\s+run|uv\\s+(?:tool\\s+)?run)\\s+)?\u{a}            (?:['\"][^'\"\u{3}\\\u{a}\\\u{b}\\\u{c}\\\u{d}\u{1c}\u{1d}\u{1e}\u{85}\u{2028}\u{2029}]*[\\\\/]|(?:[\\w.~:%$-]*[\\\\/])*)(?:glide|praxis|freefall)(?:-client)?(?:\\.exe)?['\"]?\u{a}        )\u{a}        \\s+(?:run|serve|connect|mcp)\\b";
 
 /// `glide.safety.gate._CHECKS_OFF`, as written (re.I).
 pub const CHECKS_OFF: &str = "(?<!\\S)(?:--y[\\w-]*|--no-c[\\w-]*|--confirmations(?:\\s+|=)['\"]?off\\b|--confirm(?:\\s+|=)['\"]?yes\\b)";

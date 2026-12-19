@@ -199,7 +199,8 @@ struct OnboardingView: View {
     /// filled; finished ones carry a check (never colour alone).
     var topBar: some View {
         HStack(spacing: 12) {
-            Text("Glide").font(.system(.title3, weight: .bold)).foregroundStyle(OB.ink)
+            GlideMark(size: 23)
+            Text("MapleAI Glide").font(.system(.title3, weight: .bold)).foregroundStyle(OB.ink)
                 .accessibilityHidden(true)
             Spacer()
             HStack(spacing: 2) {
@@ -302,8 +303,8 @@ struct OnboardingView: View {
             return grantedCount == 3
                 ? Copy(title: "All allowed", subtitle: "Glide can see, hear and act. Nothing more to do here.")
                 : Copy(title: "Let Glide see, hear and act", subtitle: "Allowed ones fold away. Each button opens the right page in System Settings.")
-        case .voice: return Copy(title: "Talk to it", subtitle: "Pick a speech model to keep your voice on this Mac. Answers appear written on screen.")
-        case .practice: return Copy(title: "Try it safely", subtitle: "Optional. A practice app, right here; nothing on your Mac is touched.")
+        case .voice: return Copy(title: "Set up voice", subtitle: "Pick a speech model to keep your voice on this Mac. Answers appear written on screen.")
+        case .practice: return Copy(title: "Try it safely", subtitle: "Practice here first. In Guide, Glide points and you act. Background lets Glide act for you.")
         }
     }
 
@@ -503,8 +504,7 @@ struct OnboardingView: View {
             }
             HStack(spacing: 12) {
                 Text("Mode").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
-                OBSegments(label: "Mode", options: [(InputMode.background, "Background: acts for you"),
-                                                    (.guide, "Guide: points, you click")],
+                OBSegments(label: "Mode", options: [(InputMode.dryRun, "Dry-run"), (.guide, "Guide"), (.background, "Background")],
                            selection: $state.mode)
             }
             VStack(alignment: .leading, spacing: 6) {

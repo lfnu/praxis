@@ -1,4 +1,4 @@
-# Maple Glide architecture
+# MapleAI Glide architecture
 
 This document describes Glide as it runs today, the architecture it is growing
 into, and the rules that keep the two connected. It is written for engineers
@@ -102,7 +102,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    U["Human<br/>voice · text · gesture"] --> G["Maple Glide<br/>interaction runtime"]
+    U["Human<br/>voice · text · gesture"] --> G["MapleAI Glide<br/>interaction runtime"]
     G --> P["Glide perception<br/>screen · audio · accessibility"]
     P --> H["Hermon Intelligence<br/>Engine · Knowledge · models"]
     K["Glide Profiles<br/>knowledge packs · capabilities · policy"] --> H
@@ -168,7 +168,7 @@ capabilities; it cannot slow down "scroll down".
 | TB2: client ↔ brain | Frames, audio, command lines | Loopback only; owner token and nonce proof; protocol schema with unknown fields rejected |
 | TB3: brain ↔ model output | Untrusted text that looks like commands | Command grammar parser; safety gate deny rules; risk decisions; confirmations; the acting lock |
 | TB4: brain ↔ network | Frames, text, audio to providers | Disclosure before the first frame; per-provider egress rules; cleartext refused except loopback; keys only in process environment |
-| TB5 (planned): profile ↔ runtime | Declared capabilities, knowledge, policy | Schema, signature, safety floor that profiles cannot lower |
+| TB5 (CLI preview): profile ↔ runtime | Declared capabilities, knowledge, policy | Schema, signature, safety floor that profiles cannot lower |
 | TB6 (planned): Glide ↔ MAPLE | Mission plans, authority grants, evidence | Maple Guard grants scoped to capability and effect, never to a click |
 
 The **three authorities** (observation, interaction, consequence) are

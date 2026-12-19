@@ -59,6 +59,7 @@ release_base() {
 fetch() {
   curl -fsSL --proto '=https,file' --proto-redir '=https' --retry 2 -o "$2" "$1" \
     || fail "could not download $1 (is there a release with this file yet?)"
+  [ -s "$2" ] || fail "could not download $1 (empty or missing file)"
 }
 
 sha256_of() {

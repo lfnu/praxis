@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mapleaiorg.github.io/glide/schemas/glide-profile.v0alpha1.schema.json",
   "title": "Glide Profile v0alpha1",
-  "description": "A versioned declaration of the experience, intelligence, capabilities, authority and evidence a Maple Glide deployment uses. A profile declares; it is never trusted authority. It can add restrictions and confirmations and can never lower Glide's safety floor. Unknown fields are rejected at every level.",
+  "description": "A versioned declaration of the experience, intelligence, capabilities, authority and evidence a MapleAI Glide deployment uses. A profile declares; it is never trusted authority. It can add restrictions and confirmations and can never lower Glide's safety floor. Unknown fields are rejected at every level.",
   "type": "object",
   "additionalProperties": false,
   "required": ["apiVersion", "kind", "metadata", "authority"],

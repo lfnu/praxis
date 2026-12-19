@@ -1,4 +1,4 @@
-# Generic research assistant: the reference profile from the Maple Glide plan.
+# Generic research assistant: the reference profile from the MapleAI Glide plan.
 # Validate: glide profile validate profiles/reference/research-assistant.glide.toml
 apiVersion = "mapleai.org/glide/v0alpha1"
 kind = "GlideProfile"
