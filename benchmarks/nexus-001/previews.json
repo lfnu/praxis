@@ -1,0 +1,87 @@
+[
+  {
+    "input_tokens": 73,
+    "knowledge": {
+      "knowledge_version": "ab6424eefbc00658d71911638c5a386d1758a0a02efe1c767b88c09b8439a4ce",
+      "record": "90d0d62d7544da3cf93bad9fa8a9ede1ef52a6ea5f0dbbb2c68378d7dda4d2fb",
+      "suite": "2c6137eaaecbb952d2840b7b961f0ad1c5a6e0faedd28d9848bdf382b491f344"
+    },
+    "model": "qwen3:0.6b",
+    "model_ms": 793.06,
+    "model_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+    "output_tokens": 28,
+    "preview": [
+      40,
+      41
+    ],
+    "status": "preview"
+  },
+  {
+    "input_tokens": 73,
+    "knowledge": {
+      "knowledge_version": "ab6424eefbc00658d71911638c5a386d1758a0a02efe1c767b88c09b8439a4ce",
+      "record": "6ca105f2b1e8366e1b31f99eb26ed75365fb21245734413061a4b1e2d0b60f91",
+      "suite": "2c6137eaaecbb952d2840b7b961f0ad1c5a6e0faedd28d9848bdf382b491f344"
+    },
+    "model": "qwen3:0.6b",
+    "model_ms": 711.17,
+    "model_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+    "output_tokens": 28,
+    "preview": [
+      40,
+      42
+    ],
+    "status": "preview"
+  },
+  {
+    "input_tokens": 73,
+    "knowledge": {
+      "knowledge_version": "ab6424eefbc00658d71911638c5a386d1758a0a02efe1c767b88c09b8439a4ce",
+      "record": "0f06739be1d93ca739a54aefa6bbc8762ffd4619c08e23330a2280b74b2b2fb3",
+      "suite": "2c6137eaaecbb952d2840b7b961f0ad1c5a6e0faedd28d9848bdf382b491f344"
+    },
+    "model": "qwen3:0.6b",
+    "model_ms": 695.71,
+    "model_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+    "output_tokens": 28,
+    "preview": [
+      40,
+      43
+    ],
+    "status": "preview"
+  },
+  {
+    "input_tokens": 73,
+    "knowledge": {
+      "knowledge_version": "ab6424eefbc00658d71911638c5a386d1758a0a02efe1c767b88c09b8439a4ce",
+      "record": "52a06b0d32e52c1def16af9d95ddb6c6de4a9a53554430ef77e366222f58e1f4",
+      "suite": "2c6137eaaecbb952d2840b7b961f0ad1c5a6e0faedd28d9848bdf382b491f344"
+    },
+    "model": "qwen3:0.6b",
+    "model_ms": 697.66,
+    "model_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+    "output_tokens": 28,
+    "preview": [
+      40,
+      44
+    ],
+    "status": "preview"
+  },
+  {
+    "input_tokens": 73,
+    "knowledge": {
+      "knowledge_version": "ab6424eefbc00658d71911638c5a386d1758a0a02efe1c767b88c09b8439a4ce",
+      "record": "f8ac45cbe5b73039651fa866db546711549f4cb796a33450fe1b2cbe0a65f021",
+      "suite": "2c6137eaaecbb952d2840b7b961f0ad1c5a6e0faedd28d9848bdf382b491f344"
+    },
+    "model": "qwen3:0.6b",
+    "model_ms": 726.97,
+    "model_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+    "output_tokens": 28,
+    "preview": [
+      40,
+      45
+    ],
+    "status": "preview"
+  }
+]
