@@ -1388,8 +1388,19 @@ class Brain:
             self._done_summary = cmd.args["text"] or "done"
 
         authority = getattr(self.gate, "authority", None)
-        if authority is not None and frame is not None:
+        if authority is not None:
             authority.observe(frame)
+
+            def fresh_state():
+                from ..authority import sha256_hex
+
+                latest = self.ring.newest()
+                if latest is None or frame is None or not latest.jpeg or latest.display != frame.display:
+                    return ""
+                seen = max(latest.t, latest.meta.get("verified_t", latest.t))
+                return sha256_hex(latest.jpeg) if 0 <= self.clock.now() - seen <= 2 else ""
+
+            authority.current_state = fresh_state
         if assessment is None:
             context = f"Task: {self.task}\nRecent: {'; '.join(self.confirmed[-4:])}"
             plan = self._plan(cmd)
@@ -1441,6 +1452,13 @@ class Brain:
         refocus_error = refocus_error or await self._still_in_front(cmd)
         changes0 = getattr(self.ring, "changes", None)  # counted, not timed: see _settle
         seq0 = getattr(self.ring, "seq", None)
+        if authority is not None and not refocus_error:
+            from ..authority import MapleError
+
+            try:
+                authority.check(cmd)
+            except MapleError as exc:
+                refocus_error = f"stopped before send: {exc}"
         if refocus_error:
             res = ExecResult(cmd, error=refocus_error)
         else:
@@ -1450,7 +1468,7 @@ class Brain:
         if res.error == STOPPED_BEFORE_SEND:
             self._skip_stopped(cmd, timing, held)  # the sink saw the stop before it posted
             return
-        if verdict.fast and res.error and res.error.startswith(AX_FOCUS_FAILED):
+        if verdict.fast and res.error and res.error.startswith(AX_FOCUS_FAILED) and authority is None:
             # The fast path assumed AX focus. The field refused it, and the
             # client did not fall back to a click or keys at the element's
             # centre (`ax_only`). Check the line the normal way (the decider,

@@ -75,6 +75,14 @@ def from_args(args, data_dir: str, mode: str) -> ConsequenceAuthority | None:
     than run with less authority checking than asked for."""
     profile = getattr(args, "profile", None)
     socket_path = getattr(args, "maple_socket", None)
+    if socket_path is not None and not socket_path:
+        raise MapleError("empty MAPLE socket")
+    if not socket_path and any(
+        getattr(args, k, None) for k in ("maple_tenant", "maple_principal", "maple_agent", "hermon_token_file")
+    ):
+        raise MapleError("managed identity requires --maple-socket")
+    if not profile and getattr(args, "trusted_key", None):
+        raise profiles.ProfileError("trusted keys require --profile")
     if not profile and not socket_path:
         return None
     policy = SessionPolicy()

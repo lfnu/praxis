@@ -31,7 +31,7 @@ def escalate(v: Verdict, action: str, why: str, note: bool = False) -> Verdict:
     if RANK[action] < RANK[v.action] or (RANK[action] == RANK[v.action] and not note):
         return v
     reason = f"{v.reason}; {why}" if v.reason else why
-    return Verdict(action, reason, v.risk, v.decision_ms, v.backend)
+    return Verdict(action, reason, v.risk, v.decision_ms, v.backend, fast=v.fast)
 
 
 @dataclass

@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass
 
 from ..commands import Command
-from ..safety.gate import CLOSE_REASON, DEFENDER_REASON, SYSTEM_REASON, Verdict
+from ..safety.gate import CLOSE_REASON, DEFENDER_REASON, SAFE_KEYS, SYSTEM_REASON, Verdict
 
 UNKNOWN = "effect.unknown"
 
@@ -67,20 +67,38 @@ def name_target(text: str) -> str | None:
 def classify(cmd: Command, verdict: Verdict) -> Effect | None:
     """The consequence behind a verdict, or None for interaction only.
 
-    Only verdicts the gate escalated (confirm or deny) carry a consequence:
-    an allowed line is an interaction (scroll, focus, plain typing) whose
-    effect the gate judged ordinary.
+    Unqualified activation, writing, shortcuts and pointer gestures can have
+    an external effect even if a risk scorer allowed them. Only navigation
+    and non-acting commands have no consequence contract here.
     """
-    # A line the gate would have asked about keeps its effect after the user
-    # said yes, and also when confirmations are off: --no-confirm removes the
-    # local question, not the consequence (MAPLE may still require approval).
     asked = any(verdict.reason.endswith(s) for s in _ASKED)
     if verdict.action == "allow" and not asked:
-        return None
+        key = cmd.args.get("key")
+        if cmd.verb == "press" and set(cmd.args["keys"]) <= SAFE_KEYS:
+            return None
+        if cmd.verb == "hold" and (cmd.args.get("modifier") or key in SAFE_KEYS):
+            return None
+        if cmd.verb == "release" and key not in {"mouse", "all"}:
+            return None
+        if cmd.verb not in {
+            "click",
+            "double",
+            "drag",
+            "el_press",
+            "el_type",
+            "type",
+            "press",
+            "hold",
+            "release",
+            "open",
+            "copy",
+        }:
+            return None
+        return Effect(UNKNOWN, cmd.verb, "unqualified activation or write")
     reason = verdict.reason
     for suffix in _ASKED:
         reason = reason.removesuffix(suffix)
-    target = cmd.raw[:200]
+    target = cmd.verb  # Raw text and untrusted labels stay off the CAP socket.
     if reason.startswith("deletes:"):
         return Effect("data.delete", target, reason)
     if reason.startswith("sends:") or "where Return may send" in reason:
@@ -98,5 +116,5 @@ def classify(cmd: Command, verdict: Verdict) -> Effect | None:
         return Effect("agent.spawn", target, reason)
     if reason.startswith("target is "):
         described = reason[len("target is ") :]
-        return Effect(name_target(described) or UNKNOWN, described[:200], reason)
+        return Effect(name_target(described) or UNKNOWN, target, reason)
     return Effect(UNKNOWN, target, reason)

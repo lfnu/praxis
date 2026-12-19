@@ -121,6 +121,9 @@ def _reported_name(name: str) -> str:
 class WireGate(SafetyGate):
     def __init__(self, session, decider):
         self.s = session
+        # A wire session has no authenticated CAP binding yet. Never silently
+        # downgrade a managed deployment to local execution.
+        self.requires_maple = any(k.startswith("GLIDE_MAPLE_") or k == "GLIDE_HERMON_TOKEN_FILE" for k in os.environ)
         cfg = session.cfg
         live = session.mode != "dry-run"
         super().__init__(
@@ -191,6 +194,10 @@ class WireGate(SafetyGate):
 
     async def finalize(self, cmd, v):
         v = self.ordered_verdict(cmd, v)
+        if self.live and self.requires_maple and self.authority is None and cmd.verb in MUTATING:
+            from ..safety.gate import Verdict
+
+            v = Verdict("deny", "managed wire session has no MAPLE identity binding")
         s = self.s
         await s.emit(
             "computer.safety.finished",

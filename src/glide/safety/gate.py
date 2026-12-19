@@ -2198,6 +2198,15 @@ class SafetyGate:
                 return Verdict("allow", f"fast path: {why}", None, 0.0, "fast path", fast=True)
             score, ms, backend = await self.risk(cmd, frame, context, under, targets)
             floor = self.floor(cmd, under, targets)
+            if (
+                not floor
+                and self.live
+                and any(
+                    el.get("dialog") or el.get("secure") or el.get("enabled") is False
+                    for el in self._elements(cmd, targets)
+                )
+            ):
+                floor = "unverified dialog, secure field or disabled target"
             if not floor and presses_focus(cmd) and not command_element(cmd) and not targets and not under:
                 floor = "the focused element is unknown"
             if not floor and presses_return(cmd):
