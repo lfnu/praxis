@@ -4,10 +4,10 @@ import asyncio
 
 import pytest
 
-from glide.config import Config
-from glide.providers.fake import FakeProvider
-from glide.server.session import Session
-from glide.types import Frame
+from praxis.config import Config
+from praxis.providers.fake import FakeProvider
+from praxis.server.session import Session
+from praxis.types import Frame
 from test_brain import _clicks, _live, _screen_moves_after_each_action
 
 

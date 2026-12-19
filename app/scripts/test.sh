@@ -9,9 +9,9 @@
 # folder, which needs its own rpath. Extra arguments go to swift test
 # (for example: scripts/test.sh --filter ParserTests).
 set -eu
-# Never the real org.mapleai.glide.app Keychain items: a suite that forgets to set
+# Never the real org.lfnu.praxis.app Keychain items: a suite that forgets to set
 # KeychainStore.service still reads and writes a throwaway one.
-export GLIDE_KEYCHAIN_SERVICE="${GLIDE_KEYCHAIN_SERVICE:-org.mapleai.glide.tests}"
+export PRAXIS_KEYCHAIN_SERVICE="${PRAXIS_KEYCHAIN_SERVICE:-org.lfnu.praxis.tests}"
 cd "$(dirname "$0")/.."
 CLT_FW=/Library/Developer/CommandLineTools/Library/Developer/Frameworks
 CLT_LIB=/Library/Developer/CommandLineTools/Library/Developer/usr/lib

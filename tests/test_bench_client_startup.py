@@ -5,13 +5,13 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from glide.bench_live import Bench
-from glide.config import Config
+from praxis.bench_live import Bench
+from praxis.config import Config
 
 
 @pytest.fixture
 def bench(tmp_path):
-    bench = Bench(Config(), glide=tmp_path / "client", fixture=tmp_path, out_dir=tmp_path)
+    bench = Bench(Config(), praxis=tmp_path / "client", fixture=tmp_path, out_dir=tmp_path)
     bench.hub = Mock(sessions=set())
     return bench
 

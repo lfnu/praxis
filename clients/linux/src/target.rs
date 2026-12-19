@@ -8,7 +8,7 @@
 
 use std::time::{Duration, Instant};
 
-use glide_client_core::privacy::TargetBinding;
+use praxis_client_core::privacy::TargetBinding;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Candidate {

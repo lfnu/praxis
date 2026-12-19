@@ -20,12 +20,12 @@ import json
 
 import pytest
 
-from glide.commands import Command, parse_line
-from glide.decide.fake import FakeDecider
-from glide.decide.local import risky
-from glide.elements import parse_table
-from glide.providers.fake import FakeProvider
-from glide.safety.gate import SafetyGate
+from praxis.commands import Command, parse_line
+from praxis.decide.fake import FakeDecider
+from praxis.decide.local import risky
+from praxis.elements import parse_table
+from praxis.providers.fake import FakeProvider
+from praxis.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 from test_elements import client, payload
@@ -66,9 +66,9 @@ async def replay(
     task. `on_cmd(ws, cmd, ran)` runs after each command is acknowledged.
     Returns (lines run, confirmations); every confirmation is refused. With
     `until_ran`, returns as soon as that line ran."""
-    monkeypatch.setenv("GLIDE_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": step_done}))
+    monkeypatch.setenv("PRAXIS_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": step_done}))
     planner = FakeProvider(script=script, delay_s=delay_s)
-    monkeypatch.setattr("glide.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("praxis.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []
     as_brain_host(monkeypatch, platform)
     async with client(decider="fake", platform=platform) as (ws, s):
@@ -109,7 +109,7 @@ def run(monkeypatch, *args, **kw):
 def lag(monkeypatch, seconds=0.0):
     """The report lag only hides timing races here; these tests are about
     which report counts, so they set it to 0."""
-    monkeypatch.setattr("glide.server.dispatch.FOCUS_REPORT_LAG_S", seconds)
+    monkeypatch.setattr("praxis.server.dispatch.FOCUS_REPORT_LAG_S", seconds)
 
 
 # ------------------------------------------------ F2: a newer report beats the plan

@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from glide import catalog
-from glide.config import Config
+from praxis import catalog
+from praxis.config import Config
 
 
 @pytest.mark.parametrize(

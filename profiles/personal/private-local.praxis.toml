@@ -1,0 +1,30 @@
+# Personal and private: every model runs on this machine and no frame leaves it.
+apiVersion = "lfnu.org/praxis/v0alpha1"
+kind = "PraxisProfile"
+
+[metadata]
+id = "org.lfnu.personal.private-local"
+version = "0.1.0"
+publisher = "org.lfnu"
+description = "Everyday help with a local model. Nothing you see or say leaves your computer."
+license = "MIT"
+
+[experience]
+displayName = "Private Praxis"
+interactionModes = ["voice", "text", "screen"]
+
+[intelligence]
+providerPolicy = "local-only"
+preferredModels = ["ollama:qwen3-vl", "lmstudio:qwen3-vl"]
+decider = "local"
+
+[authority]
+denyByDefault = true
+
+[observation]
+capture = "screen"
+remoteFrames = false
+
+[execution]
+allowedModes = ["dry-run", "background", "guide"]
+defaultMode = "background"

@@ -1,6 +1,6 @@
 """Every MCP tool answers a bad argument with an error, and names what to fix.
 
-A caller of `glide_act` or `glide_point` is another agent, not a person
+A caller of `praxis_act` or `praxis_point` is another agent, not a person
 reading a traceback: it gets one tool result and has to act on it. So a bad
 argument comes back as `isError`, with a sentence that says which argument is
 wrong, and never as a stack.
@@ -13,18 +13,18 @@ import asyncio
 import pytest
 from mcp.shared.memory import create_connected_server_and_client_session
 
-from glide.mcp import build
+from praxis.mcp import build
 from test_server import client
 
 BAD_CALLS = [
-    ("glide_run_task", {"text": ""}),
-    ("glide_run_task", {"text": "x", "provider": "bogus:y"}),
-    ("glide_act", {"lines": []}),
-    ("glide_act", {"lines": ["bogus"]}),
-    ("glide_task_status", {"id": 999}),
-    ("glide_point", {"instruction": ""}),
-    ("glide_decide", {"questions": [{"name": "q"}]}),
-    ("glide_set_mode", {"mode": "drive"}),
+    ("praxis_run_task", {"text": ""}),
+    ("praxis_run_task", {"text": "x", "provider": "bogus:y"}),
+    ("praxis_act", {"lines": []}),
+    ("praxis_act", {"lines": ["bogus"]}),
+    ("praxis_task_status", {"id": 999}),
+    ("praxis_point", {"instruction": ""}),
+    ("praxis_decide", {"questions": [{"name": "q"}]}),
+    ("praxis_set_mode", {"mode": "drive"}),
 ]
 
 
@@ -53,7 +53,7 @@ def test_point_says_the_instruction_is_missing():
 
     async def run():
         async with client() as (ws, s), create_connected_server_and_client_session(build(s)) as c:
-            return error_text(await c.call_tool("glide_point", {"instruction": ""}))
+            return error_text(await c.call_tool("praxis_point", {"instruction": ""}))
 
     text = asyncio.run(run())
     assert "instruction" in text and "invalid command batch" not in text

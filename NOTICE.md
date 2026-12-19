@@ -1,3 +1,13 @@
+# LFNU Praxis · Notices
+
+Copyright (c) 2026 LFNU Praxis contributors
+
+LFNU forked [MapleAI Glide](https://github.com/mapleaiorg/glide) at [ad29d84](https://github.com/mapleaiorg/glide/commit/ad29d84ee3ce6b1001474438b12a5b5c8351642d). Its history includes Freefall and MapleAI’s rebrand, profile work, MAPLE consequence checks, Hermon binding and Secure Enclave support. The MIT notices below and in [LICENSE](LICENSE) apply. The upstream projects do not endorse LFNU Praxis.
+
+LFNU changed the product, packages, client identifiers, protocol labels, installer identities, design, documentation, site and new Mac session defaults. LFNU added the Guide learning steps, university profiles, opt-in migration, local pendulum experiment and associated tests. Historical benchmarks refer to the original code. The following is the inherited notice, with paths and roadmap statements as of the fork.
+
+---
+
 # NOTICE
 
 Maple Glide

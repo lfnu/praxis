@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping build Maple Glide. A few rules keep this project safe to run on people's machines. If you work with an AI coding agent, point it at [AGENTS.md](AGENTS.md) first.
+Thanks for helping build LFNU Praxis. A few rules keep this project safe to run on people's machines. If you work with an AI coding agent, point it at [AGENTS.md](AGENTS.md) first.
 
 ## Setup
 
@@ -59,16 +59,16 @@ issue, never the whole job.
 
 ## How we review contributions
 
-Glide can see your screen and act in your apps, and many people send
+Praxis can see your screen and act in your apps, and many people send
 changes, so every change goes through the same steps:
 
-- **Read by a MapleAI maintainer.** Every change is reviewed by a
+- **Read by an LFNU maintainer.** Every change is reviewed by a
   maintainer before it lands (`.github/CODEOWNERS`).
 - **Outside pull requests keep their credit.** When we take a change from
   an outside pull request we may port it into our own tree with its tests;
   the commit names the pull request and adds its author as a co-author
   (`Co-authored-by`).
-- **Upstream first where it belongs.** A fix to code that Glide shares with
+- **Upstream first where it belongs.** A fix to code that Praxis shares with
   [Freefall](https://github.com/walidboulanouar/freefall) is offered upstream
   too, and upstream fixes are merged in regularly (see [NOTICE.md](NOTICE.md)).
 - **The merge gate.** `make ci` must pass: lint, every test (offline, no
@@ -78,7 +78,7 @@ changes, so every change goes through the same steps:
 - **The safety gate holds.** It asks before sending a
   message or email, deleting, purchases and payments, and entering
   credentials. No answer within 60 s means no, a client with no screen
-  answers no unless told otherwise, and Space or Return asks when Glide
+  answers no unless told otherwise, and Space or Return asks when Praxis
   cannot tell what it would press. Quitting an app or closing a window or
   tab asks even with confirmations off. Details: [SECURITY.md](SECURITY.md).
 
@@ -93,7 +93,7 @@ changes, so every change goes through the same steps:
 
 ## Adding a provider
 
-1. Add `src/glide/providers/<vendor>.py` with `create(model, config) -> Provider`.
+1. Add `src/praxis/providers/<vendor>.py` with `create(model, config) -> Provider`.
 2. Register the vendor alias in `providers/__init__.py` (`VENDORS`).
 3. Add a key env var default in `config.py` (`DEFAULT_KEY_ENVS`) and a base URL if needed.
 4. Add a mocked streaming test in `tests/test_providers.py`.
@@ -106,7 +106,7 @@ Implement `decide/base.py`'s `Decider` protocol in `decide/<name>.py` with `crea
 
 The Windows and Linux clients are Rust, in `clients/` (shared core plus one
 crate per OS); every test runs on any OS with fake backends:
-`make test-clients`. The wire protocol is `protocol/glide-protocol.v1.json`;
+`make test-clients`. The wire protocol is `protocol/praxis-protocol.v1.json`;
 change it first, then the brain and the clients (`make test-protocol`). Layout,
 technology choice and the first tasks per OS: `clients/MONOREPO.md`.
 

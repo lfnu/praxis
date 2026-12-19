@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from glide.brain import RunResult
-from glide.config import Config
-from glide.server.session import Session, failure_message
+from praxis.brain import RunResult
+from praxis.config import Config
+from praxis.server.session import Session, failure_message
 
 
 def finish(result=None, raises=None, monkeypatch=None):

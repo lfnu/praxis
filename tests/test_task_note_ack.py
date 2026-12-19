@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from glide.config import Config
-from glide.server.session import Session
-from glide.types import Frame
+from praxis.config import Config
+from praxis.server.session import Session
+from praxis.types import Frame
 
 
 def app_fields(mcp):

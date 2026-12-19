@@ -22,10 +22,10 @@ import asyncio
 
 import pytest
 
-from glide.commands import parse_line
-from glide.decide.base import Answer
-from glide.decide.fake import FakeDecider
-from glide.safety.gate import SafetyGate, normalized_score
+from praxis.commands import parse_line
+from praxis.decide.base import Answer
+from praxis.decide.fake import FakeDecider
+from praxis.safety.gate import SafetyGate, normalized_score
 from brain_host import as_brain_host
 
 

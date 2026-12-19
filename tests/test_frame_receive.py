@@ -7,10 +7,10 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-from glide.capture import encode_jpeg
-from glide.config import Config
-from glide.privacy import FrameGuard
-from glide.server.session import HEADER, Session
+from praxis.capture import encode_jpeg
+from praxis.config import Config
+from praxis.privacy import FrameGuard
+from praxis.server.session import HEADER, Session
 
 
 @pytest.fixture

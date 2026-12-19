@@ -1,9 +1,9 @@
 """Check the built Windows MSI and its client before anyone installs them. Stdlib only.
 
-    python3 scripts/ci/check_msi.py tables <Glide-x.y.z-x64.msi>
-    python3 scripts/ci/check_msi.py imports <glide-windows.exe>
+    python3 scripts/ci/check_msi.py tables <Praxis-x.y.z-x64.msi>
+    python3 scripts/ci/check_msi.py imports <praxis-windows.exe>
 
-The v0.2.0 MSI installed no launcher (no glide.cmd, no bin\\glide-brain.cmd),
+The v0.2.0 MSI installed no launcher (no praxis.cmd, no bin\\praxis-brain.cmd),
 no Start menu entry, and showed no setup pages: a progress bar that closed
 with no last page, so to a new user the install looked like it had stopped
 (public #1440, #1462). Its client also needed the Visual C++ runtime, which a
@@ -13,7 +13,7 @@ clean Windows does not have.
 what the sources say. It fails unless the package has:
   - the launchers, the client, the brain's python.exe and LICENSE.txt, at
     their paths under the install folder;
-  - the Start menu entry "Maple Glide" running glide.cmd;
+  - the Start menu entry "LFNU Praxis" running praxis.cmd;
   - bin\\ added to PATH;
   - the setup pages (license, progress, a last page naming the folder);
   - the upgrade code of every earlier release, so it upgrades in place.
@@ -37,10 +37,10 @@ from pathlib import Path
 UPGRADE_CODE = "{8CE23E8A-4ACA-422D-93C7-FC73103F1D20}"
 # Paths under the install folder, compared without case.
 REQUIRED_FILES = (
-    "glide.cmd",
-    "glide-brain.cmd",
-    "bin\\glide-brain.cmd",
-    "bin\\glide-windows.exe",
+    "praxis.cmd",
+    "praxis-brain.cmd",
+    "bin\\praxis-brain.cmd",
+    "bin\\praxis-windows.exe",
     "brain\\python\\python.exe",
     "LICENSE.txt",
 )
@@ -200,17 +200,17 @@ def problems(tables: dict[str, Table]) -> list[str]:
     if "Shortcut" not in tables:
         out.append("no Shortcut table: no Start menu entry")
     else:
-        launcher = shipped.get("glide.cmd")
-        targets = {"[installfolder]glide.cmd"} | ({f"[#{launcher}]".lower()} if launcher else set())
+        launcher = shipped.get("praxis.cmd")
+        targets = {"[installfolder]praxis.cmd"} | ({f"[#{launcher}]".lower()} if launcher else set())
         entry = [
             s
             for s in tables["Shortcut"]
             if s.get("Directory_") == "ProgramMenuFolder"
-            and _long(s.get("Name", "")) == "Maple Glide"
+            and _long(s.get("Name", "")) == "LFNU Praxis"
             and s.get("Target", "").lower() in targets
         ]
         if not entry:
-            out.append("Shortcut table: no Start menu entry Glide running glide.cmd")
+            out.append("Shortcut table: no Start menu entry Praxis running praxis.cmd")
 
     if not any(
         re.fullmatch(r"[=+!*-]*PATH", e.get("Name", ""), re.IGNORECASE) and "[INSTALLFOLDER]bin" in e.get("Value", "")
@@ -229,7 +229,7 @@ def problems(tables: dict[str, Table]) -> list[str]:
         c.get("Source") == "WIXUI_EXITDIALOGOPTIONALTEXT" and "[INSTALLFOLDER]" in c.get("Target", "")
         for c in tables.get("CustomAction", [])
     ):
-        out.append("the last page does not say where Glide went (WIXUI_EXITDIALOGOPTIONALTEXT)")
+        out.append("the last page does not say where Praxis went (WIXUI_EXITDIALOGOPTIONALTEXT)")
 
     props = {p["Property"]: p["Value"] for p in tables.get("Property", [])}
     if props.get("UpgradeCode", "").upper() != UPGRADE_CODE:

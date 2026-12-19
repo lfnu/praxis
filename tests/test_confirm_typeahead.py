@@ -19,10 +19,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from glide import cli
-from glide.commands import parse_line
-from glide.safety import terminal, terminal_confirm
-from glide.safety.gate import Verdict
+from praxis import cli
+from praxis.commands import parse_line
+from praxis.safety import terminal, terminal_confirm
+from praxis.safety.gate import Verdict
 
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="pseudo-terminals are POSIX")
 

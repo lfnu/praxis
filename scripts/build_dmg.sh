@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build dist/Glide.dmg: Glide.app with its brain inside, for a Mac with
+# Build dist/Praxis.dmg: Praxis.app with its brain inside, for a Mac with
 # no Command Line Tools, no Python and no clone (macOS 14+, Apple silicon).
 #
 #   scripts/build_dmg.sh             build, sign, and notarize when credentials are set
@@ -10,19 +10,19 @@
 # and the pinned wheels. Signing and notarization are driven by environment
 # variables (names only below, values never printed):
 #
-#   GLIDE_SIGN_ID          "Developer ID Application: Name (TEAMID)", in the login keychain
-#   GLIDE_NOTARY_PROFILE   notarytool keychain profile (xcrun notarytool store-credentials NAME)
-#     or GLIDE_NOTARY_KEY + GLIDE_NOTARY_KEY_ID + GLIDE_NOTARY_ISSUER (App Store Connect API key)
+#   PRAXIS_SIGN_ID          "Developer ID Application: Name (TEAMID)", in the login keychain
+#   PRAXIS_NOTARY_PROFILE   notarytool keychain profile (xcrun notarytool store-credentials NAME)
+#     or PRAXIS_NOTARY_KEY + PRAXIS_NOTARY_KEY_ID + PRAXIS_NOTARY_ISSUER (App Store Connect API key)
 #
-# Without GLIDE_SIGN_ID the app and DMG are ad-hoc signed and notarization is
-# skipped (said clearly at the end). With GLIDE_SIGN_ID and only part of the
-# notary key set, the build stops. Output: dist/Glide.dmg, dist/SHA256SUMS.
-# Intermediate files: build/dmg/ (GLIDE_DMG_WORK to move it).
+# Without PRAXIS_SIGN_ID the app and DMG are ad-hoc signed and notarization is
+# skipped (said clearly at the end). With PRAXIS_SIGN_ID and only part of the
+# notary key set, the build stops. Output: dist/Praxis.dmg, dist/SHA256SUMS.
+# Intermediate files: build/dmg/ (PRAXIS_DMG_WORK to move it).
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WORK="${GLIDE_DMG_WORK:-$ROOT/build/dmg}"
-DIST="${GLIDE_DMG_DIST:-$ROOT/dist}"
-DMG="$DIST/Glide.dmg"
+WORK="${PRAXIS_DMG_WORK:-$ROOT/build/dmg}"
+DIST="${PRAXIS_DMG_DIST:-$ROOT/dist}"
+DMG="$DIST/Praxis.dmg"
 CHECK=0
 for arg in "$@"; do
   case "$arg" in
@@ -60,18 +60,18 @@ step "Release plan: $MODE ($WHY)"
 [ "$MODE" != error ] || fail "$WHY"
 
 # ---------------------------------------------------------------- app
-step "Glide.app (release build)"
-# Never a local identity in a DMG for other Macs: ad hoc, or GLIDE_SIGN_ID.
-GLIDE_CONFIG=release GLIDE_SIGNING=adhoc GLIDE_LOCAL_SIGN=0 "$ROOT/app/scripts/bundle.sh"
+step "Praxis.app (release build)"
+# Never a local identity in a DMG for other Macs: ad hoc, or PRAXIS_SIGN_ID.
+PRAXIS_CONFIG=release PRAXIS_SIGNING=adhoc PRAXIS_LOCAL_SIGN=0 "$ROOT/app/scripts/bundle.sh"
 mkdir -p "$WORK" "$DIST"
 STAGE="$WORK/stage"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
-ditto "$ROOT/app/build/Glide.app" "$STAGE/Glide.app"
-APP="$STAGE/Glide.app"
+ditto "$ROOT/app/build/Praxis.app" "$STAGE/Praxis.app"
+APP="$STAGE/Praxis.app"
 # Debug symbols carry this machine's build paths (object files, home folder):
 # strip them before signing. check_dmg.sh greps the result for the build root.
-strip -S "$APP/Contents/MacOS/Glide"
+strip -S "$APP/Contents/MacOS/Praxis"
 
 # ---------------------------------------------------------------- brain
 step "Bundled brain (pinned runtime and dependencies)"
@@ -96,7 +96,7 @@ notarize() (  # file
 
 if [ "$MODE" = notarize ]; then
   step "Notarize and staple the app"
-  ZIP="$WORK/Glide-notarize.zip"
+  ZIP="$WORK/Praxis-notarize.zip"
   rm -f "$ZIP"
   ditto -c -k --keepParent "$APP" "$ZIP"
   notarize "$ZIP"
@@ -105,13 +105,13 @@ if [ "$MODE" = notarize ]; then
 fi
 
 # ---------------------------------------------------------------- dmg
-step "Glide.dmg"
+step "Praxis.dmg"
 ROOTDIR="$WORK/dmgroot"
 rm -rf "$ROOTDIR" "$DMG"
 mkdir -p "$ROOTDIR"
-ditto "$APP" "$ROOTDIR/Glide.app"
+ditto "$APP" "$ROOTDIR/Praxis.app"
 ln -s /Applications "$ROOTDIR/Applications"
-hdiutil create -quiet -volname Glide -srcfolder "$ROOTDIR" -fs APFS -format ULMO -ov "$DMG"
+hdiutil create -quiet -volname Praxis -srcfolder "$ROOTDIR" -fs APFS -format ULMO -ov "$DMG"
 rm -rf "$ROOTDIR"
 if [ -n "$IDENTITY" ]; then
   codesign --force --timestamp --sign "$IDENTITY" "$DMG"
@@ -124,7 +124,7 @@ if [ "$MODE" = notarize ]; then
   spctl --assess --type open --context context:primary-signature --verbose "$DMG"
 fi
 hdiutil verify -quiet "$DMG"
-( cd "$DIST" && shasum -a 256 Glide.dmg > SHA256SUMS )
+( cd "$DIST" && shasum -a 256 Praxis.dmg > SHA256SUMS )
 
 # ---------------------------------------------------------------- done
 END=$(date +%s)

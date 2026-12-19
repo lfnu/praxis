@@ -1,0 +1,25 @@
+apiVersion = "lfnu.org/praxis/v0alpha1"
+kind = "PraxisProfile"
+
+[metadata]
+id = "org.lfnu.university.creator"
+version = "0.1.0"
+publisher = "org.lfnu"
+license = "MIT"
+
+[experience]
+displayName = "Creator Praxis"
+interactionModes = ["voice", "text", "screen"]
+greeting = "Which design choice do you want to test? Check rights before sharing."
+
+[capabilities]
+required = ["design.preview"]
+
+[authority]
+denyByDefault = true
+deny = ["academic.grade", "academic.enroll", "academic.submit", "external.send", "document.publish", "data.delete", "payment.submit"]
+
+[execution]
+allowedModes = ["dry-run", "guide"]
+defaultMode = "dry-run"
+dryRunFirst = true

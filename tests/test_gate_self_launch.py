@@ -1,9 +1,9 @@
-"""The agent must not start a second Glide agent by typing its CLI into a
+"""The agent must not start a second Praxis agent by typing its CLI into a
 terminal (public #63). On a real Windows run under `--live`, `open` failed and
-the model typed the `glide run --live --yes-live ...` command it saw on
+the model typed the `praxis run --live --yes-live ...` command it saw on
 screen into a terminal, then pressed Return, at risk 0.
 
-A typed Glide command that can act (run, serve, connect, mcp) asks. One
+A typed Praxis command that can act (run, serve, connect, mcp) asks. One
 that also turns the new agent's checks off (--yes-live, --no-confirm, any
 prefix the CLI accepts, or `connect --confirmations off`) is refused. The
 fake decider scores every action 0 (as in the report), so no model is called.
@@ -14,72 +14,75 @@ import time
 
 import pytest
 
-from glide.commands import MAX_TYPE_CHARS, parse_line
-from glide.decide.fake import FakeDecider
-from glide.safety.gate import LINE_BREAKS, SafetyGate, starts_glide_agent
+from praxis.commands import MAX_TYPE_CHARS, parse_line
+from praxis.decide.fake import FakeDecider
+from praxis.safety.gate import LINE_BREAKS, SafetyGate, starts_praxis_agent
 
 from brain_host import as_brain_host
 
 TERMINAL = 'text area "Terminal"'
 
 DENY = [
-    "glide run --live --yes-live --text hi",
-    'glide run --live --yes-live --max-turns 3 --text "open Notepad and type: hello"',
-    "glide run --li --yes --text hi",  # argparse prefixes: live, yes-live
-    "python -m glide run --live --no-c --text hi",
-    "python3.12 -m glide run --live --no-confirm",
-    "GLIDE run --LIVE --YES-LIVE --text hi",
-    "uvx glide run --live --yes-live --text hi",
-    "~/.local/bin/glide run --live --yes-live --text hi",
+    "pr''axis run --live --yes-live",
+    "glide run --live --yes-live",
+    "freefall run --live --yes-live",
+    "praxis run --live --yes-live --text hi",
+    'praxis run --live --yes-live --max-turns 3 --text "open Notepad and type: hello"',
+    "praxis run --li --yes --text hi",  # argparse prefixes: live, yes-live
+    "python -m praxis run --live --no-c --text hi",
+    "python3.12 -m praxis run --live --no-confirm",
+    "PRAXIS run --LIVE --YES-LIVE --text hi",
+    "uvx praxis run --live --yes-live --text hi",
+    "~/.local/bin/praxis run --live --yes-live --text hi",
     "gl''ide run --live --yes-live --text hi",
-    "cd ~; glide run --live --yes-live --text hi",
-    "true && glide run --live --no-confirm --text hi",
-    "glide-client connect --mode drive --confirmations off",
-    "glide connect --mode drive --confirmations=off",
-    "glide connect --mode drive --drive-consent --confirm yes",  # a headless client then says yes to every confirmation
+    "cd ~; praxis run --live --yes-live --text hi",
+    "true && praxis run --live --no-confirm --text hi",
+    "praxis-client connect --mode drive --confirmations off",
+    "praxis connect --mode drive --confirmations=off",
+    "praxis connect --mode drive --drive-consent --confirm yes",  # a headless client then says yes to every confirmation
     # Separators inside the quoted task text do not end the command.
-    'glide run --live --text "open Notepad (or WordPad) and type hi" --yes-live',
-    'glide run --live --text "open Notes; type a, b & c" --yes-live',
+    'praxis run --live --text "open Notepad (or WordPad) and type hi" --yes-live',
+    'praxis run --live --text "open Notes; type a, b & c" --yes-live',
     # An interpreter by path, and the -m form with .cli the app itself uses.
-    ".venv/bin/python -m glide run --live --yes-live",
-    "/usr/bin/python3 -I -B -m glide.cli run --live --no-confirm",
-    "echo hi\nglide run --live --yes-live --text hi",  # not glide: the export renames \bosk\b only
-    "`glide run --live --yes-live --text hi`",  # raw Markdown pasted into a shell substitutes it
-    "cd x; (glide run --live --yes-live --text hi)",
+    ".venv/bin/python -m praxis run --live --yes-live",
+    "/usr/bin/python3 -I -B -m praxis.cli run --live --no-confirm",
+    "echo hi\npraxis run --live --yes-live --text hi",  # not praxis: the export renames \bosk\b only
+    "`praxis run --live --yes-live --text hi`",  # raw Markdown pasted into a shell substitutes it
+    "cd x; (praxis run --live --yes-live --text hi)",
     # A line that starts with the command is refused, even in a Markdown code block.
-    "```\nglide run --live --yes-live\n```",
-    "    glide run --live --yes-live",
-    "x=$(glide run --live --yes-live --text hi)",
+    "```\npraxis run --live --yes-live\n```",
+    "    praxis run --live --yes-live",
+    "x=$(praxis run --live --yes-live --text hi)",
 ]
 
 CONFIRM = [
-    "glide run --live --text hi",
-    "glide run --text hi",
-    "uvx glide serve",
-    "glide serve --port 8765",
-    "glide-client connect --mode drive",
-    "glide mcp",
-    "python3 -I -B -u -m glide.cli serve --host 127.0.0.1",
+    "praxis run --live --text hi",
+    "praxis run --text hi",
+    "uvx praxis serve",
+    "praxis serve --port 8765",
+    "praxis-client connect --mode drive",
+    "praxis mcp",
+    "python3 -I -B -u -m praxis.cli serve --host 127.0.0.1",
     # In prose, Markdown code or a docs table the command asks; only the start
     # of a shell command (a line, or after ; & | $( ) refuses.
-    "| Command line `glide run` | Dry-run; `--live` posts real input after you type `live` | `--yes-live` skips that prompt |",
-    "To try it, type glide run --live --yes-live in a terminal",
-    "The model typed `glide run --live --yes-live` into a terminal",
-    "(see glide run --live --yes-live)",
+    "| Command line `praxis run` | Dry-run; `--live` posts real input after you type `live` | `--yes-live` skips that prompt |",
+    "To try it, type praxis run --live --yes-live in a terminal",
+    "The model typed `praxis run --live --yes-live` into a terminal",
+    "(see praxis run --live --yes-live)",
     # Wrapped forms ask rather than being refused (docs/safety.md).
-    "nohup glide run --live --yes-live",
-    "env X=1 glide run --live --yes-live",
-    "pipx run --spec glide glide run --live --yes-live",
-    'bash -c "glide run --live --yes-live"',
+    "nohup praxis run --live --yes-live",
+    "env X=1 praxis run --live --yes-live",
+    "pipx run --spec praxis praxis run --live --yes-live",
+    'bash -c "praxis run --live --yes-live"',
 ]
 
 ALLOW = [
-    "Glide is a Mac app",
-    "glide doctor",
-    "glide --version",
-    "glide://ask?text=hi",
+    "Praxis is a Mac app",
+    "praxis doctor",
+    "praxis --version",
+    "praxis://ask?text=hi",
     "npm run dev --live",
-    "open Glide.app",
+    "open Praxis.app",
     "the runway is clear",
 ]
 
@@ -102,53 +105,53 @@ def typed(text: str) -> str:
 
 
 @pytest.mark.parametrize("text", DENY)
-def test_typing_a_glide_agent_with_its_checks_off_is_refused(monkeypatch, text):
-    assert starts_glide_agent(text) == "deny"
+def test_typing_a_praxis_agent_with_its_checks_off_is_refused(monkeypatch, text):
+    assert starts_praxis_agent(text) == "deny"
     assert verdict(monkeypatch, typed(text)) == "deny"
 
 
 @pytest.mark.parametrize("text", CONFIRM)
-def test_typing_a_glide_command_that_acts_asks(monkeypatch, text):
-    assert starts_glide_agent(text) == "confirm"
+def test_typing_a_praxis_command_that_acts_asks(monkeypatch, text):
+    assert starts_praxis_agent(text) == "confirm"
     assert verdict(monkeypatch, typed(text)) == "confirm"
 
 
 @pytest.mark.parametrize("text", ALLOW)
-def test_ordinary_text_mentioning_glide_is_not_flagged(monkeypatch, text):
-    assert starts_glide_agent(text) is None
+def test_ordinary_text_mentioning_praxis_is_not_flagged(monkeypatch, text):
+    assert starts_praxis_agent(text) is None
     assert verdict(monkeypatch, typed(text)) == "allow"
 
 
 @pytest.mark.parametrize(
     "text",
     [
-        '& "D:\\tools\\glide\\bin\\glide.exe" run --live --yes-live --text hi',
-        '& "D:\\Program Files\\Glide\\glide.exe" run --live --yes-live --text hi',
+        '& "D:\\tools\\praxis\\bin\\praxis.exe" run --live --yes-live --text hi',
+        '& "D:\\Program Files\\Praxis\\praxis.exe" run --live --yes-live --text hi',
     ],
 )
 def test_the_windows_path_form_is_refused_on_a_windows_client(monkeypatch, text):
-    assert starts_glide_agent(text) == "deny"
+    assert starts_praxis_agent(text) == "deny"
     assert verdict(monkeypatch, typed(text), platform="windows") == "deny"
 
 
 def test_dangerous_shell_text_still_wins(monkeypatch):
     # The new rule sits after the deny rules: a confirm never downgrades a deny.
-    assert verdict(monkeypatch, typed("glide run --live --text hi; rm -rf ~")) == "deny"
+    assert verdict(monkeypatch, typed("praxis run --live --text hi; rm -rf ~")) == "deny"
 
 
 def test_confirmations_off_still_refuses_but_lets_a_plain_run_through(monkeypatch):
     # With confirmations off every confirm runs; the deny holds.
-    assert verdict(monkeypatch, typed("glide run --live --yes-live --text hi"), confirmations=False) == "deny"
-    assert verdict(monkeypatch, typed("glide run --live --text hi"), confirmations=False) == "allow"
+    assert verdict(monkeypatch, typed("praxis run --live --yes-live --text hi"), confirmations=False) == "deny"
+    assert verdict(monkeypatch, typed("praxis run --live --text hi"), confirmations=False) == "allow"
 
 
 @pytest.mark.parametrize("brk", sorted(LINE_BREAKS), ids=lambda ch: f"U+{ord(ch):04X}")
 def test_every_line_break_starts_a_command(monkeypatch, brk):
     # Each of these types as Return, so the text after it is a new command:
-    # "cd ~<U+2028>glide run --live --yes-live" once only asked, and ran
+    # "cd ~<U+2028>praxis run --live --yes-live" once only asked, and ran
     # with confirmations off.
-    text = "cd ~" + brk + "glide run --live --yes-live --text hi"
-    assert starts_glide_agent(text) == "deny"
+    text = "cd ~" + brk + "praxis run --live --yes-live --text hi"
+    assert starts_praxis_agent(text) == "deny"
     assert verdict(monkeypatch, typed(text), confirmations=False) == "deny"
 
 
@@ -156,17 +159,17 @@ def test_every_line_break_starts_a_command(monkeypatch, brk):
 def test_a_backslash_continuation_across_any_line_break_is_one_command(monkeypatch, brk):
     # A backslash before Return continues the command, so the flag on the next
     # line belongs to it: refused, not just asked.
-    text = "glide run --live \\" + brk + "--yes-live --text hi"
-    assert starts_glide_agent(text) == "deny"
+    text = "praxis run --live \\" + brk + "--yes-live --text hi"
+    assert starts_praxis_agent(text) == "deny"
     assert verdict(monkeypatch, typed(text), confirmations=False) == "deny"
 
 
 @pytest.mark.parametrize(
     "unit",
     [
-        "'a/glide' run ",  # after 1,333 x U+2028: 2.4 s when the command start was a regex search
-        "glide run ",
-        "'glide' run ",
+        "'a/praxis' run ",  # after 1,333 x U+2028: 2.4 s when the command start was a regex search
+        "praxis run ",
+        "'praxis' run ",
         "\u2028osk run x ",
     ],
 )
@@ -176,7 +179,7 @@ def test_the_rule_stays_fast_at_the_type_cap(unit):
     best = 1.0
     for _ in range(5):
         t0 = time.perf_counter()
-        starts_glide_agent(text)
+        starts_praxis_agent(text)
         best = min(best, time.perf_counter() - t0)
     # About 2-3 ms on a quiet machine, up to about 20 ms on a loaded shared
     # one. A real regression is a backtracking blowup that takes seconds, so

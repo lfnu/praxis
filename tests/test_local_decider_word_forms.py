@@ -8,7 +8,7 @@ everyday text that merely starts the same way still scores 0.
 
 import pytest
 
-from glide.decide.local import risk_level
+from praxis.decide.local import risk_level
 
 TOP = 4.0
 

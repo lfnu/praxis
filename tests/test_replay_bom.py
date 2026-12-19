@@ -2,8 +2,8 @@ from codecs import BOM_UTF8
 
 import pytest
 
-from glide.cli import main
-from glide.telemetry import read_run
+from praxis.cli import main
+from praxis.telemetry import read_run
 
 
 def test_replay_accepts_powershell_utf8_without_changing_event_text(tmp_path, capsys):

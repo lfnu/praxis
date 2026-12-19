@@ -7,10 +7,10 @@ plain ValueError and only ConfigError is reported as `error: ...`.
 
 import pytest
 
-from glide.cli import main
-from glide.config import ConfigError
-from glide.decide import get_decider
-from glide.providers import get_provider
+from praxis.cli import main
+from praxis.config import ConfigError
+from praxis.decide import get_decider
+from praxis.providers import get_provider
 
 
 @pytest.mark.parametrize("spec", ["nonsense", ":", ":gpt", "open router:gpt"])
@@ -35,7 +35,7 @@ def test_a_usable_spec_still_builds():
 
 
 def test_the_run_command_reports_a_bad_provider_without_a_traceback(tmp_path, capsys, monkeypatch):
-    monkeypatch.setenv("GLIDE_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PRAXIS_DATA_DIR", str(tmp_path / "data"))
     rc = main(["run", "--text", "hi", "--provider", "openrouter:"])
     err = capsys.readouterr().err
     assert rc == 2

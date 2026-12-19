@@ -6,8 +6,8 @@ import asyncio
 
 import pytest
 
-from glide.providers import get_provider
-from glide.providers.fake import FakeProvider
+from praxis.providers import get_provider
+from praxis.providers.fake import FakeProvider
 from test_brain import _clicks, _live
 import test_providers
 from test_providers import cfg_with, collect, sse

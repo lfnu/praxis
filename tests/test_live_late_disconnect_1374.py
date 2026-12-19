@@ -14,9 +14,9 @@ from unittest.mock import AsyncMock
 import pytest
 from test_live import local_session
 
-from glide.live.base import LiveEvent
-from glide.live.fake import FakeLiveBackend
-from glide.server.session import LiveStartError
+from praxis.live.base import LiveEvent
+from praxis.live.fake import FakeLiveBackend
+from praxis.server.session import LiveStartError
 
 
 def states(s):

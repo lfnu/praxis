@@ -21,10 +21,10 @@ from pathlib import Path
 
 from brain_host import as_brain_host
 
-from glide import commands as c
-from glide import draw
-from glide.act import keys
-from glide.elements import ElementTable
+from praxis import commands as c
+from praxis import draw
+from praxis.act import keys
+from praxis.elements import ElementTable
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "clients/brain/lines/tests/fixtures/lines_cases.json"
@@ -187,7 +187,7 @@ def _jsonable(v):
 
 
 def test_element_tables_and_stores_are_the_same():
-    from glide.elements import ElementStore, parse_table
+    from praxis.elements import ElementStore, parse_table
 
     act = fixture()["act"]
     assert len(act["ax"]) >= 30
@@ -220,8 +220,8 @@ def test_element_tables_and_stores_are_the_same():
 
 
 def test_event_plans_and_mappings_are_the_same(monkeypatch):
-    from glide.act import events
-    from glide.act.mapping import Mapping
+    from praxis.act import events
+    from praxis.act.mapping import Mapping
 
     # The fixture holds a Mac brain's plans, as the Rust parser makes them. On
     # Windows the events are the same, but describe() names the virtual-key
@@ -275,8 +275,8 @@ def test_draw_budgets_are_the_same():
 
 
 def test_text_cleaning_roles_and_key_codes_are_the_same():
-    from glide.commands import element_role
-    from glide.elements import _clean_text
+    from praxis.commands import element_role
+    from praxis.elements import _clean_text
 
     f = fixture()
     act = f["act"]

@@ -9,9 +9,9 @@ import json
 import pytest
 
 from brain_host import as_brain_host
-from glide.providers.fake import FakeProvider
-from glide.safety import acting
-from glide.server.dispatch import SessionBrain
+from praxis.providers.fake import FakeProvider
+from praxis.safety import acting
+from praxis.server.dispatch import SessionBrain
 from test_frames_held import HELD, state
 from test_server import ack, client, frame, send, until
 

@@ -11,8 +11,8 @@ import asyncio
 
 import pytest
 
-from glide.decide.base import Question
-from glide.decide.structured import StructuredDecider, answers
+from praxis.decide.base import Question
+from praxis.decide.structured import StructuredDecider, answers
 
 Q = Question("done", "predicate", "Is it done?")
 

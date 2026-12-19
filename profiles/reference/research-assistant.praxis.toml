@@ -1,0 +1,59 @@
+# Generic research assistant: the reference profile from the LFNU Praxis plan.
+# Validate: praxis profile validate profiles/reference/research-assistant.praxis.toml
+apiVersion = "lfnu.org/praxis/v0alpha1"
+kind = "PraxisProfile"
+
+[metadata]
+id = "org.lfnu.reference.research-assistant"
+version = "0.1.0"
+publisher = "org.lfnu"
+description = "Reads sources in the browser and documents, takes notes and prepares drafts. Never sends or publishes without asking."
+license = "MIT"
+
+[experience]
+displayName = "Research Assistant"
+interactionModes = ["voice", "text", "screen"]
+greeting = "What are we researching?"
+
+[intelligence]
+providerPolicy = "hermon-preferred"
+preferredModels = ["openrouter:anthropic/claude-haiku-5.5", "ollama:qwen3-vl"]
+knowledgePacks = [{ id = "org.lfnu.research-methods", version = "^1.0.0" }]
+
+[capabilities]
+required = ["browser.read", "document.read", "document.prepare"]
+optional = ["document.export", "notes.write"]
+
+[authority]
+denyByDefault = true
+confirmationRequired = ["external.send", "document.publish"]
+deny = ["account.settings", "system.settings"]
+
+[observation]
+capture = "screen"
+excludeApps = ["com.1password.1password", "com.apple.keychainaccess"]
+
+[execution]
+dryRunFirst = true
+allowedModes = ["dry-run", "background", "guide"]
+defaultMode = "background"
+maxMissionDurationSeconds = 900
+missionPath = "never"
+
+[evidence]
+requireExecutionRecord = true
+requireArtifactReferences = true
+retainDays = 30
+
+[economy]
+budgetProfile = "org.lfnu.default-budget"
+maxCostUsdPerMission = 0.5
+
+[[evaluation.suites]]
+id = "research-assistant.smoke"
+minPassRate = 0.9
+
+[lifecycle]
+minPraxisVersion = "0.1.0"
+updateChannel = "stable"
+rollback = true

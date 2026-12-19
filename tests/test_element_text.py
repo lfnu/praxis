@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from glide import elements
+from praxis import elements
 
 
 @pytest.mark.parametrize(

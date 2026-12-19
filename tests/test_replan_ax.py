@@ -4,9 +4,9 @@ frame and asks a model about a stale plan only when the table changed."""
 
 import asyncio
 
-from glide.decide.fake import FakeDecider
-from glide.elements import ElementStore
-from glide.types import Frame
+from praxis.decide.fake import FakeDecider
+from praxis.elements import ElementStore
+from praxis.types import Frame
 from test_brain import DISPLAY, make
 
 W, H = 1280, 831

@@ -16,8 +16,8 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from glide.providers.base import Message, ProviderError
-from glide.providers.openrouter import REASONING_HEADROOM, OpenRouterProvider
+from praxis.providers.base import Message, ProviderError
+from praxis.providers.openrouter import REASONING_HEADROOM, OpenRouterProvider
 
 MANDATORY = {"error": {"message": "Reasoning is mandatory for this endpoint and cannot be disabled.", "code": 400}}
 
@@ -46,7 +46,7 @@ def run(provider, replies, max_tokens=600):
             out += chunk
         return out
 
-    with patch("glide.providers._http.client", return_value=client):
+    with patch("praxis.providers._http.client", return_value=client):
         return asyncio.run(go()), seen
 
 

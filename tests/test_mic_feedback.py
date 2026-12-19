@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from glide import audio, cli
-from glide.config import Config
-from glide.decide import Answer
+from praxis import audio, cli
+from praxis.config import Config
+from praxis.decide import Answer
 
 SPEECH = "private speech"
 

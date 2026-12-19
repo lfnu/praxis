@@ -1,29 +1,29 @@
 #!/bin/sh
-# Install Glide, the open-source voice and screen agent, in one line:
+# Install Praxis, the open-source voice and screen agent, in one line:
 #
-#   curl -fsSL https://mapleaiorg.github.io/glide/install.sh | sh
+#   curl -fsSL https://lfnu.github.io/praxis/install.sh | sh
 #
-# macOS 14+: downloads Glide-macOS.dmg from the latest release of
-# https://github.com/mapleaiorg/glide, checks it against SHA256SUMS from the same release, copies
-# Glide.app to /Applications (or ~/Applications when /Applications is not
+# macOS 14+: downloads Praxis-macOS.dmg from the latest release of
+# https://github.com/lfnu/praxis, checks it against SHA256SUMS from the same release, copies
+# Praxis.app to /Applications (or ~/Applications when /Applications is not
 # writable), clears the download quarantine flag on that app only, and opens it.
-# Linux: puts the AppImage in ~/.local/bin/glide after the same check.
+# Linux: puts the AppImage in ~/.local/bin/praxis after the same check.
 # Windows: prints the MSI link.
 #
 # A checksum that is missing or does not match stops the script before
 # anything is mounted or installed. It never uses sudo.
 #
 # Optional settings (environment):
-#   GLIDE_INSTALL_DIR   where Glide.app (macOS) or glide (Linux) goes
-#   GLIDE_NO_OPEN=1     do not open the app when done
-#   GLIDE_RELEASE_URL   fetch release files from here instead (mirrors, tests)
-#   GLIDE_OS, GLIDE_ARCH   override uname (tests)
+#   PRAXIS_INSTALL_DIR   where Praxis.app (macOS) or praxis (Linux) goes
+#   PRAXIS_NO_OPEN=1     do not open the app when done
+#   PRAXIS_RELEASE_URL   fetch release files from here instead (mirrors, tests)
+#   PRAXIS_OS, PRAXIS_ARCH   override uname (tests)
 set -eu
 
-REPO='mapleaiorg/glide'
-DMG_NAME=Glide-macOS.dmg
-APPIMAGE_NAME=Glide-linux-x86_64.AppImage
-MSI_NAME=Glide-windows-x64.msi
+REPO='lfnu/praxis'
+DMG_NAME=Praxis-macOS.dmg
+APPIMAGE_NAME=Praxis-linux-x86_64.AppImage
+MSI_NAME=Praxis-windows-x64.msi
 SUMS_NAME=SHA256SUMS
 
 TMP=""
@@ -45,8 +45,8 @@ cleanup() {
 }
 
 release_base() {
-  if [ -n "${GLIDE_RELEASE_URL:-}" ]; then
-    BASE=${GLIDE_RELEASE_URL%/}
+  if [ -n "${PRAXIS_RELEASE_URL:-}" ]; then
+    BASE=${PRAXIS_RELEASE_URL%/}
     return
   fi
   case "$REPO" in
@@ -59,6 +59,7 @@ release_base() {
 fetch() {
   curl -fsSL --proto '=https,file' --proto-redir '=https' --retry 2 -o "$2" "$1" \
     || fail "could not download $1 (is there a release with this file yet?)"
+  [ -s "$2" ] || fail "could not download $1 (empty or missing file)"
 }
 
 sha256_of() {
@@ -86,7 +87,7 @@ verify() {
 }
 
 download_checked() {
-  TMP=$(mktemp -d "${TMPDIR:-/tmp}/glide-install.XXXXXX")
+  TMP=$(mktemp -d "${TMPDIR:-/tmp}/praxis-install.XXXXXX")
   say "Downloading $1"
   fetch "$BASE/$SUMS_NAME" "$TMP/$SUMS_NAME"
   fetch "$BASE/$1" "$TMP/$1"
@@ -96,11 +97,11 @@ download_checked() {
 install_macos() {
   ver=$(sw_vers -productVersion 2>/dev/null || echo 0)
   major=${ver%%.*}
-  [ "$major" -ge 14 ] 2>/dev/null || fail "Glide needs macOS 14 or newer (this Mac has $ver)."
+  [ "$major" -ge 14 ] 2>/dev/null || fail "Praxis needs macOS 14 or newer (this Mac has $ver)."
   command -v hdiutil >/dev/null 2>&1 || fail "hdiutil not found"
 
-  if [ -n "${GLIDE_INSTALL_DIR:-}" ]; then
-    DEST=$GLIDE_INSTALL_DIR
+  if [ -n "${PRAXIS_INSTALL_DIR:-}" ]; then
+    DEST=$PRAXIS_INSTALL_DIR
   elif [ -w /Applications ]; then
     DEST=/Applications
   else
@@ -114,50 +115,50 @@ install_macos() {
   mkdir "$MNT"
   hdiutil attach -nobrowse -readonly -noautoopen -quiet -mountpoint "$MNT" "$TMP/$DMG_NAME" \
     || fail "could not open $DMG_NAME"
-  [ -d "$MNT/Glide.app" ] || fail "Glide.app is not in $DMG_NAME"
+  [ -d "$MNT/Praxis.app" ] || fail "Praxis.app is not in $DMG_NAME"
 
   mkdir -p "$DEST" || fail "cannot create $DEST"
   [ -w "$DEST" ] || fail "cannot write to $DEST"
-  STAGE="$DEST/.Glide.app.installing"
+  STAGE="$DEST/.Praxis.app.installing"
   rm -rf "$STAGE"
-  ditto "$MNT/Glide.app" "$STAGE" || fail "could not copy Glide.app to $DEST"
+  ditto "$MNT/Praxis.app" "$STAGE" || fail "could not copy Praxis.app to $DEST"
   hdiutil detach -quiet "$MNT" >/dev/null 2>&1 || hdiutil detach -force -quiet "$MNT" >/dev/null 2>&1 || true
   MNT=""
 
-  if [ -e "$DEST/Glide.app" ]; then
-    rm -rf "$DEST/Glide.app" || fail "could not replace $DEST/Glide.app"
+  if [ -e "$DEST/Praxis.app" ]; then
+    rm -rf "$DEST/Praxis.app" || fail "could not replace $DEST/Praxis.app"
   fi
-  mv "$STAGE" "$DEST/Glide.app" || fail "could not move Glide.app into $DEST"
+  mv "$STAGE" "$DEST/Praxis.app" || fail "could not move Praxis.app into $DEST"
   STAGE=""
   # Only this app, and only after its checksum matched.
-  xattr -dr com.apple.quarantine "$DEST/Glide.app" 2>/dev/null || true
-  say "Installed $DEST/Glide.app"
+  xattr -dr com.apple.quarantine "$DEST/Praxis.app" 2>/dev/null || true
+  say "Installed $DEST/Praxis.app"
 
-  if pgrep -x Glide >/dev/null 2>&1; then
-    say "Glide is running: quit it from the menu bar and open it again to use this version."
+  if pgrep -x Praxis >/dev/null 2>&1; then
+    say "Praxis is running: quit it from the menu bar and open it again to use this version."
   fi
-  if [ "${GLIDE_NO_OPEN:-0}" != 1 ]; then
-    open "$DEST/Glide.app" || say "Open it from $DEST."
+  if [ "${PRAXIS_NO_OPEN:-0}" != 1 ]; then
+    open "$DEST/Praxis.app" || say "Open it from $DEST."
   fi
 }
 
 install_linux() {
-  arch=${GLIDE_ARCH:-$(uname -m)}
+  arch=${PRAXIS_ARCH:-$(uname -m)}
   case "$arch" in
     x86_64 | amd64) ;;
     *) fail "the Linux build is for x86_64; this machine is $arch" ;;
   esac
-  DEST=${GLIDE_INSTALL_DIR:-"$HOME/.local/bin"}
+  DEST=${PRAXIS_INSTALL_DIR:-"$HOME/.local/bin"}
 
   download_checked "$APPIMAGE_NAME"
 
   mkdir -p "$DEST" || fail "cannot create $DEST"
   chmod 755 "$TMP/$APPIMAGE_NAME"
-  mv "$TMP/$APPIMAGE_NAME" "$DEST/glide" || fail "could not write $DEST/glide"
-  say "Installed $DEST/glide"
+  mv "$TMP/$APPIMAGE_NAME" "$DEST/praxis" || fail "could not write $DEST/praxis"
+  say "Installed $DEST/praxis"
   case ":$PATH:" in
-    *":$DEST:"*) say "Run: glide" ;;
-    *) say "Run: $DEST/glide (or add $DEST to your PATH)" ;;
+    *":$DEST:"*) say "Run: praxis" ;;
+    *) say "Run: $DEST/praxis (or add $DEST to your PATH)" ;;
   esac
 }
 
@@ -166,7 +167,7 @@ main() {
   trap 'exit 130' INT TERM
   command -v curl >/dev/null 2>&1 || fail "curl not found"
   release_base
-  os=${GLIDE_OS:-$(uname -s)}
+  os=${PRAXIS_OS:-$(uname -s)}
   case "$os" in
     Darwin | darwin) install_macos ;;
     Linux | linux) install_linux ;;
@@ -175,7 +176,7 @@ main() {
       say "  $BASE/$MSI_NAME"
       say "Check it against $BASE/$SUMS_NAME"
       ;;
-    *) fail "no Glide build for $os" ;;
+    *) fail "no Praxis build for $os" ;;
   esac
 }
 

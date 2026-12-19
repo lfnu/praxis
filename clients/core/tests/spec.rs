@@ -1,23 +1,23 @@
-//! The Rust protocol against protocol/glide-protocol.v1.json: the same
+//! The Rust protocol against protocol/praxis-protocol.v1.json: the same
 //! events in each direction, client payloads with only spec keys and every
 //! required key, and every brain example parses.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use glide_client_core::media::HEADER_BYTES;
-use glide_client_core::privacy::{AxNode, CaptureScope, TargetBinding, element_table};
-use glide_client_core::protocol::*;
+use praxis_client_core::media::HEADER_BYTES;
+use praxis_client_core::privacy::{AxNode, CaptureScope, TargetBinding, element_table};
+use praxis_client_core::protocol::*;
 use serde_json::{Value, json};
 
 fn spec() -> Value {
     let mut dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     loop {
-        let p = dir.join("protocol/glide-protocol.v1.json");
+        let p = dir.join("protocol/praxis-protocol.v1.json");
         if p.is_file() {
             return serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
         }
-        assert!(dir.pop(), "protocol/glide-protocol.v1.json not found");
+        assert!(dir.pop(), "protocol/praxis-protocol.v1.json not found");
     }
 }
 
@@ -88,7 +88,7 @@ fn client_payloads_fit_the_spec() {
         &s,
         "SessionCreate",
         &SessionCreate {
-            client: "glide-windows/0.1".into(),
+            client: "praxis-windows/0.1".into(),
             displays: vec![display],
             modes: vec![Mode::DryRun, Mode::Background],
             mode: Mode::Background,

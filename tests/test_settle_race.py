@@ -17,12 +17,12 @@ from io import BytesIO
 from PIL import Image
 
 from brain_host import as_brain_host
-from glide.act.executor import ExecResult
-from glide.capture.ring import META_GRACE_S, FrameRing, shows_after
-from glide.decide.fake import FakeDecider
-from glide.providers.fake import FakeProvider
-from glide.server.session import HEADER
-from glide.types import Frame
+from praxis.act.executor import ExecResult
+from praxis.capture.ring import META_GRACE_S, FrameRing, shows_after
+from praxis.decide.fake import FakeDecider
+from praxis.providers.fake import FakeProvider
+from praxis.server.session import HEADER
+from praxis.types import Frame
 from test_server import client, send, until
 
 TIMEOUT = 1.5
@@ -47,9 +47,9 @@ def click_then_done(monkeypatch):
             for line in ("click 10 10", 'done "clicked"'):
                 yield line + "\n"
 
-    monkeypatch.setattr("glide.server.session.get_provider", lambda *_: Planner())
+    monkeypatch.setattr("praxis.server.session.get_provider", lambda *_: Planner())
     monkeypatch.setattr(
-        "glide.server.session.get_decider",
+        "praxis.server.session.get_decider",
         lambda *_: FakeDecider({"step_done": 0.95, "risk": 0, "needs_replan": 0.05}),
     )
 

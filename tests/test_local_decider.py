@@ -4,8 +4,8 @@ import asyncio
 
 import pytest
 
-from glide.decide.base import Question
-from glide.decide.local import LocalDecider, risk_level
+from praxis.decide.base import Question
+from praxis.decide.local import LocalDecider, risk_level
 
 
 def decide(*questions, text=""):
@@ -66,7 +66,7 @@ def test_score_question_uses_its_levels():
 def test_addressed_to_agent_follows_imperative_words():
     q = Question("addressed_to_agent", "predicate", "Is this for the agent?")
     assert decide(q, text="please open the browser")[0].probability == 0.85
-    assert decide(q, text="glide, what is this")[0].probability == 0.85
+    assert decide(q, text="praxis, what is this")[0].probability == 0.85
     assert decide(q, text="nice weather today")[0].probability == 0.3
 
 

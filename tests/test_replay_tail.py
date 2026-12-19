@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from glide.cli import main
-from glide.clock import ActionTiming
-from glide.telemetry import read_run
+from praxis.cli import main
+from praxis.clock import ActionTiming
+from praxis.telemetry import read_run
 
 
 def log_lines(*events: dict) -> str:

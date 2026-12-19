@@ -13,13 +13,13 @@ import re
 
 import pytest
 
-from glide.brain.prompt import DRAW_IN_APP, system_prompt
-from glide.commands import MAX_STROKE_POINTS, MAX_STROKES_PER_TURN
-from glide.config import Config
-from glide.providers.fake import FakeProvider
-from glide.server.session import Session
-from glide.types import Frame
-from glide.decide.fake import FakeDecider
+from praxis.brain.prompt import DRAW_IN_APP, system_prompt
+from praxis.commands import MAX_STROKE_POINTS, MAX_STROKES_PER_TURN
+from praxis.config import Config
+from praxis.providers.fake import FakeProvider
+from praxis.server.session import Session
+from praxis.types import Frame
+from praxis.decide.fake import FakeDecider
 from test_brain import _live as _brain_live
 from test_brain import _screen_moves_after_each_action
 

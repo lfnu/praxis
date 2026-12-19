@@ -1,17 +1,17 @@
 //! The owner proof between a launcher-started brain and this client, the
 //! same handshake as the Mac app (`BrainLaunch.ownerProof`) and the brain
 //! (`server/__init__.py`): whoever starts the brain gives it a fresh random
-//! token in `GLIDE_OWNER_TOKEN`. The client sends a fresh nonce and
-//! HMAC-SHA256(token, "glide owner app\n" + nonce) in `session.create`;
-//! the brain answers HMAC-SHA256(token, "glide owner brain\n" + nonce) in
+//! token in `PRAXIS_OWNER_TOKEN`. The client sends a fresh nonce and
+//! HMAC-SHA256(token, "praxis owner app\n" + nonce) in `session.create`;
+//! the brain answers HMAC-SHA256(token, "praxis owner brain\n" + nonce) in
 //! `session.created`. The token itself never crosses the socket, and a
 //! program that only holds the port cannot answer.
 
 /// The variable the brain reads its token from (and the launcher sets).
-pub const TOKEN_ENV: &str = "GLIDE_OWNER_TOKEN";
+pub const TOKEN_ENV: &str = "PRAXIS_OWNER_TOKEN";
 /// The brain URL the launcher started that brain on: the token only proves
 /// a brain at this address.
-pub const BRAIN_ENV: &str = "GLIDE_OWNER_BRAIN";
+pub const BRAIN_ENV: &str = "PRAXIS_OWNER_BRAIN";
 
 use std::net::{SocketAddr, TcpStream};
 use std::time::{Duration, Instant};
@@ -28,8 +28,8 @@ pub enum Role {
 impl Role {
     fn label(self) -> &'static [u8] {
         match self {
-            Role::App => b"glide owner app\n",
-            Role::Brain => b"glide owner brain\n",
+            Role::App => b"praxis owner app\n",
+            Role::Brain => b"praxis owner brain\n",
         }
     }
 }
@@ -66,10 +66,10 @@ pub fn from_env(brain: &str) -> Option<String> {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Listener {
     Nothing,
-    /// A Glide brain: it upgrades `/v1/glide-probe` and closes it with
+    /// A Praxis brain: it upgrades `/v1/praxis-probe` and closes it with
     /// 1008 before any session exists (`server/__init__.py` `websocket`).
     /// No session, key or frame is involved.
-    Glide,
+    Praxis,
     /// Any other program (another app holding the port).
     Other,
 }
@@ -83,7 +83,7 @@ pub fn listener(addr: SocketAddr, timeout: Duration) -> Listener {
     let deadline = Instant::now() + timeout;
     let _ = stream.set_read_timeout(Some(timeout));
     let _ = stream.set_write_timeout(Some(timeout));
-    let url = format!("ws://{addr}/v1/glide-probe");
+    let url = format!("ws://{addr}/v1/praxis-probe");
     let Ok((mut ws, _)) = tungstenite::client::client(url.as_str(), stream) else {
         return Listener::Other;
     };
@@ -93,7 +93,7 @@ pub fn listener(addr: SocketAddr, timeout: Duration) -> Listener {
             return Listener::Other;
         }
         match ws.read() {
-            Ok(Message::Close(Some(frame))) if frame.code == CloseCode::Policy => return Listener::Glide,
+            Ok(Message::Close(Some(frame))) if frame.code == CloseCode::Policy => return Listener::Praxis,
             Ok(Message::Close(_)) | Err(_) => return Listener::Other,
             Ok(_) => {}
         }
@@ -106,7 +106,7 @@ pub enum Place {
     /// Start our brain here. `moved`: the asked port was held by another
     /// program, and this note says so.
     Start { addr: SocketAddr, moved: Option<String> },
-    /// A Glide brain someone else runs answers at the asked address: use
+    /// A Praxis brain someone else runs answers at the asked address: use
     /// it, unverified.
     Use(SocketAddr),
 }
@@ -123,7 +123,7 @@ pub fn place(asked: SocketAddr, probe: &dyn Fn(SocketAddr) -> Listener) -> Resul
                 moved: None,
             });
         }
-        Listener::Glide => return Ok(Place::Use(asked)),
+        Listener::Praxis => return Ok(Place::Use(asked)),
         Listener::Other => {}
     }
     let last = asked.port().saturating_add(MORE_PORTS);
@@ -131,7 +131,7 @@ pub fn place(asked: SocketAddr, probe: &dyn Fn(SocketAddr) -> Listener) -> Resul
         let addr = SocketAddr::new(asked.ip(), port);
         if probe(addr) == Listener::Nothing {
             let moved = format!(
-                "Port {} is used by another program (not a Glide brain), so Glide's brain listens on {port} this time.",
+                "Port {} is used by another program (not a Praxis brain), so Praxis's brain listens on {port} this time.",
                 asked.port()
             );
             return Ok(Place::Start {
@@ -147,8 +147,8 @@ pub fn place(asked: SocketAddr, probe: &dyn Fn(SocketAddr) -> Listener) -> Resul
         format!("ss -ltnp | grep :{p}")
     };
     Err(format!(
-        "Port {p} is used by another program (not a Glide brain), and so are ports {} to {last}. \
-         Close the program using port {p} (see which one with: {which}), then start Glide again.",
+        "Port {p} is used by another program (not a Praxis brain), and so are ports {} to {last}. \
+         Close the program using port {p} (see which one with: {which}), then start Praxis again.",
         p.saturating_add(1)
     ))
 }
@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn proofs_are_the_brains_proofs() {
-        // Python: hmac.new(b"t" * 32, b"glide owner app\n" + b"n" * 32, sha256).hexdigest()
+        // Python: hmac.new(b"t" * 32, b"praxis owner app\n" + b"n" * 32, sha256).hexdigest()
         let token = "t".repeat(32);
         let nonce = "n".repeat(32);
         let app = proof(&token, Role::App, &nonce);
@@ -280,8 +280,8 @@ mod tests {
     }
 
     // Computed with the brain's own owner_proof (server/__init__.py).
-    const PY_APP: &str = "ed25584894e55b58ae3cb40ee6840ae8a5fb123143a6f559c736ae3bea872eac";
-    const PY_BRAIN: &str = "a6dd5da538c253031eb0845919c7cdead19926708513b0b0ffc1c445f6593933";
+    const PY_APP: &str = "ddcec00adeb3c69e7ea206a8382f9f194e677e02faf0d8529ba9ba1f30830480";
+    const PY_BRAIN: &str = "d5f16c085583ac774059a6106a4982a6e5430946c069337e02665e1a6132282c";
 
     #[test]
     fn random_hex_is_fresh_and_long_enough_for_the_brain() {
@@ -312,12 +312,12 @@ mod tests {
                 moved: None
             })
         );
-        let glide = |_: SocketAddr| Listener::Glide;
-        assert_eq!(place(addr(8765), &glide), Ok(Place::Use(addr(8765))));
-        // 8765 is another program, 8766 a Glide brain we cannot prove: skip both.
+        let praxis = |_: SocketAddr| Listener::Praxis;
+        assert_eq!(place(addr(8765), &praxis), Ok(Place::Use(addr(8765))));
+        // 8765 is another program, 8766 a Praxis brain we cannot prove: skip both.
         let busy = |a: SocketAddr| match a.port() {
             8765 => Listener::Other,
-            8766 => Listener::Glide,
+            8766 => Listener::Praxis,
             _ => Listener::Nothing,
         };
         match place(addr(8765), &busy).unwrap() {
@@ -340,7 +340,7 @@ mod tests {
     }
 
     #[test]
-    fn the_probe_tells_a_glide_brain_from_another_program_and_an_empty_port() {
+    fn the_probe_tells_a_praxis_brain_from_another_program_and_an_empty_port() {
         use std::io::{Read, Write};
         use std::net::TcpListener;
 
@@ -373,7 +373,7 @@ mod tests {
             let _ = ws.close(Some(frame));
             let _ = ws.read();
         });
-        assert_eq!(listener(brain_addr, wait), Listener::Glide);
+        assert_eq!(listener(brain_addr, wait), Listener::Praxis);
         t.join().unwrap();
     }
 }

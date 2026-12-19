@@ -4,9 +4,9 @@ side, open "Name" for the macOS app client, is in test_background_recovery.)"""
 
 import asyncio
 
-from glide.brain.loop import global_shortcut, same_app
-from glide.commands import parse_line
-from glide.decide.fake import FakeDecider
+from praxis.brain.loop import global_shortcut, same_app
+from praxis.commands import parse_line
+from praxis.decide.fake import FakeDecider
 
 from brain_host import as_brain_host
 from test_brain import make
@@ -149,8 +149,8 @@ def test_done_check_is_skipped_when_the_front_app_is_unknown_or_dry_run():
 
 
 def test_session_brain_knows_background_mode_and_the_reported_front_app():
-    from glide.config import Config
-    from glide.server.session import Session
+    from praxis.config import Config
+    from praxis.server.session import Session
 
     s = Session(Config(provider="fake:demo", decider="fake"))
     try:

@@ -13,13 +13,13 @@ import subprocess
 
 import pytest
 
-from glide.act import focus
-from glide.act.focus import MacFrontApp, bring_to_front, make_front_app
-from glide.brain import loop
-from glide.brain.loop import TARGET_NOT_IN_FRONT, sends_keys
-from glide.commands import parse_line
-from glide.decide.fake import FakeDecider
-from glide.elements import parse_table
+from praxis.act import focus
+from praxis.act.focus import MacFrontApp, bring_to_front, make_front_app
+from praxis.brain import loop
+from praxis.brain.loop import TARGET_NOT_IN_FRONT, sends_keys
+from praxis.commands import parse_line
+from praxis.decide.fake import FakeDecider
+from praxis.elements import parse_table
 
 from brain_host import as_brain_host
 from test_elements import FIELD, payload

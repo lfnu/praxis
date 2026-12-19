@@ -2,15 +2,15 @@
 
 **Status: Planned (roadmap phase 3).**
 
-Glide reaches Hermon Engine through its ordinary provider interface
-(`src/glide/providers/base.py`), registered as the `hermon` vendor. No vendor
+Praxis reaches Hermon Engine through its ordinary provider interface
+(`src/praxis/providers/base.py`), registered as the `hermon` vendor. No vendor
 SDK: a thin HTTP client, like every other provider.
 
 ## Contract
 
-| Role | Glide spec | What Hermon returns |
+| Role | Praxis spec | What Hermon returns |
 |---|---|---|
-| Planner | `hermon:<model>` | Streamed text, one Glide command per line (the grammar in the README) |
+| Planner | `hermon:<model>` | Streamed text, one Praxis command per line (the grammar in the README) |
 | Decisions | `--decider structured:hermon:<model>` or a native `hermon` decider | Typed answers: for me, done, risky, stale |
 | Grounding | pointer lane or `find` | Element or point candidates for a described target |
 | Speech | `--stt hermon:<model>` | Transcripts, with language detection |

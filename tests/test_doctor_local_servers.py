@@ -2,8 +2,8 @@ import asyncio
 
 import httpx
 
-from glide.cli import _local_servers
-from glide.config import Config
+from praxis.cli import _local_servers
+from praxis.config import Config
 
 
 def test_local_servers_requires_200_openai_json_and_skips_loopback_proxy(monkeypatch):

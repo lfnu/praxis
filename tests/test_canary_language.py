@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from glide.audio import local_speech
-from glide.audio.stt import make_stt
-from glide.config import Config
+from praxis.audio import local_speech
+from praxis.audio.stt import make_stt
+from praxis.config import Config
 
 CANARY = "canary:180m-flash"
 PCM = bytes(6400)
@@ -27,7 +27,7 @@ def runtime(monkeypatch):
     monkeypatch.setitem(sys.modules, "onnxruntime", MagicMock())
     monkeypatch.setattr(local_speech, "_model", None)
     monkeypatch.setattr(local_speech, "problem", lambda _: None)
-    monkeypatch.setenv("GLIDE_SPEECH_LANGUAGE", "en")
+    monkeypatch.setenv("PRAXIS_SPEECH_LANGUAGE", "en")
     return asr
 
 

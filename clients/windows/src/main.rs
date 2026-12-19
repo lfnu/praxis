@@ -1,3 +1,3 @@
 fn main() {
-    std::process::exit(glide_windows::main());
+    std::process::exit(praxis_windows::main());
 }

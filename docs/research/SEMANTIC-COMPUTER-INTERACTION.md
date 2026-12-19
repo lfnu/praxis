@@ -1,4 +1,4 @@
-# Glide research: semantic computer interaction
+# Praxis research: semantic computer interaction
 
 **Status: research programme.** Parts of the ladder below ship today
 (accessibility actions, verified grounding, guarded coordinates); the semantic
@@ -26,7 +26,7 @@ Instead of:
 
 > click 640 380
 
-Glide should prefer an operation like:
+Praxis should prefer an operation like:
 
 > Find the active document's **Save** operation. Check that the intended
 > document is the active one. Request authority for `document.save` on it.
@@ -67,7 +67,7 @@ faster, than a click. Every rung passes the same authority and effect checks
 1. **App models.** How small can a useful semantic model of an app be? Start
    from accessibility roles and labels, enrich with per-app knowledge, and
    measure how often the model predicts the next state correctly.
-2. **Effect classification.** Given an operation and its context, can Glide
+2. **Effect classification.** Given an operation and its context, can Praxis
    name its effect (`external.send`, `payment.submit`, `data.delete`) before it
    happens, with fewer false negatives than today's keyword and decision-model
    risk checks?
@@ -90,10 +90,10 @@ faster, than a click. Every rung passes the same authority and effect checks
 - **Effect accuracy.** A labelled corpus of operations with known effects.
   Metric: missed consequential effects (must trend to zero) and needless
   confirmations.
-- **Verification coverage.** Share of operations whose outcome Glide can verify
+- **Verification coverage.** Share of operations whose outcome Praxis can verify
   without asking the user.
 - **Six clocks.** Every change is measured with the existing timing pipeline
-  (`glide bench`, `make bench-speed`) so speed regressions show up.
+  (`praxis bench`, `make bench-speed`) so speed regressions show up.
 
 ## Milestones
 

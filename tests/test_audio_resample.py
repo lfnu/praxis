@@ -4,7 +4,7 @@ import array
 
 import pytest
 
-from glide.audio.sources import resample
+from praxis.audio.sources import resample
 
 
 @pytest.mark.parametrize(

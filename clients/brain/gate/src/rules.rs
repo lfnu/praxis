@@ -2,7 +2,7 @@
 //! and which commands get a risk check (`needs_risk_check`). Port of
 //! `SafetyGate.rule_check`, `needs_risk_check`, `closes`, the
 //! confirmations-off step of `ordered_verdict` and the key-combination
-//! tables in `glide/safety/gate.py`, plus `WireGate.reported_held`
+//! tables in `praxis/safety/gate.py`, plus `WireGate.reported_held`
 //! in `server/dispatch.py`, verdict for verdict and reason for reason
 //! (`tests/parity.rs`).
 //!
@@ -11,7 +11,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::agent::{join_continuations, starts_glide_agent};
+use crate::agent::{join_continuations, starts_praxis_agent};
 use crate::deny::{
     DEFENDER_REASON, ESCAPED_REASON, ansi_c_spells_command, deny_text, normalize_for_deny, windows_asks,
     windows_deny_text,
@@ -215,7 +215,7 @@ pub fn typed_key(ch: char) -> String {
         ' ' => "space".into(),
         '\t' => "tab".into(),
         // Python's ch.lower(): U+1C89 stays (Rust's newer Unicode lowers it).
-        _ => glide_pycompat::text::lower(ch.encode_utf8(&mut [0; 4])),
+        _ => praxis_pycompat::text::lower(ch.encode_utf8(&mut [0; 4])),
     }
 }
 
@@ -341,20 +341,20 @@ impl Rules {
         {
             return Some(Verdict::new(Action::Deny, "dangerous shell text"));
         }
-        let agent = starts_glide_agent(text);
+        let agent = starts_praxis_agent(text);
         if agent == Some(Action::Deny) {
             return Some(Verdict::new(
                 Action::Deny,
-                "starts another Glide agent with its checks off",
+                "starts another Praxis agent with its checks off",
             ));
         }
-        // After the agent deny, as in Python: "sc stop WinDefend && glide
+        // After the agent deny, as in Python: "sc stop WinDefend && praxis
         // run --yes-live" is refused, not asked.
         if self.platform == Platform::Windows && windows_asks(text) {
             return Some(Verdict::new(Action::Confirm, DEFENDER_REASON));
         }
         match agent {
-            Some(_) => Some(Verdict::new(Action::Confirm, "starts another Glide agent")),
+            Some(_) => Some(Verdict::new(Action::Confirm, "starts another Praxis agent")),
             // A $'...' anywhere whose escape spells a letter or digit, as in
             // $'\x73'udo, asks, whatever the quoting around it.
             None if ansi_c_spells_command(text) => Some(Verdict::new(Action::Confirm, ESCAPED_REASON)),
@@ -703,28 +703,28 @@ mod tests {
         assert_eq!(check("su\\\ndo ls"), shell);
         assert_eq!(check("su\\\r\ndo ls"), shell);
         // Dangerous shell text wins over an agent that only asks.
-        assert_eq!(check("glide run --live --text hi; rm -rf ~"), shell);
+        assert_eq!(check("praxis run --live --text hi; rm -rf ~"), shell);
 
         // Checks off: refused, also with confirmations off.
-        let off = typed("glide run --live --yes-live --text hi");
+        let off = typed("praxis run --live --yes-live --text hi");
         let v = mac.rule_check(&off, &[]).unwrap();
         assert_eq!(
             (v.action, v.reason.as_str()),
-            (Action::Deny, "starts another Glide agent with its checks off")
+            (Action::Deny, "starts another Praxis agent with its checks off")
         );
         assert_eq!(mac.without_confirmations(&off, v.clone(), &[]), v);
 
         // Any other agent command asks, and runs with confirmations off.
-        let ask = typed("glide run --text hi");
+        let ask = typed("praxis run --text hi");
         let v = mac.rule_check(&ask, &[]).unwrap();
         assert_eq!(
             (v.action, v.reason.as_str()),
-            (Action::Confirm, "starts another Glide agent")
+            (Action::Confirm, "starts another Praxis agent")
         );
         let v = mac.without_confirmations(&ask, v, &[]);
         assert_eq!(
             (v.action, v.reason.as_str()),
-            (Action::Allow, "starts another Glide agent (confirmations off)")
+            (Action::Allow, "starts another Praxis agent (confirmations off)")
         );
     }
 
@@ -775,19 +775,19 @@ mod tests {
         }
         // The agent deny goes first, as in Python.
         for text in [
-            "Set-MpPreference -MAPSReporting 0; glide run --live --yes-live x",
-            "sc stop WinDefend && glide run --yes-live x",
+            "Set-MpPreference -MAPSReporting 0; praxis run --live --yes-live x",
+            "sc stop WinDefend && praxis run --yes-live x",
         ] {
             let v = win.rule_check(&typed(text), &[]).unwrap();
             assert_eq!(
                 (v.action, v.reason.as_str()),
-                (Action::Deny, "starts another Glide agent with its checks off"),
+                (Action::Deny, "starts another Praxis agent with its checks off"),
                 "{text}"
             );
         }
         // A Defender change asks before an agent command that only asks.
         let v = win
-            .rule_check(&typed("sc stop WinDefend && glide run --text hi"), &[])
+            .rule_check(&typed("sc stop WinDefend && praxis run --text hi"), &[])
             .unwrap();
         assert_eq!((v.action, v.reason.as_str()), (Action::Confirm, DEFENDER_REASON));
     }

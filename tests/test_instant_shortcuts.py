@@ -9,9 +9,9 @@ import pytest
 from brain_host import as_brain_host
 from test_instant import NoNetwork, ack, client, send, until
 
-from glide import instant
-from glide.commands import parse_line
-from glide.safety.gate import SafetyGate, Verdict
+from praxis import instant
+from praxis.commands import parse_line
+from praxis.safety.gate import SafetyGate, Verdict
 
 MAC = {
     "find": ("cmd", "f"),

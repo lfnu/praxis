@@ -1,5 +1,5 @@
 // swift-tools-version: 6.0
-// Glide macOS client. Builds with Command Line Tools only (no Xcode):
+// Praxis macOS client. Builds with Command Line Tools only (no Xcode):
 //   swift build && swift test
 import Foundation
 import PackageDescription
@@ -37,22 +37,22 @@ let testSwift: [SwiftSetting] = v5 + (hasCLTTesting
 let testLink: [LinkerSetting] = hasCLTTesting ? [.unsafeFlags(["-F", cltFrameworks, "-Xlinker", "-rpath", "-Xlinker", cltFrameworks])] : []
 
 let package = Package(
-    name: "Glide",
+    name: "Praxis",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "GlideCore", targets: ["GlideCore"]),
-        .library(name: "GlideClient", targets: ["GlideClient"]),
-        .executable(name: "GlideApp", targets: ["GlideApp"]),
-        .executable(name: "glide-client", targets: ["glide-client"]),
+        .library(name: "PraxisCore", targets: ["PraxisCore"]),
+        .library(name: "PraxisClient", targets: ["PraxisClient"]),
+        .executable(name: "PraxisApp", targets: ["PraxisApp"]),
+        .executable(name: "praxis-client", targets: ["praxis-client"]),
         .executable(name: "FixtureApp", targets: ["FixtureApp"]),
     ],
     targets: [
         // Pure Foundation: protocol, parser, mapping, event planning, kill switch.
-        .target(name: "GlideCore", swiftSettings: v5),
+        .target(name: "PraxisCore", swiftSettings: v5),
         // macOS frameworks: capture, audio, executor, input tap, overlay, session.
         .target(
-            name: "GlideClient",
-            dependencies: ["GlideCore"],
+            name: "PraxisClient",
+            dependencies: ["PraxisCore"],
             swiftSettings: v5,
             linkerSettings: [
                 .linkedFramework("ScreenCaptureKit"),
@@ -67,17 +67,17 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "GlideApp",
-            dependencies: ["GlideCore", "GlideClient"],
+            name: "PraxisApp",
+            dependencies: ["PraxisCore", "PraxisClient"],
             swiftSettings: v5,
             linkerSettings: [.linkedFramework("Carbon"), .linkedFramework("Security")]
         ),
-        .executableTarget(name: "glide-client", dependencies: ["GlideCore", "GlideClient"], swiftSettings: v5),
+        .executableTarget(name: "praxis-client", dependencies: ["PraxisCore", "PraxisClient"], swiftSettings: v5),
         .executableTarget(name: "FixtureApp", swiftSettings: v5),
-        .testTarget(name: "GlideAppTests", dependencies: ["GlideApp"], swiftSettings: testSwift, linkerSettings: testLink),
-        .testTarget(name: "GlideCoreTests", dependencies: ["GlideCore"], swiftSettings: testSwift, linkerSettings: testLink),
+        .testTarget(name: "PraxisAppTests", dependencies: ["PraxisApp"], swiftSettings: testSwift, linkerSettings: testLink),
+        .testTarget(name: "PraxisCoreTests", dependencies: ["PraxisCore"], swiftSettings: testSwift, linkerSettings: testLink),
         .testTarget(
-            name: "GlideClientTests", dependencies: ["GlideCore", "GlideClient"],
+            name: "PraxisClientTests", dependencies: ["PraxisCore", "PraxisClient"],
             swiftSettings: testSwift, linkerSettings: testLink),
     ]
 )

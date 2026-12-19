@@ -3,7 +3,7 @@
 The offline tests always run. The live test runs only inside MAPLE's
 `scripts/qualify-trust`, which starts real PostgreSQL, hermon-introspect,
 maple-witnessd and maple-effectd and passes their coordinates in
-GLIDE_TRUST_E2E (a JSON file path).
+PRAXIS_TRUST_E2E (a JSON file path).
 """
 
 from __future__ import annotations
@@ -16,15 +16,15 @@ from pathlib import Path
 
 import pytest
 
-from glide.authority import EnclaveApproverKey, Identity, MapleError
-from glide.authority.setup import from_args, read_token
-from glide.commands import parse_line
-from glide.safety.gate import SafetyGate, Verdict
+from praxis.authority import EnclaveApproverKey, Identity, MapleError
+from praxis.authority.setup import from_args, read_token
+from praxis.commands import parse_line
+from praxis.safety.gate import SafetyGate, Verdict
 
 
 def test_identity_without_binding_sends_the_old_intent_fields():
-    i = Identity("acme", "alice", "glide@mac", "s1")
-    assert i.fields() == {"tenant": "acme", "principal": "alice", "agent": "glide@mac", "session": "s1"}
+    i = Identity("acme", "alice", "praxis@mac", "s1")
+    assert i.fields() == {"tenant": "acme", "principal": "alice", "agent": "praxis@mac", "session": "s1"}
     assert Identity("a", "p", "g", "s", "b1").fields()["binding"] == "b1"
 
 
@@ -42,7 +42,7 @@ def test_token_file_must_be_private_and_well_formed(tmp_path):
 
 
 def live() -> dict:
-    path = os.environ.get("GLIDE_TRUST_E2E")
+    path = os.environ.get("PRAXIS_TRUST_E2E")
     if not path:
         pytest.skip("runs inside maple/scripts/qualify-trust")
     return json.loads(Path(path).read_text())
@@ -107,7 +107,7 @@ def test_live_flags_cannot_override_hermon():
 def test_enrollment_bytes_match_maple_and_hermon():
     import hashlib
 
-    from glide.authority.maple import canonical_json, enroll_pop_message
+    from praxis.authority.maple import canonical_json, enroll_pop_message
 
     device = {"platform_uuid": "U", "model": "M", "helper_sha256": "0" * 64}
     # The same pinned vector as hermon_auth::enroll and maple_kernel_effect::enrollment.
@@ -120,7 +120,7 @@ def test_enrollment_bytes_match_maple_and_hermon():
 
 
 def test_attest_refuses_software_keys():
-    from glide.authority.maple import ApproverKey, MapleClient, attest
+    from praxis.authority.maple import ApproverKey, MapleClient, attest
 
     class Soft:
         public_hex = "ab" * 32
@@ -133,7 +133,7 @@ def test_attest_refuses_software_keys():
 def test_device_record_reads_this_mac():
     import sys
 
-    from glide.authority.maple import device_record
+    from praxis.authority.maple import device_record
 
     if sys.platform != "darwin":
         pytest.skip("macOS only")
@@ -146,8 +146,8 @@ def test_live_attested_enrollment():
     """The real ceremony: Hermon's challenge, a proof by the Secure Enclave
     key, Hermon's certificate, the witness's countersignature."""
     cfg = live()
-    from glide.authority.maple import MapleClient, attest
-    from glide.authority.setup import load_approver
+    from praxis.authority.maple import MapleClient, attest
+    from praxis.authority.setup import load_approver
 
     key = load_approver(cfg["data_dir"])
     cert = attest(MapleClient(cfg["socket"]), read_token(cfg["token_file"]), key)

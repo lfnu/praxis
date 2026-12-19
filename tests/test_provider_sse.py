@@ -3,9 +3,9 @@ import asyncio
 import httpx
 import pytest
 
-from glide.providers import _http
-from glide.providers.base import Message, ProviderError
-from glide.providers.openai_compatible import OpenAICompatibleProvider
+from praxis.providers import _http
+from praxis.providers.base import Message, ProviderError
+from praxis.providers.openai_compatible import OpenAICompatibleProvider
 
 
 def collect(monkeypatch, body: str) -> list[str]:

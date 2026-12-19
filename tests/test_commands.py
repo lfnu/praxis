@@ -1,4 +1,4 @@
-from glide.commands import Command, LineParser, Rejected, parse_all, parse_line
+from praxis.commands import Command, LineParser, Rejected, parse_all, parse_line
 
 
 def cmd(line, **kw):

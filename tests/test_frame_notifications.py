@@ -6,8 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from glide.capture.ring import FrameRing
-from glide.types import Frame
+from praxis.capture.ring import FrameRing
+from praxis.types import Frame
 
 
 def test_default_wait_wakes_on_push_without_a_poll_timer(monkeypatch):

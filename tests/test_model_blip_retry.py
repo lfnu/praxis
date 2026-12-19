@@ -12,9 +12,9 @@ import asyncio
 import httpx
 import pytest
 
-from glide.decide.fake import FakeDecider
-from glide.providers import _http
-from glide.providers.base import ProviderError, blip_delay, next_step, parse_retry_after
+from praxis.decide.fake import FakeDecider
+from praxis.providers import _http
+from praxis.providers.base import ProviderError, blip_delay, next_step, parse_retry_after
 from test_brain import _clicks, _live
 from test_unreadable_reply_retry import Planner, turn_of
 

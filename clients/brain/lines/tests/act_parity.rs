@@ -11,11 +11,11 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use glide_lines::draw::DrawBudget;
-use glide_lines::elements::{ElementStore, ElementTable, clean_text, element_role, parse_table};
-use glide_lines::events::{HeldState, OsEvent, PlanError, plan_events, release_all};
-use glide_lines::keys::{KEY_NAMES, MODIFIER_FLAGS, key_code};
-use glide_lines::mapping::Mapping;
+use praxis_lines::draw::DrawBudget;
+use praxis_lines::elements::{ElementStore, ElementTable, clean_text, element_role, parse_table};
+use praxis_lines::events::{HeldState, OsEvent, PlanError, plan_events, release_all};
+use praxis_lines::keys::{KEY_NAMES, MODIFIER_FLAGS, key_code};
+use praxis_lines::mapping::Mapping;
 use serde_json::{Map, Value, json};
 
 fn act() -> Value {

@@ -1,6 +1,6 @@
 """A run log path that is not a regular file is refused, not read forever.
 
-`glide replay /dev/zero` pulled the device into memory until the process
+`praxis replay /dev/zero` pulled the device into memory until the process
 died with a MemoryError: the reader opened whatever it was given.
 """
 
@@ -9,8 +9,8 @@ import sys
 
 import pytest
 
-from glide.cli import main
-from glide.telemetry import RunRecordError, iter_run
+from praxis.cli import main
+from praxis.telemetry import RunRecordError, iter_run
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="no character devices or FIFOs")

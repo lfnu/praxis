@@ -1,0 +1,25 @@
+apiVersion = "lfnu.org/praxis/v0alpha1"
+kind = "PraxisProfile"
+
+[metadata]
+id = "org.lfnu.university.research"
+version = "0.1.0"
+publisher = "org.lfnu"
+license = "MIT"
+
+[experience]
+displayName = "Research Praxis"
+interactionModes = ["voice", "text", "screen"]
+greeting = "Which variable will you hold fixed? Record data versions and uncertainty."
+
+[capabilities]
+required = ["dataset.read"]
+
+[authority]
+denyByDefault = true
+deny = ["academic.grade", "academic.enroll", "academic.submit", "external.send", "document.publish", "data.delete", "payment.submit"]
+
+[execution]
+allowedModes = ["dry-run", "guide"]
+defaultMode = "dry-run"
+dryRunFirst = true

@@ -8,11 +8,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from glide.capture.ring import FrameRing
-from glide.clock import SessionClock
-from glide.live.agent import ACT_LINE_LIMIT, TOOLS, LiveAgent
-from glide.live.base import LiveEvent
-from glide.live.fake import FakeLiveBackend
+from praxis.capture.ring import FrameRing
+from praxis.clock import SessionClock
+from praxis.live.agent import ACT_LINE_LIMIT, TOOLS, LiveAgent
+from praxis.live.base import LiveEvent
+from praxis.live.fake import FakeLiveBackend
 
 
 def recording_agent():

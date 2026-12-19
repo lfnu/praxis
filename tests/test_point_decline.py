@@ -10,10 +10,10 @@ import asyncio
 
 import pytest
 
-from glide.act.executor import ExecResult
-from glide.config import Config
-from glide.decide import get_decider
-from glide.point.dexter import PointResult
+from praxis.act.executor import ExecResult
+from praxis.config import Config
+from praxis.decide import get_decider
+from praxis.point.dexter import PointResult
 
 from test_brain import make
 

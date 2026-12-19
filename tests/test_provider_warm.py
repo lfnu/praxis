@@ -17,10 +17,10 @@ from websockets.asyncio.server import unix_serve
 import pytest
 from test_chatgpt_provider import STUB, _ignore_real_codex_install, jpeg_frame, send  # noqa: F401  (autouse fixture)
 
-from glide.config import Config
-from glide.providers import chatgpt
-from glide.server import Hub
-from glide.server import session as session_mod
+from praxis.config import Config
+from praxis.providers import chatgpt
+from praxis.server import Hub
+from praxis.server import session as session_mod
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="no Codex is trusted on Windows yet")
 

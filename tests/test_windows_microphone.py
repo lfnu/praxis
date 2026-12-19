@@ -8,8 +8,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from glide import cli
-from glide.cli import _perm_checks_windows
+from praxis import cli
+from praxis.cli import _perm_checks_windows
 
 
 def microphone():
@@ -37,7 +37,7 @@ def test_missing_voice_extra_has_install_instructions(monkeypatch):
     monkeypatch.setitem(sys.modules, "sounddevice", None)
     _, status, hint = microphone()
     assert status == "not checked"
-    assert "glide[voice]" in hint
+    assert "praxis[voice]" in hint
 
 
 class _BrokenImport:

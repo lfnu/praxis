@@ -17,10 +17,10 @@ import asyncio
 
 import pytest
 
-from glide.brain.loop import ActionTiming
-from glide.commands import parse_line
-from glide.decide.local import risky
-from glide.elements import parse_table
+from praxis.brain.loop import ActionTiming
+from praxis.commands import parse_line
+from praxis.decide.local import risky
+from praxis.elements import parse_table
 
 from test_brain import make
 from test_elements import payload

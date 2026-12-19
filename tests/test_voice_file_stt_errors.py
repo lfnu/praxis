@@ -16,10 +16,10 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from glide.audio import stt as stt_mod
-from glide.audio import write_wav
-from glide.audio.voice import TranscriptionFailed, stt_failure_reason
-from glide.cli import main
+from praxis.audio import stt as stt_mod
+from praxis.audio import write_wav
+from praxis.audio.voice import TranscriptionFailed, stt_failure_reason
+from praxis.cli import main
 
 from test_voice_local import _fake_capture
 
@@ -41,8 +41,8 @@ def run(tmp_path, monkeypatch, pcm, base_url="http://127.0.0.1:8000/v1"):
     write_wav(wav, pcm, RATE)
     script = tmp_path / "script.txt"
     script.write_text('press cmd+t\ndone "opened a new tab"\n')
-    monkeypatch.setenv("GLIDE_FAKE_SCRIPT_FILE", str(script))
-    monkeypatch.setenv("GLIDE_OPENAI_COMPATIBLE_BASE_URL", base_url)
+    monkeypatch.setenv("PRAXIS_FAKE_SCRIPT_FILE", str(script))
+    monkeypatch.setenv("PRAXIS_OPENAI_COMPATIBLE_BASE_URL", base_url)
     monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", "test-key")  # keyless works too once #101 lands
     conf = tmp_path / "c.toml"
     conf.write_text(f'data_dir = "{tmp_path.as_posix()}"\nruns_dir = "{(tmp_path / "runs").as_posix()}"\n')

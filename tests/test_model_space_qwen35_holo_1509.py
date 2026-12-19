@@ -8,9 +8,9 @@ the model id to the pixels the client receives.
 
 import pytest
 
-from glide.commands import NORM1000, PIXELS, Command, coordinate_space, parse_all
-from glide.config import Config
-from glide.providers import get_provider
+from praxis.commands import NORM1000, PIXELS, Command, coordinate_space, parse_all
+from praxis.config import Config
+from praxis.providers import get_provider
 
 W, H = 1920, 1080
 

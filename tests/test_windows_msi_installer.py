@@ -5,7 +5,7 @@ to Program Files and added bin\\ to PATH, so to a new user it looked like
 nothing happened. The installer now shows the license, its progress and a
 last page that names the install folder; a Start menu entry starts the brain
 and asks for tasks through a cmd launcher (no new program); and Apps and
-features lists Glide. The CI and release msi jobs install the built MSI,
+features lists Praxis. The CI and release msi jobs install the built MSI,
 check all of that and remove it (check-msi.ps1). These tests read the files;
 the MSI is built and installed on Windows in CI.
 """
@@ -21,9 +21,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "clients/windows/packaging"
-WXS_TEXT = (PKG / "Glide.wxs").read_text(encoding="utf-8")
+WXS_TEXT = (PKG / "Praxis.wxs").read_text(encoding="utf-8")
 SCRIPT = (PKG / "build-msi.ps1").read_text(encoding="utf-8")
-START = (PKG / "glide.cmd").read_text(encoding="utf-8")
+START = (PKG / "praxis.cmd").read_text(encoding="utf-8")
 CHECK = (PKG / "check-msi.ps1").read_text(encoding="utf-8")
 WORKFLOWS = {
     name: (ROOT / ".github/workflows" / name).read_text(encoding="utf-8") for name in ("ci.yml", "release.yml")
@@ -38,11 +38,9 @@ def wxs() -> ET.Element:
 
 def test_the_package_keeps_its_identity():
     pkg = wxs().find(f"{W}Package")
-    # Maple Glide's own upgrade code: later Glide MSIs upgrade it in place, and it never touches a Freefall install.
-    assert pkg.get("UpgradeCode") == "55F53020-3E54-409B-827F-633AACF3E922"
-    assert (
-        pkg.get("Scope") == "perMachine" and pkg.get("Name") == "Maple Glide" and pkg.get("Manufacturer") == "MapleAI"
-    )
+    # LFNU Praxis's own upgrade code: later Praxis MSIs upgrade it in place, and it never touches a Freefall install.
+    assert pkg.get("UpgradeCode") == "C25AEC73-E2F2-409B-B328-7245811589FF"
+    assert pkg.get("Scope") == "perMachine" and pkg.get("Name") == "LFNU Praxis" and pkg.get("Manufacturer") == "LFNU"
     assert pkg.find(f"{W}MajorUpgrade") is not None
 
 
@@ -52,7 +50,7 @@ def test_a_start_menu_entry_runs_the_launcher():
     assert len(menu) == 1
     (comp,) = menu[0].findall(f"{W}Component")
     (link,) = comp.findall(f"{W}Shortcut")
-    assert link.get("Name") == "Maple Glide" and link.get("Target") == "[INSTALLFOLDER]glide.cmd"
+    assert link.get("Name") == "LFNU Praxis" and link.get("Target") == "[INSTALLFOLDER]praxis.cmd"
     assert link.get("WorkingDirectory") == "INSTALLFOLDER"
     key = comp.find(f"{W}RegistryValue")
     assert key.get("KeyPath") == "yes" and key.get("Root") == "HKCU"  # ICE43
@@ -60,7 +58,7 @@ def test_a_start_menu_entry_runs_the_launcher():
     assert comp.get("Id") in {r.get("Id") for r in feature.findall(f"{W}ComponentRef")}
 
 
-def test_the_installer_has_pages_and_says_where_glide_went():
+def test_the_installer_has_pages_and_says_where_praxis_went():
     pkg = wxs().find(f"{W}Package")
     assert pkg.find(f"{UI}WixUI").get("Id") == "WixUI_Minimal"
     rtf = [v for v in pkg.findall(f"{W}WixVariable") if v.get("Id") == "WixUILicenseRtf"]
@@ -86,7 +84,7 @@ def test_apps_and_features_lists_it_with_links_and_no_modify():
 # What <ui:WixUI Id="WixUI_Minimal"/> links in from the WiX 5.0.2 UI extension
 # (wixtoolset/wix tag v5.0.2, src/ext/UI/wixlib: WixUI_Minimal.wxs, Common.wxs,
 # Common_Platform.wxi for x64, and the dialogs they reference). A symbol defined
-# both there and in Glide.wxs fails the link: public msi job on 3008523,
+# both there and in Praxis.wxs fails the link: public msi job on 3008523,
 # "WIX0091: Duplicate Property with identifier ARPNOMODIFY". Taken from the
 # sources by following UIRef, DialogRef, Publish and Show references; update it
 # when build-msi.ps1 moves to another WiX version.
@@ -136,7 +134,7 @@ WIXUI_MINIMAL_502 = {
 }
 
 
-def test_glide_wxs_defines_nothing_wixui_minimal_defines():
+def test_praxis_wxs_defines_nothing_wixui_minimal_defines():
     assert f'[string] $WixVersion = "{WIXUI_MINIMAL_VERSION}"' in SCRIPT, "re-read the UI wixlib for the new WiX"
     ours = {kind: set() for kind in WIXUI_MINIMAL_502}
     for el in wxs().iter():
@@ -159,35 +157,35 @@ def test_the_build_pins_the_ui_extension_and_passes_the_license():
 def test_no_new_program_ships_for_the_start_menu():
     # The only program the build copies in is the client; cmd.exe runs the launchers.
     copied = re.findall(r"Copy-Item -LiteralPath \(Join-Path [^)]*\"([^\"]+\.exe)\"\)", SCRIPT)
-    assert copied == ["clients\\target\\release\\glide-windows.exe"]
-    assert 'foreach ($Launcher in @("glide.cmd", "glide-brain.cmd", "bin\\glide-brain.cmd"))' in SCRIPT
+    assert copied == ["clients\\target\\release\\praxis-windows.exe"]
+    assert 'foreach ($Launcher in @("praxis.cmd", "praxis-brain.cmd", "bin\\praxis-brain.cmd"))' in SCRIPT
     assert '($Text -replace "`r?`n", "`r`n")' in SCRIPT, "launchers are written with CRLF"
 
 
-def test_glide_brain_cmd_works_by_name_from_path():
-    """Public #1105: in a new CMD window, `glide-brain.cmd` was "not
+def test_praxis_brain_cmd_works_by_name_from_path():
+    """Public #1105: in a new CMD window, `praxis-brain.cmd` was "not
     recognized". The installer puts only bin\\ on PATH, and the brain launcher
-    sits one folder up. bin\\glide-brain.cmd runs it, and the install check
+    sits one folder up. bin\\praxis-brain.cmd runs it, and the install check
     finds both commands on the new PATH and starts the brain by name."""
     envs = [e for e in wxs().iter(f"{W}Environment") if e.get("Name") == "PATH"]
     assert [e.get("Value") for e in envs] == ["[INSTALLFOLDER]bin"], "PATH gets bin\\ and nothing else"
     # The machine PATH, taken away on uninstall (public #1131).
     assert envs[0].get("System") == "yes" and envs[0].get("Permanent") == "no"
-    shim = (PKG / "bin" / "glide-brain.cmd").read_text(encoding="utf-8")
+    shim = (PKG / "bin" / "praxis-brain.cmd").read_text(encoding="utf-8")
     assert shim.isascii()
     code = [ln.strip() for ln in shim.splitlines() if ln.strip() and not ln.strip().lower().startswith("rem")]
     # The real launcher, one folder up, with every argument (--port and the like).
-    assert code == ["@echo off", '"%~dp0..\\glide-brain.cmd" %*']
-    brain = (PKG / "glide-brain.cmd").read_text(encoding="utf-8")
+    assert code == ["@echo off", '"%~dp0..\\praxis-brain.cmd" %*']
+    brain = (PKG / "praxis-brain.cmd").read_text(encoding="utf-8")
     assert '"%~dp0brain\\python\\python.exe" -I -B -m' in brain, (
         "resolves from its own folder, wherever it is called from"
     )
     for needle in (
-        '"bin\\glide-brain.cmd"',
+        '"bin\\praxis-brain.cmd"',
         '[Environment]::GetEnvironmentVariable("Path", "Machine")',
         "& where.exe $Name",
-        '@("glide-brain.cmd", "glide-windows.exe")',
-        'cmd.exe /d /c "glide-brain.cmd --help"',
+        '@("praxis-brain.cmd", "praxis-windows.exe")',
+        'cmd.exe /d /c "praxis-brain.cmd --help"',
         "$env:Path = $OldPath",
         # Public #1131: bin\ is on the machine PATH and gone after uninstall;
         # by name, from a folder with no launcher, the installed copy answers.
@@ -218,7 +216,7 @@ def test_the_launcher_starts_the_brain_once_and_runs_tasks_in_dry_run():
     # Says plainly, before anything, that the Windows preview does not act yet.
     notice = START.index("It does not click or type yet.")
     assert notice < START.index('"%CLIENT%"') and "plans each task and shows what it would do" in START
-    assert 'start "Glide brain" /min "%HERE%glide-brain.cmd" --only-named-hosted' in body
+    assert 'start "Praxis brain" /min "%HERE%praxis-brain.cmd" --only-named-hosted' in body
     # A typed task stays text: delayed expansion, quotes dropped, one argument.
     assert "setlocal EnableDelayedExpansion" in body and 'set "TASK=!TASK:"=!"' in body
     assert '"!CLIENT!" --text "!TASK!"' in body
@@ -246,10 +244,10 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
     folder with spaces, parentheses and &, with a .cmd stand-in for the client
     (called with call) that exits with the codes given, and the brain start
     and task prompt replaced, so nothing waits, opens or listens."""
-    script = START.replace(r"bin\glide-windows.exe", r"bin\glide-windows.cmd")
+    script = START.replace(r"bin\praxis-windows.exe", r"bin\praxis-windows.cmd")
     script = script.replace('"%CLIENT%" --fake', 'call "%CLIENT%" --fake')
-    script = script.replace('start "Glide brain" /min "%HERE%', 'call "%HERE%')
-    script = script.replace('set /p "TASK=What should Glide do? "', "echo TASK-PROMPT& exit /b 0")
+    script = script.replace('start "Praxis brain" /min "%HERE%', 'call "%HERE%')
+    script = script.replace('set /p "TASK=What should Praxis do? "', "echo TASK-PROMPT& exit /b 0")
     # The owner token comes from the bundled Python; the stand-in prints a fixed one.
     token_call = 'call "%MISSING%" -I -B -c "import secrets; print(secrets.token_hex(32))"'
     assert token_call in script
@@ -257,24 +255,24 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
     assert script.count('call "%CLIENT%" --fake') == 2 and "TASK-PROMPT" in script and 'start "' not in script
 
     def run(codes, default=0, *, client=True, brain=True, python=True, env=None):
-        here = tmp_path / f"case {len(list(tmp_path.iterdir()))}" / "Maple Glide (x86) & co"
+        here = tmp_path / f"case {len(list(tmp_path.iterdir()))}" / "LFNU Praxis (x86) & co"
         (here / "bin").mkdir(parents=True)
-        (here / "glide.cmd").write_text(script, encoding="ascii")
+        (here / "praxis.cmd").write_text(script, encoding="ascii")
         if client:
-            (here / "bin/glide-windows.cmd").write_text(_FAKE_CLIENT, encoding="ascii")
+            (here / "bin/praxis-windows.cmd").write_text(_FAKE_CLIENT, encoding="ascii")
         for i, code in enumerate(codes, 1):
             (here / f"bin/code{i}.txt").write_text(f"{code}\n", encoding="ascii")
         (here / "bin/default.txt").write_text(f"{default}\n", encoding="ascii")
         if brain:
             # The brain records the owner token it was started with.
-            brain_cmd = '@echo off\n>"%~dp0started.txt" echo %GLIDE_OWNER_TOKEN% %GLIDE_OWNER_BRAIN%\n'
-            (here / "glide-brain.cmd").write_text(brain_cmd, encoding="ascii")
+            brain_cmd = '@echo off\n>"%~dp0started.txt" echo %PRAXIS_OWNER_TOKEN% %PRAXIS_OWNER_BRAIN%\n'
+            (here / "praxis-brain.cmd").write_text(brain_cmd, encoding="ascii")
         if python:
             (here / "brain/python").mkdir(parents=True)
             (here / "brain/python/python.exe").write_bytes(b"MZ")
         # stdin from nul: timeout and pause return at once.
         done = subprocess.run(
-            ["cmd.exe", "/d", "/c", "call", str(here / "glide.cmd")],
+            ["cmd.exe", "/d", "/c", "call", str(here / "praxis.cmd")],
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
@@ -290,32 +288,32 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
 
     def stopped(result, *named):
         code, out, _, started = result
-        assert code == 1 and "Glide is ready" not in out and "TASK-PROMPT" not in out and not started, out
+        assert code == 1 and "Praxis is ready" not in out and "TASK-PROMPT" not in out and not started, out
         for text in named:
             assert text in out, (text, out)
 
-    client = "Maple Glide (x86) & co\\bin\\glide-windows.cmd"
+    client = "LFNU Praxis (x86) & co\\bin\\praxis-windows.cmd"
     stopped(run([], client=False), "client is missing", client)
     stopped(run([2]), "code 2:", client)
     stopped(run([-1073741515]), "code -1073741515:", client)
-    # Another Glide's brain answers and serves only its own Glide (exit 3):
+    # Another Praxis's brain answers and serves only its own Praxis (exit 3):
     # say so at once instead of starting a brain that cannot get the port.
-    stopped(run([3]), "Glide is already running", '"Glide brain" window')
+    stopped(run([3]), "Praxis is already running", '"Praxis brain" window')
     # An ERRORLEVEL variable in the environment must not stand in for the code.
     stopped(run([2], env={"ERRORLEVEL": "0"}), "code 2:", client)
     # A token left in the environment is cleared: only the fresh one reaches the brain.
-    code, _, _, started = run([1, 0], env={"GLIDE_OWNER_TOKEN": "stale" * 8})
+    code, _, _, started = run([1, 0], env={"PRAXIS_OWNER_TOKEN": "stale" * 8})
     assert code == 0 and started
-    stopped(run([1], brain=False), "Maple Glide (x86) & co\\glide-brain.cmd")
-    stopped(run([1], python=False), "Maple Glide (x86) & co\\brain\\python\\python.exe")
+    stopped(run([1], brain=False), "LFNU Praxis (x86) & co\\praxis-brain.cmd")
+    stopped(run([1], python=False), "LFNU Praxis (x86) & co\\brain\\python\\python.exe")
     # Unchanged: a brain that answers is reused without its files; one that
     # starts is waited for, through a crash on a retry; 61 probes then stop.
     code, out, probes, started = run([0], brain=False, python=False)
-    assert code == 0 and "Glide is ready" in out and "TASK-PROMPT" in out and probes == 1 and not started
+    assert code == 0 and "Praxis is ready" in out and "TASK-PROMPT" in out and probes == 1 and not started
     code, out, probes, started = run([1, -1073741819])
-    assert code == 0 and "Glide is ready" in out and probes == 3 and started
+    assert code == 0 and "Praxis is ready" in out and probes == 3 and started
     code, out, probes, started = run([], default=1)
-    assert code == 1 and "within a minute" in out and "Glide is ready" not in out and probes == 61 and started
+    assert code == 1 and "within a minute" in out and "Praxis is ready" not in out and probes == 61 and started
 
 
 def test_ci_and_release_install_check_and_remove_the_msi():
@@ -323,15 +321,15 @@ def test_ci_and_release_install_check_and_remove_the_msi():
         job = re.search(r"(?ms)^  msi:\n(.*?)(?=^  [\w-]+:\n|\Z)", text).group(1)
         assert job.index("build-msi.ps1") < job.index("check-msi.ps1"), name
     for needle in (
-        'DisplayName -ceq "Maple Glide"',
-        "Start Menu\\Programs\\Maple Glide.lnk",
-        'Join-Path $InstallDir "glide.cmd"',
+        'DisplayName -ceq "LFNU Praxis"',
+        "Start Menu\\Programs\\LFNU Praxis.lnk",
+        'Join-Path $InstallDir "praxis.cmd"',
         "/qn",
         "/l*v",
         "-notin @(0, 3010, 1641)",
-        "still lists Glide after uninstall",
+        "still lists Praxis after uninstall",
         "is still there after uninstall",
-        "import glide.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities",
+        "import praxis.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities",
     ):
         assert needle in CHECK, needle
 

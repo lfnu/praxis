@@ -14,8 +14,8 @@ import hashlib
 import sys
 from pathlib import Path
 
-INSTALLERS = ("Glide-macOS.dmg", "Glide-linux-x86_64.AppImage", "Glide-windows-x64.msi")
-ALLOWED = frozenset(INSTALLERS + ("glide.rb", "glide-sbom.spdx.json", "SHA256SUMS"))
+INSTALLERS = ("Praxis-macOS.dmg", "Praxis-linux-x86_64.AppImage", "Praxis-windows-x64.msi")
+ALLOWED = frozenset(INSTALLERS + ("praxis.rb", "praxis-sbom.spdx.json", "SHA256SUMS"))
 
 
 def sha256(path: Path) -> str:

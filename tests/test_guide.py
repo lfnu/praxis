@@ -8,10 +8,10 @@ import asyncio
 
 import pytest
 
-from glide.brain import BrainConfig
-from glide.brain.loop import Brain
-from glide.brain.prompt import build_context, system_prompt
-from glide.commands import (
+from praxis.brain import BrainConfig
+from praxis.brain.loop import Brain
+from praxis.brain.prompt import build_context, system_prompt
+from praxis.commands import (
     GUIDE_VERBS,
     MUTATING,
     NORM1000,
@@ -21,15 +21,15 @@ from glide.commands import (
     parse_all,
     parse_line,
 )
-from glide.clock import SessionClock
-from glide.act.executor import ExecResult
-from glide.act.events import HeldState
-from glide.capture.ring import FrameRing
-from glide.providers.fake import FakeProvider
-from glide.safety.gate import SafetyGate
-from glide.safety.killswitch import KillSwitch
-from glide.server.dispatch import WireSink
-from glide.types import Frame
+from praxis.clock import SessionClock
+from praxis.act.executor import ExecResult
+from praxis.act.events import HeldState
+from praxis.capture.ring import FrameRing
+from praxis.providers.fake import FakeProvider
+from praxis.safety.gate import SafetyGate
+from praxis.safety.killswitch import KillSwitch
+from praxis.server.dispatch import WireSink
+from praxis.types import Frame
 
 from test_elements import FIELD, RESULT, SEARCH, SEND, W, H, client, payload, table
 from test_server import frame, send, until
@@ -284,7 +284,7 @@ def test_where_do_i_search_points_at_the_search_field(monkeypatch):
             'say "Then press the Search button."\npoint #2\n',
         ]
     )
-    monkeypatch.setattr("glide.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("praxis.server.session.get_provider", lambda *_: planner)
 
     async def run():
         async with client(mode="guide", decider="fake") as (ws, s):
@@ -381,8 +381,8 @@ def test_guide_needs_the_client_to_offer_it():
 
 
 def test_scripted_planner_may_guide():
-    from glide.server.session import Session
-    from glide.config import Config
+    from praxis.server.session import Session
+    from praxis.config import Config
 
     s = Session(Config(provider="fake", decider="local"), ws=None)
     assert s.scripted_ok("guide") and s.scripted_ok("dry-run") and not s.scripted_ok("drive")
@@ -391,3 +391,27 @@ def test_scripted_planner_may_guide():
 @pytest.mark.parametrize("lines", [parse_all('say "x"\npoint 1 1\ncircle 1 1 1\nclear\n', width=W, height=H)])
 def test_showing_lines_are_not_mutating(lines):
     assert all(c.verb not in MUTATING for c in lines)
+
+
+@pytest.mark.parametrize("step", ["predict", "hint", "check", "reflect"])
+def test_learning_steps_never_delegate_input(step):
+    from praxis.learning import STAGES
+
+    brain, rec = guide_brain('press return\nsay "Try changing the angle."\n')
+    asyncio.run(brain.run(f"/learn {step} example learner text"))
+    system, user = brain.provider.calls[0]["messages"]
+    assert STAGES[step] in system.content
+    assert "example learner text" in user.content and "example learner text" not in system.content
+    assert rec.seen == ['say "Try changing the angle."']
+
+
+def test_learning_request_cannot_replay_into_acting_mode():
+    async def check():
+        async with client(mode="background") as (_, session):
+            with pytest.raises(ValueError, match="needs Guide"):
+                await session.start("  /LEARN hint submit")
+            with pytest.raises(ValueError, match="learning step"):
+                await session.start("/learn unknown")
+            assert session.current is None
+
+    asyncio.run(check())

@@ -3,7 +3,7 @@ import wave
 
 import pytest
 
-from glide.audio.sources import read_wav
+from praxis.audio.sources import read_wav
 
 
 def write_pcm(path, channels, pcm):

@@ -5,8 +5,8 @@ import asyncio
 import httpx
 import pytest
 
-from glide.providers import _http
-from glide.providers.openai_compatible import OpenAICompatibleProvider
+from praxis.providers import _http
+from praxis.providers.openai_compatible import OpenAICompatibleProvider
 from test_brain import make
 
 ROLE = 'data: {"choices":[{"delta":{"role":"assistant"}}]}\n\n'

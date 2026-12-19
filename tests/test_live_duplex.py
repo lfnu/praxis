@@ -11,13 +11,13 @@ from unittest.mock import AsyncMock
 import pytest
 from PIL import Image
 
-from glide.config import Config
-from glide.live import DEFAULT_LIVE, FALLBACKS, TOOLS, fallbacks, make_backend
-from glide.live import interactions as ia
-from glide.live.fake import FakeLiveBackend
-from glide.providers.base import ProviderError
-from glide.server.session import Session
-from glide.types import Frame
+from praxis.config import Config
+from praxis.live import DEFAULT_LIVE, FALLBACKS, TOOLS, fallbacks, make_backend
+from praxis.live import interactions as ia
+from praxis.live.fake import FakeLiveBackend
+from praxis.providers.base import ProviderError
+from praxis.server.session import Session
+from praxis.types import Frame
 
 KEY = "synthetic-gemini-key-123"
 
@@ -265,7 +265,7 @@ def test_tool_results_and_text_turns():
             await b.connect("", TOOLS)
             await b.send_tool_result("c1", "act", {"ok": True, "done": ["click 1 2 (ok)"]})
             await b.send_tool_result("c2", "act", {"ok": False, "error": "denied: risk"})
-            await b.send_text("[Glide note] task ended")
+            await b.send_text("[Praxis note] task ended")
             await b.close()
         ok, bad = [e for e in duplex_sock.sent if e["event_type"] == "function_result"]
         assert ok == {
@@ -277,7 +277,7 @@ def test_tool_results_and_text_turns():
         assert bad["is_error"] is True
         # The duplex model takes no text turns; gemini-live-1 does.
         assert "input" not in duplex_sock.kinds() and duplex.dropped_text == 1
-        assert [e for e in live1_sock.sent if e["event_type"] == "input"][0]["content"][0]["text"].startswith("[Glide")
+        assert [e for e in live1_sock.sent if e["event_type"] == "input"][0]["content"][0]["text"].startswith("[Praxis")
 
     asyncio.run(run())
 
@@ -420,9 +420,9 @@ def _duplex_agent(model="gemini-live-duplex-1"):
     from contextlib import contextmanager
     from types import SimpleNamespace
 
-    from glide.capture.ring import FrameRing
-    from glide.clock import SessionClock
-    from glide.live.agent import LiveAgent
+    from praxis.capture.ring import FrameRing
+    from praxis.clock import SessionClock
+    from praxis.live.agent import LiveAgent
 
     sock = FakeSocket()
     b, _ = backend(sock, model=model)

@@ -4,9 +4,9 @@
 default. Without `--profile` or `--maple-socket` the gate is exactly the
 shipping gate.
 
-Glide keeps three authorities apart ([AUTHORITY-MODEL.md](../security/AUTHORITY-MODEL.md)).
+Praxis keeps three authorities apart ([AUTHORITY-MODEL.md](../security/AUTHORITY-MODEL.md)).
 This document covers the third, **consequence**: the effects a line may cause
-in the world. It is implemented in `src/glide/authority/` and, on the MAPLE
+in the world. It is implemented in `src/praxis/authority/` and, on the MAPLE
 side, by `maple-kernel-effect` and the `maple-effectd` daemon (CAP v1,
 MAPLE-NEXUS-003 in the MAPLE repository).
 
@@ -17,39 +17,39 @@ Every line still goes through the safety gate first. Then, in command order:
 | Layer | Module | What it does | Can it lower a verdict? |
 |---|---|---|---|
 | 1. Effect classification | `authority/effects.py` | Names the effect behind the gate's reason: `sends:` is `external.send`, `target is button "Pay now"` is `payment.submit`, an unnamed risk is `effect.unknown` | No |
-| 2. Profile session | `authority/session.py` | The session's Glide Profile: denied capabilities are refused, `confirmationRequired` and the floor ask, a named consequence the profile neither lists nor asks for is refused (deny by default), the run's mode must be allowed | No |
+| 2. Profile session | `authority/session.py` | The session's Praxis Profile: denied capabilities are refused, `confirmationRequired` and the floor ask, a named consequence the profile neither lists nor asks for is refused (deny by default), the run's mode must be allowed | No |
 | 3. MAPLE grant | `authority/__init__.py`, `authority/maple.py` | For a consequential live line: ask `maple-effectd` for a decision, sign MAPLE's challenge with the user's approver key after the user says yes, redeem the single-use grant right before the line runs, report the outcome for a signed receipt | No |
 
 Only lines the gate escalated carry a consequence. Plain interaction (a
 scroll, a click on a link, typing in a search field) never reaches MAPLE, so
 the fast path and instant commands are unchanged.
 
-`--no-confirm` removes Glide's local question, not the consequence: an effect
+`--no-confirm` removes Praxis's local question, not the consequence: an effect
 MAPLE requires approval for is asked about anyway.
 
 ## Running it
 
 ```bash
 # Profile only: the research assistant's rules apply to this session.
-glide run --live --profile profiles/reference/research-assistant.glide.toml --text "..."
+praxis run --live --profile profiles/reference/research-assistant.praxis.toml --text "..."
 
 # Signed profile: refuse to start unless it verifies against this key.
-glide run --profile p.glide.toml --trusted-key org.example=BASE64PUB ...
+praxis run --profile p.praxis.toml --trusted-key org.example=BASE64PUB ...
 
-# With MAPLE: print this Glide's approver key, put it in the tenant policy,
-# then point Glide at the daemon.
-glide maple enroll
-glide maple status --maple-socket ~/.maple/agent.sock
-glide run --live --maple-socket ~/.maple/agent.sock \
-  --maple-tenant acme --maple-principal alice --maple-agent glide@macbook ...
+# With MAPLE: print this Praxis's approver key, put it in the tenant policy,
+# then point Praxis at the daemon.
+praxis maple enroll
+praxis maple status --maple-socket ~/.maple/agent.sock
+praxis run --live --maple-socket ~/.maple/agent.sock \
+  --maple-tenant acme --maple-principal alice --maple-agent praxis@macbook ...
 ```
 
-The same values can come from `GLIDE_MAPLE_SOCKET`, `GLIDE_MAPLE_TENANT`,
-`GLIDE_MAPLE_PRINCIPAL` and `GLIDE_MAPLE_AGENT`. A configuration Glide cannot
+The same values can come from `PRAXIS_MAPLE_SOCKET`, `PRAXIS_MAPLE_TENANT`,
+`PRAXIS_MAPLE_PRINCIPAL` and `PRAXIS_MAPLE_AGENT`. A configuration Praxis cannot
 honour (a missing identity flag, an unreachable daemon, a profile that does
 not validate or verify, a mode the profile does not allow) refuses to start.
 
-## The protocol, from Glide's side
+## The protocol, from Praxis's side
 
 ```text
 gate verdict ─▶ classify ─▶ profile ─▶ intend ──grant──────────────────────────▶ redeem ─▶ run ─▶ report
@@ -73,24 +73,24 @@ it for reconciliation.
 T1: an Ed25519 key in `<data_dir>/maple-approver.key`, mode 0600, used only
 after the user answers yes. Anyone with the user's account can read it.
 
-T2 on macOS (MAPLE-NEXUS-004 §6): `glide maple enroll --enclave` creates a
+T2 on macOS (MAPLE-NEXUS-004 §6): `praxis maple enroll --enclave` creates a
 P-256 key inside the Secure Enclave with user presence and prints
 `se-p256:<hex>` for the MAPLE policy. Each approval then needs Touch ID or the
-login password; the private key never leaves the hardware, and Glide keeps
+login password; the private key never leaves the hardware, and Praxis keeps
 only the enclave's wrapped blob (`<data_dir>/maple-approver.se`). The helper
-is `src/glide/authority/enclave.swift`, built on first use with `swiftc` (or
-`GLIDE_ENCLAVE`). Once enrolled it replaces the file key. TPM on Windows is
+is `src/praxis/authority/enclave.swift`, built on first use with `swiftc` (or
+`PRAXIS_ENCLAVE`). Once enrolled it replaces the file key. TPM on Windows is
 still planned.
 
 ## Hermon-bound sessions
 
 With `--hermon-token-file` (a 0600 file holding a Hermon API key scoped to
-exactly `maple:effect:v1`), Glide asks MAPLE to `bind` the session. MAPLE
+exactly `maple:effect:v1`), Praxis asks MAPLE to `bind` the session. MAPLE
 introspects the key with Hermon Infra and answers with the tenant and
 principal Hermon says this is; `--maple-tenant` and `--maple-principal` are
-then optional, and a value that disagrees stops Glide. Every intent carries
+then optional, and a value that disagrees stops Praxis. Every intent carries
 the binding, and MAPLE re-checks the key with Hermon right before each
-effect, so revoking it in Hermon stops Glide's next consequential line.
+effect, so revoking it in Hermon stops Praxis's next consequential line.
 
 ## Tests
 

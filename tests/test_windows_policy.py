@@ -6,14 +6,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from glide import platforms
-from glide.act import keys, windows
-from glide.act.events import HeldState, plan_events
-from glide.brain import prompt
-from glide.capture import backends
-from glide.commands import parse_line, quote
-from glide.decide.fake import FakeDecider
-from glide.safety import gate
+from praxis import platforms
+from praxis.act import keys, windows
+from praxis.act.events import HeldState, plan_events
+from praxis.brain import prompt
+from praxis.capture import backends
+from praxis.commands import parse_line, quote
+from praxis.decide.fake import FakeDecider
+from praxis.safety import gate
 
 
 @pytest.fixture(autouse=True)
@@ -331,10 +331,10 @@ def test_cli_dry_run_on_secondary_monitor(monkeypatch, tmp_path, capsys):
     from contextlib import nullcontext
 
     import mss
-    from glide import cli
-    from glide.act import backend
-    from glide.capture import displays
-    from glide.types import DisplayGeometry
+    from praxis import cli
+    from praxis.act import backend
+    from praxis.capture import displays
+    from praxis.types import DisplayGeometry
 
     display = DisplayGeometry(2, -1280, -80, 1280, 720, 1, False)
     regions = []
@@ -366,7 +366,7 @@ def test_cli_dry_run_on_secondary_monitor(monkeypatch, tmp_path, capsys):
 
 
 def test_windows_cannot_disable_live_hooks(monkeypatch, capsys):
-    from glide import cli
+    from praxis import cli
 
     monkeypatch.setattr(cli, "sys", SimpleNamespace(platform="win32"))
     monkeypatch.setattr(cli, "_run_async", lambda *_: pytest.fail("unexpected live input"))

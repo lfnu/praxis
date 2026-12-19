@@ -8,15 +8,15 @@ of the turn's max_tokens; minimal or a zero budget gets none.
 
 from __future__ import annotations
 
-from glide.providers.base import Message
-from glide.providers.gemini import (
+from praxis.providers.base import Message
+from praxis.providers.gemini import (
     MAX_OUTPUT_CAP,
     THINKING_HEADROOM,
     build_payload,
     default_thinking,
     output_budget,
 )
-from glide.providers.gemini_computer_use import build_payload as cu_payload
+from praxis.providers.gemini_computer_use import build_payload as cu_payload
 
 
 def budget(model: str, max_tokens: int = 600) -> int:

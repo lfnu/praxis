@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from glide.commands import Command, element_dialog, parse_line
-from glide.elements import parse_table
-from glide.safety.gate import SafetyGate
-from glide.tasks.routines import Step
+from praxis.commands import Command, element_dialog, parse_line
+from praxis.elements import parse_table
+from praxis.safety.gate import SafetyGate
+from praxis.tasks.routines import Step
 
 from test_gate_bypasses import run
 

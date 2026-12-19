@@ -4,7 +4,7 @@ typed command could turn a new agent's checks off."""
 
 import pytest
 
-from glide.cli import build_parser
+from praxis.cli import build_parser
 
 
 @pytest.mark.parametrize(

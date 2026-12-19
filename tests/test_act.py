@@ -2,16 +2,16 @@ import asyncio
 
 import pytest
 
-from glide.act.events import HeldState, plan_events, release_all
-from glide.act.executor import Executor
-from glide.act.interrupt import ESC_KEYCODE, UserInputMonitor
-from glide.act.keys import KEY_CODES, MODIFIER_FLAGS, parse_combo
-from glide.act.mapping import Mapping
-from glide.act.quartz import DryRunBackend
-from glide.clock import SessionClock
-from glide.commands import parse_line
-from glide.safety.killswitch import KillSwitch
-from glide.types import DisplayGeometry, Frame
+from praxis.act.events import HeldState, plan_events, release_all
+from praxis.act.executor import Executor
+from praxis.act.interrupt import ESC_KEYCODE, UserInputMonitor
+from praxis.act.keys import KEY_CODES, MODIFIER_FLAGS, parse_combo
+from praxis.act.mapping import Mapping
+from praxis.act.quartz import DryRunBackend
+from praxis.clock import SessionClock
+from praxis.commands import parse_line
+from praxis.safety.killswitch import KillSwitch
+from praxis.types import DisplayGeometry, Frame
 from brain_host import as_brain_host
 
 
@@ -42,7 +42,7 @@ def test_failed_chord_releases_only_posted_keys():
 
 def test_layout_key_up_uses_original_code():
     from types import SimpleNamespace
-    from glide.act.quartz import QuartzBackend
+    from praxis.act.quartz import QuartzBackend
 
     backend = QuartzBackend.__new__(QuartzBackend)
     backend.source = None
@@ -60,7 +60,7 @@ def test_layout_key_up_uses_original_code():
 
 
 def test_parse_combo_plus_and_safety():
-    from glide.safety.gate import SafetyGate
+    from praxis.safety.gate import SafetyGate
 
     assert parse_combo("+") is None
     assert parse_combo("plus") == ["+"]
@@ -75,7 +75,7 @@ def test_layout_shifted_and_option_punctuation():
     """Italian ISO layout stub: no real keyboard, nothing is posted."""
     from types import SimpleNamespace
 
-    from glide.act.quartz import QuartzBackend
+    from praxis.act.quartz import QuartzBackend
 
     shift = MODIFIER_FLAGS["shift"]
     option = MODIFIER_FLAGS["option"]

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=LFNU Praxis
+Comment=LFNU Praxis: Think. Speak. See. Act. Learn. Voice-and-screen computer-use runtime by LFNU
+Exec=praxis
+Icon=praxis
+Terminal=true
+Categories=Utility;

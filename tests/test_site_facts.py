@@ -1,4 +1,4 @@
-"""The website states the current release facts: Glide runs on Mac, Windows and Linux.
+"""The website states the current release facts: Praxis runs on Mac, Windows and Linux.
 
 AI answers quote these pages, so a page that still reads "macOS only" or names an old
 release as the newest gets repeated as fact.
@@ -18,25 +18,25 @@ REPO_URL = r"(?:\{\{REPO_URL\}\}|https://github\.com/[\w.-]+/[\w.-]+)"
 # The vendor app's name in page paths, split so the public export's renames leave it as is.
 VENDOR = "sky" + "dive"
 
-# Pages that compare Glide with other products: their first paragraph answers
-# what Glide is and where it runs.
+# Pages that compare Praxis with other products: their first paragraph answers
+# what Praxis is and where it runs.
 ANSWER_FIRST = [
     f"best-openai-{VENDOR}-alternatives/index.html",
-    "glide-vs-opensky/index.html",
-    f"glide-vs-openai-{VENDOR}/index.html",
+    "praxis-vs-opensky/index.html",
+    f"praxis-vs-openai-{VENDOR}/index.html",
     f"openai-{VENDOR}-alternative-windows/index.html",
     f"openai-{VENDOR}-alternative-linux/index.html",
 ]
 
-# Phrases from before v0.3.0 that would tell a reader Glide is Mac-only or out of date.
+# Phrases from before v0.1.0 that would tell a reader Praxis is Mac-only or out of date.
 STALE = [
-    "Glide runs on macOS today",
-    "Glide runs on macOS 14 or later, and Windows",
+    "Praxis runs on macOS today",
+    "Praxis runs on macOS 14 or later, and Windows",
     "in preview from v0.2.0",
     "v0.2.0 adds",
     "1,200+",
     "190+ forks",
-    "Glide is built from source today",
+    "Praxis is built from source today",
 ]
 
 
@@ -59,19 +59,21 @@ def test_comparison_pages_answer_first_with_all_three_platforms():
         text = (SITE / rel).read_text(encoding="utf-8")
         after_h1 = text.split("</h1>", 1)[1]
         first = re.search(r"<p[^>]*>(.*?)</p>", after_h1, re.S).group(1)
-        assert "Glide" in first, rel
+        assert "Praxis" in first, rel
         assert "Mac, Windows and Linux" in first, rel
 
 
-def test_home_page_has_a_dated_whats_new_linking_the_release():
+def test_home_page_has_a_dated_whats_new_linking_the_release_notes():
     text = (SITE / "index.html").read_text(encoding="utf-8")
     section = text.split('id="whats-new"', 1)[1].split("<h2", 1)[0]
-    assert "v0.3.0" in text.split('id="whats-new"', 1)[1][:80]
-    assert "17 Dec 2026" in section
-    assert re.search(REPO_URL + r"/releases/tag/v0\.3\.0", section)
+    assert "v0.1.0" in text.split('id="whats-new"', 1)[1][:80]
+    assert "19 Dec 2026" in section
+    assert re.search(REPO_URL + r"/blob/main/CHANGELOG\.md", text.split('id="whats-new"', 1)[1])
+    assert "0.1.0" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "source preview" in text
 
 
-def test_llms_txt_says_glide_is_not_macos_only():
+def test_llms_txt_says_praxis_is_not_macos_only():
     text = (SITE / "llms.txt").read_text(encoding="utf-8")
     assert "Mac, Windows and Linux" in text.split("\n\n", 2)[1]
     assert "not macOS only" in text

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Glide-x86_64.AppImage: the Linux client plus the brain on a
+# Build Praxis-x86_64.AppImage: the Linux client plus the brain on a
 # standalone CPython, in one file. Builds only; never uploads or publishes.
 #
 #   clients/linux/packaging/build-appimage.sh [--no-pipewire]
@@ -9,13 +9,13 @@
 # pinned and checked against its SHA-256 before use; the brain's Python
 # dependencies are the exact pins in pyproject.toml, wheels only.
 #
-# Output: .scratch/appimage/Glide-x86_64.AppImage
+# Output: .scratch/appimage/Praxis-x86_64.AppImage
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 OUT="$ROOT/.scratch/appimage"
 CACHE="$OUT/cache"
-APPDIR="$OUT/Glide.AppDir"
+APPDIR="$OUT/Praxis.AppDir"
 FEATURES="--features pipewire"
 [ "${1:-}" = "--no-pipewire" ] && FEATURES=""
 
@@ -50,24 +50,24 @@ echo "1/6 client (release$( [ -n "$FEATURES" ] && echo ', pipewire'))"
 # the repo, the cargo home and the home directory are remapped. Whichever
 # mapping wins for a path under both, neither real prefix stays.
 CARGO_HOME_DIR=${CARGO_HOME:-$HOME/.cargo}
-export RUSTFLAGS="--remap-path-prefix=$HOME=/build-home --remap-path-prefix=$CARGO_HOME_DIR=/cargo --remap-path-prefix=$ROOT=/glide"
+export RUSTFLAGS="--remap-path-prefix=$HOME=/build-home --remap-path-prefix=$CARGO_HOME_DIR=/cargo --remap-path-prefix=$ROOT=/praxis"
 # Its own target dir: other RUSTFLAGS would rebuild the normal one.
 export CARGO_TARGET_DIR="$OUT/target"
 # shellcheck disable=SC2086
-cargo build --locked --release --manifest-path "$ROOT/clients/Cargo.toml" -p glide-linux $FEATURES
+cargo build --locked --release --manifest-path "$ROOT/clients/Cargo.toml" -p praxis-linux $FEATURES
 
 echo "2/6 AppDir"
 rm -rf "$APPDIR"
 mkdir -p "$APPDIR/usr/bin"
-install -m 0755 "$CARGO_TARGET_DIR/release/glide-linux" "$APPDIR/usr/bin/glide-linux"
+install -m 0755 "$CARGO_TARGET_DIR/release/praxis-linux" "$APPDIR/usr/bin/praxis-linux"
 install -m 0755 "$ROOT/clients/linux/packaging/AppRun" "$APPDIR/AppRun"
-install -m 0644 "$ROOT/clients/linux/packaging/glide.desktop" "$APPDIR/glide.desktop"
-install -m 0644 "$ROOT/clients/linux/packaging/glide.svg" "$APPDIR/glide.svg"
+install -m 0644 "$ROOT/clients/linux/packaging/praxis.desktop" "$APPDIR/praxis.desktop"
+install -m 0644 "$ROOT/clients/linux/packaging/praxis.svg" "$APPDIR/praxis.svg"
 if [ -n "$FEATURES" ]; then
   # AppRun checks for the host's libpipewire before it starts the client
   # and prints the install command when it is missing.
-  mkdir -p "$APPDIR/usr/share/glide"
-  : >"$APPDIR/usr/share/glide/needs-libpipewire"
+  mkdir -p "$APPDIR/usr/share/praxis"
+  : >"$APPDIR/usr/share/praxis/needs-libpipewire"
 fi
 
 echo "3/6 standalone CPython"
@@ -75,7 +75,7 @@ tar -xzf "$(fetch "$PYTHON")" -C "$APPDIR"   # extracts python/
 
 echo "4/6 brain and its pinned dependencies (wheels only)"
 "$APPDIR/python/bin/python3" -I -m pip install --disable-pip-version-check --no-cache-dir --no-compile \
-  --only-binary ':all:' --no-binary glide "$ROOT"
+  --only-binary ':all:' --no-binary praxis "$ROOT"
 # No microphone package, no tests, no caches in the image.
 find "$APPDIR/python" -name '__pycache__' -type d -prune -exec rm -rf {} +
 # pip records where a local project came from (direct_url.json holds the
@@ -89,7 +89,7 @@ done
 
 echo "5/6 no build machine paths in what we ship"
 SITE=$(echo "$APPDIR"/python/lib/python3*/site-packages)
-OURS=("$APPDIR/usr" "$APPDIR/AppRun" "$APPDIR/glide.desktop" "$SITE/glide" "$SITE"/glide-*.dist-info)
+OURS=("$APPDIR/usr" "$APPDIR/AppRun" "$APPDIR/praxis.desktop" "$SITE/praxis" "$SITE"/praxis-*.dist-info)
 LEAKS=$(grep -rlF --binary-files=text -e "$HOME" -e "$ROOT" "${OURS[@]}" || true)
 if [ -n "$LEAKS" ]; then
   echo "build machine paths found in:" >&2
@@ -104,6 +104,6 @@ RUNTIME_PATH=$(fetch "$RUNTIME")
 chmod +x "$TOOL_PATH"
 # --appimage-extract-and-run: no FUSE needed on build machines.
 ARCH=x86_64 "$TOOL_PATH" --appimage-extract-and-run --runtime-file "$RUNTIME_PATH" --no-appstream \
-  "$APPDIR" "$OUT/Glide-x86_64.AppImage"
-sha256sum "$OUT/Glide-x86_64.AppImage"
-echo "built $OUT/Glide-x86_64.AppImage (not published)"
+  "$APPDIR" "$OUT/Praxis-x86_64.AppImage"
+sha256sum "$OUT/Praxis-x86_64.AppImage"
+echo "built $OUT/Praxis-x86_64.AppImage (not published)"

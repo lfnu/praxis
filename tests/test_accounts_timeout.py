@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-from glide import accounts
+from praxis import accounts
 
 
 def _sleeper(tmp_path, timeout=0.1):

@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from glide import audio, cli
-from glide.brain import RunResult
-from glide.config import Config
-from glide.decide import Answer
+from praxis import audio, cli
+from praxis.brain import RunResult
+from praxis.config import Config
+from praxis.decide import Answer
 
 from test_voice_local import _fake_capture
 
@@ -27,11 +27,11 @@ def run_file(tmp_path, monkeypatch, *decisions):
     chunks = audio.wav_chunks
     monkeypatch.setattr(audio, "wav_chunks", lambda path, realtime: chunks(path, realtime=False))
     decide = AsyncMock(side_effect=decisions)
-    monkeypatch.setattr("glide.decide.get_decider", lambda *args: SimpleNamespace(decide=decide))
-    monkeypatch.setattr("glide.tasks.TaskStore", Mock())
-    monkeypatch.setattr("glide.telemetry.Telemetry", Mock())
+    monkeypatch.setattr("praxis.decide.get_decider", lambda *args: SimpleNamespace(decide=decide))
+    monkeypatch.setattr("praxis.tasks.TaskStore", Mock())
+    monkeypatch.setattr("praxis.telemetry.Telemetry", Mock())
     run = AsyncMock(return_value=RunResult(status="done"))
-    monkeypatch.setattr("glide.brain.Brain.run", run)
+    monkeypatch.setattr("praxis.brain.Brain.run", run)
     cfg = Config(
         provider="fake:demo",
         decider="fake",

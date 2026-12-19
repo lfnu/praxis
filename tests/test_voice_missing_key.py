@@ -12,10 +12,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from glide import audio
-from glide.audio.stt import make_stt, missing_key
-from glide.cli import _voice_start
-from glide.config import Config
+from praxis import audio
+from praxis.audio.stt import make_stt, missing_key
+from praxis.cli import _voice_start
+from praxis.config import Config
 
 KEY_ENVS = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY")
 

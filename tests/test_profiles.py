@@ -1,6 +1,6 @@
-"""Glide Profiles (preview): the schema, the safety floor and signatures.
+"""Praxis Profiles (preview): the schema, the safety floor and signatures.
 
-A profile declares; it never lowers Glide's own safety floor. These tests pin
+A profile declares; it never lowers Praxis's own safety floor. These tests pin
 that down and check every reference profile shipped in profiles/.
 """
 
@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from glide import profiles as gp
-from glide.cli import main
+from praxis import profiles as gp
+from praxis.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
-SHIPPED = sorted((ROOT / "profiles").rglob("*.glide.toml"))
+SHIPPED = sorted((ROOT / "profiles").rglob("*.praxis.toml"))
 
 MINIMAL = {
     "apiVersion": gp.API_VERSION,
@@ -70,7 +70,7 @@ def test_the_safety_floor_is_always_in_the_effective_policy():
 
 
 def test_wrong_api_version_or_kind_is_refused():
-    assert errors(with_(apiVersion="mapleai.org/glide/v1"))
+    assert errors(with_(apiVersion="lfnu.org/praxis/v1"))
     assert errors(with_(kind="Profile"))
 
 
@@ -112,7 +112,7 @@ def test_duplicate_knowledge_packs_are_refused():
 def test_toml_and_json_spellings_sign_the_same(tmp_path):
     src = SHIPPED[0]
     doc = gp.load(src)
-    as_json = tmp_path / "p.glide.json"
+    as_json = tmp_path / "p.praxis.json"
     as_json.write_text(json.dumps(doc), encoding="utf-8")
     assert gp.canonical_bytes(gp.load(as_json)) == gp.canonical_bytes(doc)
 
@@ -133,7 +133,7 @@ def test_signatures_verify_only_against_a_trusted_key(tmp_path):
 
 
 def test_cli_keygen_sign_validate_roundtrip(tmp_path, capsys):
-    prof = tmp_path / "p.glide.toml"
+    prof = tmp_path / "p.praxis.toml"
     prof.write_text((SHIPPED[0]).read_text(encoding="utf-8"), encoding="utf-8")
     key = tmp_path / "publisher.key"
     assert main(["profile", "keygen", "--out", str(key)]) == 0
@@ -154,14 +154,14 @@ def test_cli_keygen_sign_validate_roundtrip(tmp_path, capsys):
 
 
 def test_cli_reports_unreadable_and_invalid_files(tmp_path, capsys):
-    bad = tmp_path / "bad.glide.toml"
+    bad = tmp_path / "bad.praxis.toml"
     bad.write_text("apiVersion = [", encoding="utf-8")
-    assert main(["profile", "validate", str(bad), str(tmp_path / "missing.glide.toml")]) == 1
+    assert main(["profile", "validate", str(bad), str(tmp_path / "missing.praxis.toml")]) == 1
     out = capsys.readouterr().out
     assert out.count("FAIL") == 2
     assert main(["profile", "show", str(SHIPPED[0])]) == 0
     shown = json.loads(capsys.readouterr().out)
-    assert shown["id"].startswith("org.mapleai.")
+    assert shown["id"].startswith("org.lfnu.")
 
 
 @pytest.mark.parametrize("bad_key", ["k1", "=abc", "k1="])

@@ -9,8 +9,8 @@
 //! path. Posted messages do not change the keyboard state, so shortcuts with
 //! modifiers (ctrl+s) are refused here: they need drive mode.
 
-use glide_client_core::lines::Button;
-use glide_client_core::plan::PlannedEvent;
+use praxis_client_core::lines::Button;
+use praxis_client_core::plan::PlannedEvent;
 
 use crate::keys::{self, Vk};
 

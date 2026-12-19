@@ -8,8 +8,8 @@ import pytest
 from brain_host import as_brain_host
 from test_brain import make
 
-from glide.brain.loop import global_shortcut, private_drive_shortcut
-from glide.commands import parse_line
+from praxis.brain.loop import global_shortcut, private_drive_shortcut
+from praxis.commands import parse_line
 
 
 def press(keys):

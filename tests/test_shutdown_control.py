@@ -21,8 +21,8 @@ from pathlib import Path
 
 import pytest
 
-import glide.server as server
-from glide.config import Config
+import praxis.server as server
+from praxis.config import Config
 
 from ws_test_server import socket_dir
 

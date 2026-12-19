@@ -2,9 +2,9 @@
 //! act on its elements without the pointer (Action, Component.GrabFocus,
 //! EditableText). Generic over the D-Bus seam so it is tested on any OS.
 
-use glide_client_core::backend::{Accessibility, AxAction};
-use glide_client_core::privacy::{AxNode, ProcessProbe, TargetBinding};
-use glide_client_core::protocol::AxElement;
+use praxis_client_core::backend::{Accessibility, AxAction};
+use praxis_client_core::privacy::{AxNode, ProcessProbe, TargetBinding};
+use praxis_client_core::protocol::AxElement;
 
 use crate::atspi::{self, Listed, PRESS_ACTIONS, Source};
 
@@ -62,7 +62,7 @@ impl<S: Source> Accessibility for AtspiAx<S> {
 mod tests {
     use super::*;
     use crate::atspi::tests::{Alive, FakeBus, obj};
-    use glide_client_core::privacy::element_table;
+    use praxis_client_core::privacy::element_table;
     use std::collections::HashMap;
 
     #[test]

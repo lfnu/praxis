@@ -4,10 +4,10 @@ import asyncio
 
 import pytest
 
-from glide.capture.gate import fit_size
-from glide.commands import Command, parse_all
-from glide.providers.fake import DEMO_SCRIPT, FakeProvider, create
-from glide.types import Frame
+from praxis.capture.gate import fit_size
+from praxis.commands import Command, parse_all
+from praxis.providers.fake import DEMO_SCRIPT, FakeProvider, create
+from praxis.types import Frame
 
 
 def reply(provider, *images):
@@ -30,7 +30,7 @@ def reply(provider, *images):
     ],
 )
 def test_demo_fits_latest_frame(monkeypatch, display, target):
-    monkeypatch.delenv("GLIDE_FAKE_SCRIPT_FILE", raising=False)
+    monkeypatch.delenv("PRAXIS_FAKE_SCRIPT_FILE", raising=False)
     provider = create("demo", None)
     w, h = fit_size(*display, 1280)
     normal = Frame(b"", 1280, 720, 0)

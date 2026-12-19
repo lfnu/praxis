@@ -10,12 +10,12 @@ import asyncio
 
 import pytest
 
-from glide.brain import Brain, BrainConfig, system_prompt
-from glide.capture.ring import FrameRing
-from glide.clock import SessionClock
-from glide.act.executor import Executor
-from glide.act.quartz import DryRunBackend
-from glide.commands import (
+from praxis.brain import Brain, BrainConfig, system_prompt
+from praxis.capture.ring import FrameRing
+from praxis.clock import SessionClock
+from praxis.act.executor import Executor
+from praxis.act.quartz import DryRunBackend
+from praxis.commands import (
     NORM1000,
     PIXELS,
     Command,
@@ -25,13 +25,13 @@ from glide.commands import (
     parse_all,
     parse_line,
 )
-from glide.config import Config
-from glide.decide.fake import FakeDecider
-from glide.providers import get_provider
-from glide.providers.fake import FakeProvider
-from glide.safety.gate import SafetyGate
-from glide.safety.killswitch import KillSwitch
-from glide.types import Frame
+from praxis.config import Config
+from praxis.decide.fake import FakeDecider
+from praxis.providers import get_provider
+from praxis.providers.fake import FakeProvider
+from praxis.safety.gate import SafetyGate
+from praxis.safety.killswitch import KillSwitch
+from praxis.types import Frame
 from brain_host import as_brain_host
 
 
@@ -212,7 +212,7 @@ def test_prompt_names_the_grid_only_for_grid_models():
 
 def test_prompt_uses_menus_by_keyboard_and_its_keys_parse(monkeypatch):
     from types import SimpleNamespace
-    from glide import platforms
+    from praxis import platforms
 
     monkeypatch.setattr(platforms, "sys", SimpleNamespace(platform="darwin"))
     for space in (PIXELS, NORM1000):

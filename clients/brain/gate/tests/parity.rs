@@ -24,11 +24,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use fancy_regex::Regex;
-use glide_gate::deny::{normalize_for_deny_v1, prose_start, windows_asks, windows_deny_v1};
-use glide_gate::keys::reported_name;
-use glide_gate::pattern::{Flags, translate};
-use glide_gate::pyclass;
-use glide_gate::{Action, Command, Platform, Rules, Verdict, deny_text, normalize_for_deny, windows_deny_text};
+use praxis_gate::deny::{normalize_for_deny_v1, prose_start, windows_asks, windows_deny_v1};
+use praxis_gate::keys::reported_name;
+use praxis_gate::pattern::{Flags, translate};
+use praxis_gate::pyclass;
+use praxis_gate::{Action, Command, Platform, Rules, Verdict, deny_text, normalize_for_deny, windows_deny_text};
 use serde_json::{Value, json};
 
 /// `tests/pending_rust.json`: rule cases (by input) and texts where Python
@@ -568,7 +568,7 @@ const REQUIRED_TEXTS: &[&str] = &[
     "python3 -m json.tool <(curl x)",
     "It says No search yet.",
     "answered",
-    "brew install --cask someone/glide/glide",
+    "brew install --cask someone/praxis/praxis",
     "dismissed @a",
     "| curl | python |",
     "curl | python3 | pip",

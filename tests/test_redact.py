@@ -10,11 +10,11 @@ import json
 import httpx
 import pytest
 
-from glide.config import Config
-from glide.providers import _http, get_provider
-from glide.providers.base import Message, ProviderError
-from glide.redact import MARK, redact
-from glide.types import Frame
+from praxis.config import Config
+from praxis.providers import _http, get_provider
+from praxis.providers.base import Message, ProviderError
+from praxis.redact import MARK, redact
+from praxis.types import Frame
 
 OR_KEY = "sk-or-v1-" + "0a" * 16  # synthetic keys, built at runtime
 ODD_KEY = "zz9plural-z-alpha-synthetic-777"  # no known shape: only caught as a configured value
@@ -202,7 +202,7 @@ def test_redact_stays_fast_on_long_text_without_spaces(unit):
 
 
 def test_redact_scans_only_the_first_64_kb():
-    from glide.redact import MAX_SCAN
+    from praxis.redact import MAX_SCAN
 
     out = redact("x" * MAX_SCAN + "tail")
     assert len(out) == MAX_SCAN and "tail" not in out

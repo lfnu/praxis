@@ -18,11 +18,11 @@ from brain_host import as_brain_host
 from test_background_recovery import planner
 from test_server import client, send, until
 
-from glide.config import Config
-from glide.providers import _http
-from glide.providers._http import DEFAULT_TIMEOUT, LOCAL_TIMEOUT, timeout_for
-from glide.providers.fake import FakeProvider
-from glide.server.session import slow_local_hint, timed_out, with_hint
+from praxis.config import Config
+from praxis.providers import _http
+from praxis.providers._http import DEFAULT_TIMEOUT, LOCAL_TIMEOUT, timeout_for
+from praxis.providers.fake import FakeProvider
+from praxis.server.session import slow_local_hint, timed_out, with_hint
 
 
 @pytest.mark.parametrize(
@@ -77,7 +77,7 @@ def test_a_local_model_read_timeout_tells_the_linux_client_what_helps(monkeypatc
             yield ""  # an async generator
 
     planner(monkeypatch, [["done"]], [])
-    monkeypatch.setattr("glide.server.session.get_provider", lambda *_: Slow())
+    monkeypatch.setattr("praxis.server.session.get_provider", lambda *_: Slow())
 
     async def run():
         async with client("dry-run", platform="linux") as (ws, s):

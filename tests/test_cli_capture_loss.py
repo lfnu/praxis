@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from glide import cli, providers
-from glide.act import backend
-from glide.act.quartz import DryRunBackend
-from glide.capture import backends, displays
-from glide.config import Config
-from glide.providers.fake import FakeProvider
-from glide.telemetry import read_run
-from glide.types import DisplayGeometry
+from praxis import cli, providers
+from praxis.act import backend
+from praxis.act.quartz import DryRunBackend
+from praxis.capture import backends, displays
+from praxis.config import Config
+from praxis.providers.fake import FakeProvider
+from praxis.telemetry import read_run
+from praxis.types import DisplayGeometry
 
 
 @pytest.mark.parametrize("when", ["startup", "between turns", "during turn"])

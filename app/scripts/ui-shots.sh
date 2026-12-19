@@ -1,22 +1,22 @@
 #!/bin/sh
-# Capture Glide UI screenshots into ../.scratch/ui/, each cropped to a
-# Glide-owned window (the demo stage or an app window), never the desktop.
+# Capture Praxis UI screenshots into ../.scratch/ui/, each cropped to a
+# Praxis-owned window (the demo stage or an app window), never the desktop.
 #
 #   scripts/ui-shots.sh [overlay|windows|all]
 #
-# Uses `glide-client overlay-demo` (own backdrop, no input injected) and
-# `GlideApp --shot NAME` (renders one window offscreen-safe and exits).
+# Uses `praxis-client overlay-demo` (own backdrop, no input injected) and
+# `PraxisApp --shot NAME` (renders one window offscreen-safe and exits).
 set -eu
 cd "$(dirname "$0")/.."
 OUT="../.scratch/ui"
 mkdir -p "$OUT"
-GLIDE_CLIENT=".build/debug/glide-client"
-APP=".build/debug/GlideApp"
+PRAXIS_CLIENT=".build/debug/praxis-client"
+APP=".build/debug/PraxisApp"
 WHAT="${1:-all}"
 FRAME="$(mktemp -t ffframe)"
 
 shot_overlay() {  # state theme delay
-  "$GLIDE_CLIENT" overlay-demo --state "$1" --theme "$2" --seconds "$(echo "$3 + 1.5" | bc)" --frame-file "$FRAME" >/dev/null 2>&1 &
+  "$PRAXIS_CLIENT" overlay-demo --state "$1" --theme "$2" --seconds "$(echo "$3 + 1.5" | bc)" --frame-file "$FRAME" >/dev/null 2>&1 &
   pid=$!
   sleep "$3"
   screencapture -x -R "$(cat "$FRAME")" "$OUT/overlay-$1-$2.png"
@@ -25,7 +25,7 @@ shot_overlay() {  # state theme delay
 }
 
 shot_sheet() {  # theme
-  "$GLIDE_CLIENT" overlay-demo --sheet --theme "$1" --seconds 3.5 --frame-file "$FRAME" >/dev/null 2>&1 &
+  "$PRAXIS_CLIENT" overlay-demo --sheet --theme "$1" --seconds 3.5 --frame-file "$FRAME" >/dev/null 2>&1 &
   pid=$!
   sleep 2
   screencapture -x -o -l "$(cat "$FRAME")" "$OUT/buddy-states-$1.png"

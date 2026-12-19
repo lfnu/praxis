@@ -1,8 +1,8 @@
 //! Key names: the canonical names the brain plans with, their aliases, and
 //! `cmd+shift+t` combos, and the macOS key codes and modifier flags
-//! `act.events` plans with. Port of `glide/act/keys.py`.
+//! `act.events` plans with. Port of `praxis/act/keys.py`.
 
-use glide_pycompat::text::{len, lower, strip};
+use praxis_pycompat::text::{len, lower, strip};
 
 /// Every canonical key name (the keys of `KEY_CODES` in keys.py).
 pub const KEY_NAMES: &[&str] = &[

@@ -1,6 +1,6 @@
 [package]
-name = "glide-windows"
-description = "Glide client for Windows"
+name = "praxis-windows"
+description = "Praxis client for Windows"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,17 +8,17 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "glide-windows"
+name = "praxis-windows"
 path = "src/main.rs"
 
 # Win32 test target for the end-to-end test on windows-latest: a window with
 # a text field, a password field and a button. On other OSes it only says so.
 [[bin]]
-name = "glide-fixture"
+name = "praxis-fixture"
 path = "src/bin/fixture.rs"
 
 [dependencies]
-glide-client-core.workspace = true
+praxis-client-core.workspace = true
 
 # Microsoft's own projection of the Windows API, pinned exactly (Cargo.lock
 # holds every transitive crate with its checksum). Only the features used.

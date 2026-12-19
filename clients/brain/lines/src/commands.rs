@@ -1,5 +1,5 @@
 //! The line grammar: one command per line, parsed as soon as its newline
-//! arrives. Port of `glide/commands.py` (parse_line, LineParser, the
+//! arrives. Port of `praxis/commands.py` (parse_line, LineParser, the
 //! 0-1000 grid), output for output: the same Command or Rejected, the same
 //! canonical line, the same reason text (`tests/parity.rs`).
 //!
@@ -9,9 +9,9 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use glide_pycompat::pattern::Flags;
-use glide_pycompat::re::{PyRe, group};
-use glide_pycompat::text::{self, is_printable, len, lower, prefix, repr, round, strip, suffix};
+use praxis_pycompat::pattern::Flags;
+use praxis_pycompat::re::{PyRe, group};
+use praxis_pycompat::text::{self, is_printable, len, lower, prefix, repr, round, strip, suffix};
 use serde_json::{Map, Value, json};
 
 use crate::draw;

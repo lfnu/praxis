@@ -14,13 +14,13 @@ import re
 
 import pytest
 
-from glide.commands import parse_line
-from glide.decide import base as q
-from glide.decide.fake import FakeDecider
-from glide.decide import local
-from glide.decide.local import LocalDecider, risky
-from glide.elements import parse_table
-from glide.safety.gate import SafetyGate
+from praxis.commands import parse_line
+from praxis.decide import base as q
+from praxis.decide.fake import FakeDecider
+from praxis.decide import local
+from praxis.decide.local import LocalDecider, risky
+from praxis.elements import parse_table
+from praxis.safety.gate import SafetyGate
 
 from test_elements import payload
 from brain_host import as_brain_host
@@ -147,7 +147,7 @@ def test_word_forms_trigger_the_name_floor(name):
 
 
 # Longer words that only start like a risk word, and labels that name a
-# folder or a state rather than an action. A false match here makes Glide
+# folder or a state rather than an action. A false match here makes Praxis
 # ask for ordinary clicks.
 @pytest.mark.parametrize(
     "text",

@@ -13,13 +13,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from glide import catalog
-from glide.cli import main
-from glide.config import Config, load_config
-from glide.providers import get_provider
-from glide.providers.base import Frame, Message, ProviderError, ToolSpec
-from glide.providers.openai_compatible import is_ollama
-from glide.providers.vercel import tool_call_line
+from praxis import catalog
+from praxis.cli import main
+from praxis.config import Config, load_config
+from praxis.providers import get_provider
+from praxis.providers.base import Frame, Message, ProviderError, ToolSpec
+from praxis.providers.openai_compatible import is_ollama
+from praxis.providers.vercel import tool_call_line
 
 KEY = "vck_test0000secret0000value0000"
 OR_KEY = "sk-or-v1-test0000secret0000value"
@@ -157,7 +157,7 @@ def tool_call_events(name="click", args='{"x": 120, "y": 340}'):
 
 def vercel_cfg(monkeypatch, server) -> Config:
     monkeypatch.setenv("AI_GATEWAY_API_KEY", KEY)
-    monkeypatch.setenv("GLIDE_VERCEL_BASE_URL", server.url + "/v1")
+    monkeypatch.setenv("PRAXIS_VERCEL_BASE_URL", server.url + "/v1")
     return Config()
 
 
@@ -213,7 +213,7 @@ def test_tool_call_lines_follow_the_declared_argument_order():
 
 
 def test_run_dry_run_with_vercel_against_the_fake_gateway(offline, server, monkeypatch, tmp_path, capsys):
-    """Done check: `glide run --provider vercel:<model>` plans in dry run
+    """Done check: `praxis run --provider vercel:<model>` plans in dry run
     through the fake gateway (tool call turn, then a text turn)."""
     from test_voice_local import _fake_capture
 
@@ -225,7 +225,7 @@ def test_run_dry_run_with_vercel_against_the_fake_gateway(offline, server, monke
     )
     server.routes[("POST", "/v1/chat/completions")] = lambda body: sse(*next(turns))
     vercel_cfg(monkeypatch, server)
-    monkeypatch.setattr("glide.act.backend.live_backend", lambda: pytest.fail("unexpected live input"))
+    monkeypatch.setattr("praxis.act.backend.live_backend", lambda: pytest.fail("unexpected live input"))
     conf = tmp_path / "c.toml"
     conf.write_text(f'data_dir = "{tmp_path.as_posix()}"\nruns_dir = "{(tmp_path / "runs").as_posix()}"\n')
     _fake_capture(monkeypatch)
@@ -308,8 +308,8 @@ VERCEL_BODY = {
 
 
 def catalog_cfg(monkeypatch, server, tmp_path) -> Config:
-    monkeypatch.setenv("GLIDE_OPENROUTER_BASE_URL", server.url + "/api/v1")
-    monkeypatch.setenv("GLIDE_VERCEL_BASE_URL", server.url + "/v1")
+    monkeypatch.setenv("PRAXIS_OPENROUTER_BASE_URL", server.url + "/api/v1")
+    monkeypatch.setenv("PRAXIS_VERCEL_BASE_URL", server.url + "/v1")
     server.routes[("GET", "/api/v1/models")] = lambda _: (200, "application/json", json.dumps(OR_BODY).encode())
     server.routes[("GET", "/v1/models")] = lambda _: (200, "application/json", json.dumps(VERCEL_BODY).encode())
     return Config(data_dir=str(tmp_path))
@@ -363,13 +363,13 @@ def test_catalog_cache_fresh_stale_and_offline_fallback(offline, server, monkeyp
 
 
 def test_catalog_with_no_network_and_no_cache_is_a_plain_error(offline, monkeypatch, tmp_path):
-    monkeypatch.setenv("GLIDE_OPENROUTER_BASE_URL", "http://127.0.0.1:9/api/v1")  # discard port: refused
+    monkeypatch.setenv("PRAXIS_OPENROUTER_BASE_URL", "http://127.0.0.1:9/api/v1")  # discard port: refused
     with pytest.raises(catalog.CatalogError, match="no cached copy"):
         catalog.load("openrouter", Config(data_dir=str(tmp_path)))
 
 
 def test_models_command_lists_only_qualifying_models(offline, server, monkeypatch, tmp_path, capsys):
-    """Done check: `glide models --provider openrouter --vision --tools`."""
+    """Done check: `praxis models --provider openrouter --vision --tools`."""
     catalog_cfg(monkeypatch, server, tmp_path)
     conf = tmp_path / "c.toml"
     conf.write_text(f'data_dir = "{tmp_path.as_posix()}"\n')
@@ -444,7 +444,7 @@ def test_ollama_is_detected_by_spec_or_its_loopback_port():
 
 
 def test_doctor_lists_the_vercel_key_by_name_only(monkeypatch, capsys):
-    from glide import cli
+    from praxis import cli
 
     monkeypatch.setenv("AI_GATEWAY_API_KEY", KEY)
     monkeypatch.setattr(cli, "_perm_checks", lambda: [])
@@ -468,7 +468,7 @@ def test_doctor_lists_the_vercel_key_by_name_only(monkeypatch, capsys):
 
 
 def test_vercel_key_shape_is_redacted():
-    from glide.redact import redact
+    from praxis.redact import redact
 
     assert redact("bad key vck_AbCdEf0123456789xyz here") == "bad key [redacted] here"
 
@@ -516,18 +516,18 @@ def test_ollama_thinking_off_wins_over_reasoning_effort():
 
 
 def test_a_cloned_repo_config_cannot_set_reasoning_effort(tmp_path, monkeypatch, capsys):
-    import glide.config as config
+    import praxis.config as config
 
     repo = tmp_path / "repo"
     repo.mkdir()
     monkeypatch.setattr(config, "CONFIG_PATHS", [tmp_path / "none.toml", config.CWD_CONFIG])
     monkeypatch.chdir(repo)
-    monkeypatch.delenv("GLIDE_REASONING_EFFORT", raising=False)
-    (repo / "glide.toml").write_text('reasoning_effort = "high"\nmax_turns = 7\n', encoding="utf-8")
+    monkeypatch.delenv("PRAXIS_REASONING_EFFORT", raising=False)
+    (repo / "praxis.toml").write_text('reasoning_effort = "high"\nmax_turns = 7\n', encoding="utf-8")
     cfg = config.load_config()
     assert cfg.reasoning_effort == "" and cfg.max_turns == 7
     assert "reasoning_effort" in capsys.readouterr().err
     # The user's own config (or --config) and the real environment still set it.
-    assert config.load_config(repo / "glide.toml").reasoning_effort == "high"
-    monkeypatch.setenv("GLIDE_REASONING_EFFORT", "none")
+    assert config.load_config(repo / "praxis.toml").reasoning_effort == "high"
+    monkeypatch.setenv("PRAXIS_REASONING_EFFORT", "none")
     assert config.load_config().reasoning_effort == "none"

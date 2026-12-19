@@ -4,10 +4,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from glide import cli
-from glide.config import Config
-from glide.providers import gemini
-from glide.providers.base import ProviderError
+from praxis import cli
+from praxis.config import Config
+from praxis.providers import gemini
+from praxis.providers.base import ProviderError
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def doctor(monkeypatch, capsys):
     for check in ("pointer_check", "voice_check", "chatgpt_plan_check"):
         monkeypatch.setattr(cli, check, lambda cfg: ("ok", None))
 
-    from glide.capture import displays
+    from praxis.capture import displays
 
     monkeypatch.setattr(displays, "list_displays", lambda: [])
     monkeypatch.setattr(displays, "cursor_position", lambda: (0, 0))

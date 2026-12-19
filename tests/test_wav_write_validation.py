@@ -1,6 +1,6 @@
 import pytest
 
-from glide.audio.sources import write_wav
+from praxis.audio.sources import write_wav
 
 
 @pytest.mark.parametrize(("pcm", "rate"), [(b"\x00", 16000), (b"\x00\x00", 0)])

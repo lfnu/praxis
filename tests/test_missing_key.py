@@ -5,8 +5,8 @@ import asyncio
 import pytest
 from test_firstrun import _session
 
-from glide.config import Config
-from glide.server.dispatch import MissingKey
+from praxis.config import Config
+from praxis.server.dispatch import MissingKey
 
 
 def test_missing_key_is_raised_before_any_work(monkeypatch):

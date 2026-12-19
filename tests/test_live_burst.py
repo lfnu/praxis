@@ -12,13 +12,13 @@ from unittest.mock import AsyncMock, Mock
 
 from PIL import Image
 
-from glide.capture.ring import FrameRing
-from glide.live import Resolver
-from glide.live.agent import LiveAgent
-from glide.live.fake import FakeLiveBackend
-from glide.live.gemini import GeminiLiveBackend
-from glide.live.openai import OpenAIRealtimeBackend
-from glide.types import Frame
+from praxis.capture.ring import FrameRing
+from praxis.live import Resolver
+from praxis.live.agent import LiveAgent
+from praxis.live.fake import FakeLiveBackend
+from praxis.live.gemini import GeminiLiveBackend
+from praxis.live.openai import OpenAIRealtimeBackend
+from praxis.types import Frame
 
 real_sleep = asyncio.sleep
 
@@ -70,8 +70,8 @@ def run_frames(monkeypatch, *, act_t, until, held=()):
     agent.last_act_t = act_t
     agent.last_tool_t = act_t if act_t is not None else -1e9
     # Simulated time for the pacing loop only (built after the agent's queues and locks).
-    monkeypatch.setattr("glide.live.agent.asyncio", SimpleNamespace(sleep=sleep))
-    monkeypatch.setattr("glide.live.agent.time", SimpleNamespace(monotonic=lambda: now[0]))
+    monkeypatch.setattr("praxis.live.agent.asyncio", SimpleNamespace(sleep=sleep))
+    monkeypatch.setattr("praxis.live.agent.time", SimpleNamespace(monotonic=lambda: now[0]))
 
     async def go():
         try:
@@ -127,7 +127,7 @@ def test_burst_rates_stay_within_each_api():
 
 def test_resolver_retries_when_a_changed_frame_arrives(monkeypatch):
     # A poll so long that only the frame can wake the retry in time.
-    monkeypatch.setattr("glide.live.resolve.AX_POLL_S", 30)
+    monkeypatch.setattr("praxis.live.resolve.AX_POLL_S", 30)
     target = {"role": "AXButton", "title": "Open", "x": 10, "y": 10, "w": 40, "h": 20}
 
     async def run():

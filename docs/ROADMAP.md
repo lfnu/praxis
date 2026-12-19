@@ -1,41 +1,20 @@
-# Maple Glide roadmap
+# LFNU Praxis engineering workstreams
 
-Glide grows from a fast, working desktop agent into MapleAI's universal
-computer-use runtime. Every phase ships something usable on its own, and none
-of them may slow down or break the fast local path.
+See the [release roadmap](../ROADMAP.md) for LFNU milestones. The numbered phases below describe inherited workstreams. The local loop must work without institutional services.
 
-Status words: **Done**, **In progress**, **Next**, **Planned**.
+## Phase 0 · Provenance and qualification
 
----
+The [fork baseline](../NOTICE.md) preserves both upstream projects. Qualify the Mac, Windows and Linux permission matrix and record fresh measurements before publishing performance claims.
 
-## Phase 0: Fork and qualify (In progress)
+## Phase 1 · LFNU identity
 
-Goal: a clean, credited baseline we can measure everything against.
-
-- [x] Fork Freefall at upstream `main` `67d3757` (after v0.3.0), MIT notices and full git history kept ([NOTICE.md](../NOTICE.md)).
-- [x] Python brain suite green on Linux, apart from two environment-dependent tests that also fail on the untouched upstream.
-- [x] Rust workspace (clients and Rust brain) green.
-- [ ] Build and test the macOS app on Apple silicon (`make app`, `make test-macos`).
-- [ ] Record baseline latency (`make bench-speed`) and the permission matrix on a clean Mac, a Windows 11 VM and an Ubuntu Wayland VM.
-
-**Exit:** all suites green on the three platforms; baseline numbers committed.
-
-## Phase 1: Rebrand (Done in this tree)
-
-- [x] Maple Glide identity across the app, CLI, Python package (`maple-glide`, import `glide`), Swift targets, Rust crates, environment variables, data folders, bundle IDs (`org.mapleai.glide.*`) and installers.
-- [x] New Windows upgrade code and component GUIDs, so Glide never upgrades or removes a Freefall install.
-- [x] README, website, security and contributing docs rewritten; upstream traction claims reattributed or removed.
-- [x] Ecosystem docs: architecture, agents guide, integration, profiles, authority model, research, editions, brand.
-- [x] New logo, favicon, Linux icon, social card and macOS app icon.
-- [ ] Re-record screenshots and the demo animation under the Glide name.
-
-**Exit:** no user-visible "Freefall" outside attribution.
+The source tree carries LFNU package and installer identities, new Mac and Linux icons, synthetic desktop screenshots and a local lab. Publication, notarization and installer qualification remain separate steps.
 
 ## Phase 2: Harden (Next)
 
 The first things a security reviewer will ask about.
 
-1. **Own the release chain.** Generate MapleAI's Ed25519 update key off GitHub, publish its public half in `src/glide/update_keys.json`, sign `glide-update.json`; Apple Developer ID signing and notarisation; Authenticode for the MSI; signed AppImage.
+1. **Own the release chain.** Generate LFNU’s Ed25519 update key off GitHub, publish its public half in `src/praxis/update_keys.json`, sign `praxis-update.json`; Apple Developer ID signing and notarisation; Authenticode for the MSI; signed AppImage.
 2. **Permissions audit.** Screen Recording, Accessibility, Microphone and Input Monitoring on macOS; UI Automation and input injection on Windows; portals and AT-SPI on Linux. Document exactly what each is used for.
 3. **Egress audit.** Every host each provider can reach, every redirect rule, proxy handling; a per-session observation ledger the user can open.
 4. **MCP authorisation.** Scoped grants (observe, interact, act) instead of one bearer token for everything; per-client consent.
@@ -43,29 +22,29 @@ The first things a security reviewer will ask about.
 6. **Remote configuration and updates.** No remote switch can lower the floor; tests that prove it.
 7. **Dependency audit.** `make ci-security` in CI on every pull request; SBOM per release.
 
-**Exit:** a signed Maple Glide 0.4.0 for macOS, Windows and Linux; written threat model reviewed.
+**Exit:** a signed LFNU Praxis release for macOS, Windows and Linux; written threat model reviewed.
 
 ## Phase 3: Integrate (In progress)
 
-- [x] Effect classification: consequential lines named with Maple capability names before MAPLE sees them (`src/glide/authority/effects.py`).
+- [x] Effect classification: consequential lines named with Maple capability names before MAPLE sees them (`src/praxis/authority/effects.py`).
 - [x] MAPLE consequence authority (CAP v1): single-use grants bound to the intent and the observed state, fresh signed approval, redemption at the consequence boundary, signed receipts; fail-closed ([CONSEQUENCE-AUTHORITY.md](ecosystem/CONSEQUENCE-AUTHORITY.md)).
 
 - `hermon` and `hermon-infra` providers for planner, decisions, grounding and speech ([integrations/hermon-engine](../integrations/hermon-engine/README.md), [hermon-infra](../integrations/hermon-infra/README.md)).
 - Hermon Knowledge Pack resolution for profiles ([integrations/hermon-knowledge](../integrations/hermon-knowledge/README.md)).
 - [x] Optional MAPLE grants checked in addition to the floor (MAPLE can require more, never less).
-- Glide as a capability in Wish and Maple Code (MCP now, IABI next).
+- Praxis as a capability in Wish and Maple Code (MCP now, IABI next).
 
 **Exit:** a Hermon-only profile runs end to end with no other provider; a Guard grant is required for a named effect and the floor still asks.
 
-## Phase 4: Glide Profiles (Preview shipped, runtime Planned)
+## Phase 4: Praxis Profiles (CLI preview)
 
-- [x] Format v0alpha1, JSON Schema, validator with the safety floor, Ed25519 detached signatures, `glide profile validate | show | keygen | sign`, five reference profiles.
-- [x] Load a profile into a session (`glide run --profile`): capabilities become the allow-list, confirmations join the floor, modes are restricted. Capture restrictions: next.
+- [x] Format v0alpha1, JSON Schema, validator with the safety floor, Ed25519 detached signatures, `praxis profile validate | show | keygen | sign`, five reference profiles and nine university examples.
+- [x] Load a profile into a session (`praxis run --profile`): capabilities become the allow-list, confirmations join the floor, modes are restricted. Capture restrictions: next.
 - [ ] Trusted publisher keys and revocation; organisation-managed trust through Maple Guard.
-- [ ] Evaluation runner: drive Glide in dry-run against FixtureApp scenarios and report pass rates per suite.
+- [ ] Evaluation runner: drive Praxis in dry-run against FixtureApp scenarios and report pass rates per suite.
 - [ ] One generic and one domain reference profile qualified end to end.
 
-**Exit:** a signed profile changes what Glide may do, verifiably, and cannot lower the floor (conformance tests).
+**Exit:** a signed profile changes what Praxis may do, verifiably, and cannot lower the floor (conformance tests).
 
 ## Phase 5: Compiled computer-use missions (Planned)
 

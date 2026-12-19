@@ -23,7 +23,7 @@ use crate::transport::{Incoming, Transport};
 
 #[derive(Debug, Clone)]
 pub struct ClientConfig {
-    /// `client` in session.create, e.g. "glide-windows/0.2".
+    /// `client` in session.create, e.g. "praxis-windows/0.2".
     pub client_name: String,
     pub mode: Mode,
     pub scope: CaptureScope,
@@ -54,16 +54,16 @@ impl ClientConfig {
 
 /// `start` with an owner token, when the brain did not prove it holds it.
 pub const NOT_OURS: &str = "brain not verified: the program at the brain's address did not prove it is the brain \
-     this launch started, so nothing was sent. Another program may hold the port; close Glide and start it again";
+     this launch started, so nothing was sent. Another program may hold the port; close Praxis and start it again";
 
 /// The brain's close reason when it serves only the app that started it
 /// (in the brain's server/__init__.py).
 const OWNER_ONLY_REASON: &str = "serves only the app that started it";
 
-/// Said instead of a bare close when another Glide's brain holds the port.
-pub const ANOTHER_GLIDE: &str = "another Glide is running, and its brain serves only the Glide that started it, \
-     so this run sent nothing. Close that Glide first (on Windows, the \"Glide brain\" window on the taskbar), \
-     then start Glide again";
+/// Said instead of a bare close when another Praxis's brain holds the port.
+pub const ANOTHER_PRAXIS: &str = "another Praxis is running, and its brain serves only the Praxis that started it, \
+     so this run sent nothing. Close that Praxis first (on Windows, the \"Praxis brain\" window on the taskbar), \
+     then start Praxis again";
 
 fn closed(reason: Option<String>) -> String {
     match reason {
@@ -72,11 +72,11 @@ fn closed(reason: Option<String>) -> String {
     }
 }
 
-/// A session refused because another Glide started the brain gets the
+/// A session refused because another Praxis started the brain gets the
 /// plain words; any other error stays as it is.
-fn another_glide(error: String) -> String {
+fn another_praxis(error: String) -> String {
     if error.contains(OWNER_ONLY_REASON) {
-        ANOTHER_GLIDE.into()
+        ANOTHER_PRAXIS.into()
     } else {
         error
     }
@@ -251,7 +251,7 @@ impl<T: Transport> Client<T> {
         let deadline = Instant::now() + timeout;
         let Some(expected) = expected else {
             while Instant::now() < deadline {
-                let event = self.pump(deadline - Instant::now()).map_err(another_glide)?;
+                let event = self.pump(deadline - Instant::now()).map_err(another_praxis)?;
                 if let Some(BrainEvent::SessionCreated(c)) = event {
                     return Ok(c);
                 }
@@ -269,7 +269,7 @@ impl<T: Transport> Client<T> {
                 Ok(Some(Incoming::Text(t))) => t,
                 Ok(Some(Incoming::Closed)) => {
                     let why = closed(self.t.close_reason());
-                    return Err(another_glide(format!("{NOT_OURS} ({why})")));
+                    return Err(another_praxis(format!("{NOT_OURS} ({why})")));
                 }
                 Err(e) => return Err(format!("{NOT_OURS} ({e})")),
             };

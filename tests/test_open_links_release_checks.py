@@ -10,10 +10,10 @@ import asyncio
 
 import pytest
 
-from glide import instant
-from glide.commands import Command, Rejected, parse_line, quote
-from glide.safety.gate import SafetyGate
-from glide.types import Frame
+from praxis import instant
+from praxis.commands import Command, Rejected, parse_line, quote
+from praxis.safety.gate import SafetyGate
+from praxis.types import Frame
 from brain_host import as_brain_host
 
 

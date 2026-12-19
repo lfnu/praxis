@@ -1,17 +1,17 @@
 import asyncio
 from unittest.mock import patch
 
-from glide.act.ax import AXElement
-from glide.act.executor import Executor
-from glide.act.quartz import DryRunBackend
-from glide.brain import Brain, BrainConfig, timing_table
-from glide.capture.ring import FrameRing
-from glide.clock import SessionClock
-from glide.decide.fake import FakeDecider
-from glide.providers.fake import FakeProvider
-from glide.safety.gate import SafetyGate
-from glide.safety.killswitch import KillSwitch
-from glide.types import DisplayGeometry, Frame
+from praxis.act.ax import AXElement
+from praxis.act.executor import Executor
+from praxis.act.quartz import DryRunBackend
+from praxis.brain import Brain, BrainConfig, timing_table
+from praxis.capture.ring import FrameRing
+from praxis.clock import SessionClock
+from praxis.decide.fake import FakeDecider
+from praxis.providers.fake import FakeProvider
+from praxis.safety.gate import SafetyGate
+from praxis.safety.killswitch import KillSwitch
+from praxis.types import DisplayGeometry, Frame
 
 DISPLAY = DisplayGeometry(1, 0, 0, 1512, 982, 2.0)
 
@@ -305,7 +305,7 @@ def test_step_done_timeout_does_not_report_success_or_repeat_an_action():
 
 
 def test_missing_step_done_probability_is_unverified():
-    from glide.decide.base import Answer
+    from praxis.decide.base import Answer
 
     class NoProbability(FakeDecider):
         async def decide(self, questions, **kwargs):

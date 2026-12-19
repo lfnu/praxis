@@ -7,9 +7,9 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
-from glide.config import Config
-from glide.server.session import Session
-from glide.types import Frame
+from praxis.config import Config
+from praxis.server.session import Session
+from praxis.types import Frame
 
 QUESTION = {"name": "q", "kind": "predicate", "instructions": "Is a dialog open?"}
 

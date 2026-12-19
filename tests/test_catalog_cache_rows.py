@@ -5,8 +5,8 @@ import json
 import httpx
 import pytest
 
-from glide import catalog
-from glide.config import Config
+from praxis import catalog
+from praxis.config import Config
 
 MODEL = {"id": "saved", "name": "Saved", "vision": True, "tools": True, "context": 4096}
 

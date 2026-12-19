@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from glide.authority import (
+from praxis.authority import (
     ApproverKey,
     ConsequenceAuthority,
     Identity,
@@ -31,13 +31,13 @@ from glide.authority import (
     SessionPolicy,
     classify,
 )
-from glide.authority.effects import UNKNOWN
-from glide.authority.session import RANK
-from glide.commands import parse_line
-from glide.safety.gate import SafetyGate, Verdict
+from praxis.authority.effects import UNKNOWN
+from praxis.authority.session import RANK
+from praxis.commands import parse_line
+from praxis.safety.gate import SafetyGate, Verdict
 
 ROOT = Path(__file__).resolve().parents[1]
-RESEARCH = ROOT / "profiles/reference/research-assistant.glide.toml"
+RESEARCH = ROOT / "profiles/reference/research-assistant.praxis.toml"
 
 
 def cmd(line: str = "press cmd+return"):
@@ -86,7 +86,7 @@ def test_confirmed_line_keeps_its_effect():
 
 def test_research_profile_becomes_session_policy():
     p = SessionPolicy.from_profile(RESEARCH)
-    assert p.profile_id == "org.mapleai.reference.research-assistant@0.1.0"
+    assert p.profile_id == "org.lfnu.reference.research-assistant@0.1.0"
     assert p.verification == "unsigned"
     assert "account.settings" in p.denied
     assert p.check_mode("drive") and not p.check_mode("background")
@@ -121,21 +121,21 @@ def test_profile_only_escalates():
 
 
 def test_signed_profile_needs_matching_trusted_key(tmp_path):
-    from glide import profiles
+    from praxis import profiles
 
     priv, pub = profiles.new_keypair()
-    target = tmp_path / "r.glide.toml"
+    target = tmp_path / "r.praxis.toml"
     shutil.copy(RESEARCH, target)
-    record = profiles.sign(profiles.load(target), priv, "org.mapleai")
+    record = profiles.sign(profiles.load(target), priv, "org.lfnu")
     profiles.signature_path(target).write_text(json.dumps(record))
-    assert SessionPolicy.from_profile(target, {"org.mapleai": pub}).verification == "verified"
+    assert SessionPolicy.from_profile(target, {"org.lfnu": pub}).verification == "verified"
     _, other = profiles.new_keypair()
     with pytest.raises(profiles.ProfileError):
-        SessionPolicy.from_profile(target, {"org.mapleai": other})
+        SessionPolicy.from_profile(target, {"org.lfnu": other})
     # A tampered profile with a signature next to it is refused even without trusted keys.
     target.write_text(target.read_text().replace("Research Assistant", "Research  Assistant"))
     with pytest.raises(profiles.ProfileError):
-        SessionPolicy.from_profile(target, {"org.mapleai": pub})
+        SessionPolicy.from_profile(target, {"org.lfnu": pub})
 
 
 # --- gate integration with a fake MAPLE ------------------------------------
@@ -208,7 +208,7 @@ def gate_with(authority, answer=True):
 
 def authority_for(fake, tmp_path, policy=None):
     a = ConsequenceAuthority(policy=policy or SessionPolicy(), maple=MapleClient(fake.path))
-    a.identity = Identity("acme", "alice", "glide@test", "s1")
+    a.identity = Identity("acme", "alice", "praxis@test", "s1")
     a.approver = ApproverKey.load_or_create(tmp_path / "approver.key")
     return a
 
@@ -331,11 +331,11 @@ def maple(tmp_path):
     witness_pub = subprocess.check_output([exe, "keygen", str(work / "witness.key")], text=True).strip()
     rule = {"mode": "approval", "fresh_secs": 60}
     policy = {
-        "label": "glide-e2e",
+        "label": "praxis-e2e",
         "grant_ttl_secs": 30,
         "tenants": {
             "acme": {
-                "profiles": ["org.mapleai.reference.research-assistant@0.1.0"],
+                "profiles": ["org.lfnu.reference.research-assistant@0.1.0"],
                 "principals": {
                     "alice": {
                         "approver_keys": [approver.public_hex],
@@ -345,7 +345,7 @@ def maple(tmp_path):
                             "data.delete": {"mode": "deny"},
                         },
                         "agents": {
-                            "glide@test": {
+                            "praxis@test": {
                                 "capabilities": ["external.send", "effect.unknown", "data.delete"],
                                 "expires_at": int(time.time()) + 3600,
                             }
@@ -382,7 +382,7 @@ def maple(tmp_path):
     a = ConsequenceAuthority(
         policy=SessionPolicy.from_profile(RESEARCH),
         maple=MapleClient(sock),
-        identity=Identity("acme", "alice", "glide@test", "s-e2e"),
+        identity=Identity("acme", "alice", "praxis@test", "s-e2e"),
         approver=approver,
     )
     try:
@@ -478,9 +478,9 @@ def test_e2e_screen_change_and_revocation(maple):
     v = run(g.finalize(c, Verdict("confirm", "sends: cmd+return")))
     assert asked_then_changed and v.action == "deny" and "observed state changed" in v.reason
 
-    # Revoke this Glide's delegation on the admin socket: the next intent is denied.
+    # Revoke this Praxis's delegation on the admin socket: the next intent is denied.
     admin = MapleClient(maple["admin"])
-    admin.call({"op": "revoke", "tenant": "acme", "principal": "alice", "agent": "glide@test", "reason": "test"})
+    admin.call({"op": "revoke", "tenant": "acme", "principal": "alice", "agent": "praxis@test", "reason": "test"})
     g.confirm = None
     a.observe(Frame(b"x"))
     v = run(g.finalize(cmd(), Verdict("confirm", "sends: cmd+return")))

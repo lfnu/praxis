@@ -1,15 +1,15 @@
 """A caller picks a provider or decider only within what the user configured
-(public #957): MCP glide_run_task and the client's live.start."""
+(public #957): MCP praxis_run_task and the client's live.start."""
 
 import asyncio
 
 import pytest
 from test_firstrun import _session
 
-from glide import config as config_mod
-from glide.config import Config
-from glide.safety import egress
-from glide.server.session import LiveStartError
+from praxis import config as config_mod
+from praxis.config import Config
+from praxis.safety import egress
+from praxis.server.session import LiveStartError
 
 
 def _cfg(**kw):
@@ -127,17 +127,17 @@ def test_live_start_refuses_a_provider_the_user_did_not_configure():
 
 
 def test_a_cloned_repos_config_cannot_widen_the_allowlist(tmp_path, monkeypatch):
-    (tmp_path / "glide.toml").write_text('allowed_providers = ["openrouter"]\nallowed_deciders = ["jev"]\n')
+    (tmp_path / "praxis.toml").write_text('allowed_providers = ["openrouter"]\nallowed_deciders = ["jev"]\n')
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(config_mod, "CONFIG_PATHS", [config_mod.CWD_CONFIG])
-    monkeypatch.delenv("GLIDE_ALLOWED_PROVIDERS", raising=False)
-    monkeypatch.delenv("GLIDE_ALLOWED_DECIDERS", raising=False)
+    monkeypatch.delenv("PRAXIS_ALLOWED_PROVIDERS", raising=False)
+    monkeypatch.delenv("PRAXIS_ALLOWED_DECIDERS", raising=False)
     cfg = config_mod.load_config()
     assert cfg.allowed_providers == [] and cfg.allowed_deciders == []
 
 
 def test_the_allowlist_comes_from_the_environment(monkeypatch):
     monkeypatch.setattr(config_mod, "CONFIG_PATHS", [])
-    monkeypatch.setenv("GLIDE_ALLOWED_PROVIDERS", "openrouter,anthropic:claude-x")
+    monkeypatch.setenv("PRAXIS_ALLOWED_PROVIDERS", "openrouter,anthropic:claude-x")
     cfg = config_mod.load_config()
     assert cfg.allowed_providers == ["openrouter", "anthropic:claude-x"]

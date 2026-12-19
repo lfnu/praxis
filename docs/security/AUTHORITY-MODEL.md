@@ -1,19 +1,19 @@
-# The Glide authority model
+# The Praxis authority model
 
-Computer-use agents hold unusually sensitive permissions. Glide treats three
+Computer-use agents hold unusually sensitive permissions. Praxis treats three
 kinds of authority as separate grants that never stand in for each other.
 
 | Authority | Question it answers | Examples |
 |---|---|---|
-| **Observation** | What may Glide see, and who else may see it? | Screen frames, audio, accessibility text, which provider receives them |
-| **Interaction** | What may Glide do in an interface? | Click, type, scroll, open an app, focus a field |
-| **Consequence** | What effects may Glide cause in the world? | Send a message, submit a payment, delete records, publish a document, operate a machine |
+| **Observation** | What may Praxis see, and who else may see it? | Screen frames, audio, accessibility text, which provider receives them |
+| **Interaction** | What may Praxis do in an interface? | Click, type, scroll, open an app, focus a field |
+| **Consequence** | What effects may Praxis cause in the world? | Send a message, submit a payment, delete records, publish a document, operate a machine |
 
 ## Why they must stay separate
 
-- Granting **Screen Recording** to Glide is an OS-level observation permission
+- Granting **Screen Recording** to Praxis is an OS-level observation permission
   for the app. It is not consent to send your confidential screen to any model,
-  and it is not permission to act. Glide asks, separately and before the first
+  and it is not permission to act. Praxis asks, separately and before the first
   frame, which services may receive what it sees.
 - Approving a **click** is an interaction grant. The click may submit a
   transfer, a contract or a deletion. Authority over that effect has to be
@@ -26,9 +26,9 @@ kinds of authority as separate grants that never stand in for each other.
 
 | Authority | Mechanism | Where |
 |---|---|---|
-| Observation | One disclosure screen before any frame; menu-bar "Screen → provider" indicator; Private mode captures one app and masks the rest; password fields never read and masked in frames; `--exclude-app`; local-only speech and local models | `app/Sources/GlideClient/Capture.swift`, `SecureFieldMask.swift`, `src/glide/privacy.py`, `src/glide/safety/egress.py`, Windows and Linux consent in `clients/core` |
-| Interaction | Modes (Dry-run, Background, Drive, Guide); Drive needs its own setting; Guide refuses every acting command; the command grammar parser; the acting lock; Esc twice; user input takes over | `src/glide/commands.py`, `src/glide/act/`, `src/glide/safety/killswitch.py`, `src/glide/safety/acting.py` |
-| Consequence | The safety gate: deny rules, risk decisions, and confirmation before sending, deleting, paying, entering credentials, quitting apps and closing windows; no answer means no | `src/glide/safety/gate.py`, `clients/brain/gate` |
+| Observation | One disclosure screen before any frame; menu-bar "Screen → provider" indicator; Private mode captures one app and masks the rest; password fields never read and masked in frames; `--exclude-app`; local-only speech and local models | `app/Sources/PraxisClient/Capture.swift`, `SecureFieldMask.swift`, `src/praxis/privacy.py`, `src/praxis/safety/egress.py`, Windows and Linux consent in `clients/core` |
+| Interaction | Modes (Dry-run, Background, Drive, Guide); Drive needs its own setting; Guide refuses every acting command; the command grammar parser; the acting lock; Esc twice; user input takes over | `src/praxis/commands.py`, `src/praxis/act/`, `src/praxis/safety/killswitch.py`, `src/praxis/safety/acting.py` |
+| Consequence | The safety gate: deny rules, risk decisions, and confirmation before sending, deleting, paying, entering credentials, quitting apps and closing windows; no answer means no | `src/praxis/safety/gate.py`, `clients/brain/gate` |
 
 ## Where it is going (Planned)
 
@@ -49,7 +49,7 @@ How phases 3 and 4 work today, and the MAPLE protocol behind them, is in
    Guard can require more, never less.
 3. No remote party (profile publisher, MCP client, MAPLE, Hermon) can lower
    what the user set on their own machine.
-4. When Glide cannot tell which effect an action has, it treats it as the most
+4. When Praxis cannot tell which effect an action has, it treats it as the most
    consequential one it might be and asks.
 5. Every new capability name states which authority it belongs to and which
    floor item, if any, it falls under.

@@ -12,25 +12,25 @@ from PIL import Image
 
 from ws_test_server import socket_dir, ws_connection, ws_endpoint
 
-from glide.act.executor import Executor
-from glide.act.quartz import DryRunBackend
-from glide.brain import Brain, BrainConfig
-from glide.capture.ring import FrameRing
-from glide.cli import pointer_check
-from glide.clock import SessionClock
-from glide.commands import Command, Rejected, parse_line
-from glide.config import Config, load_config
-from glide.decide.fake import FakeDecider
-from glide.point import PointerError, get_pointer, guard_for, pointer_url
-from glide.point.dexter import DexterPointer, PointResult, cleartext_remote, probe
-from glide.point.gestures import Gesture, Lane, classify
-from glide.point.wire import Rect, WireError, decode
-from glide.privacy import box_around
-from glide.providers.fake import FakeProvider
-from glide.safety.gate import SafetyGate
-from glide.safety.killswitch import KillSwitch
-from glide.server.session import Session
-from glide.types import Frame
+from praxis.act.executor import Executor
+from praxis.act.quartz import DryRunBackend
+from praxis.brain import Brain, BrainConfig
+from praxis.capture.ring import FrameRing
+from praxis.cli import pointer_check
+from praxis.clock import SessionClock
+from praxis.commands import Command, Rejected, parse_line
+from praxis.config import Config, load_config
+from praxis.decide.fake import FakeDecider
+from praxis.point import PointerError, get_pointer, guard_for, pointer_url
+from praxis.point.dexter import DexterPointer, PointResult, cleartext_remote, probe
+from praxis.point.gestures import Gesture, Lane, classify
+from praxis.point.wire import Rect, WireError, decode
+from praxis.privacy import box_around
+from praxis.providers.fake import FakeProvider
+from praxis.safety.gate import SafetyGate
+from praxis.safety.killswitch import KillSwitch
+from praxis.server.session import Session
+from praxis.types import Frame
 from brain_host import as_brain_host
 
 
@@ -185,7 +185,7 @@ def test_classify_reads_each_dexter_gesture():
     assert classify(rows(0.2, 0.3, left=(1, 0, 0, 0)), held=True).kind == "release"
 
 
-def test_lane_maps_gestures_to_gated_glide_lines():
+def test_lane_maps_gestures_to_gated_praxis_lines():
     cap = Rect(50, 40, 300, 200)
     lane = Lane(cap)
 
@@ -241,7 +241,7 @@ def test_pointer_streams_masked_capture_and_maps_steps_to_lines():
 
 
 def test_pointer_times_out_without_the_last_command_ack(monkeypatch):
-    monkeypatch.setattr("glide.point.dexter.STEP_TIMEOUT_S", 0.01)
+    monkeypatch.setattr("praxis.point.dexter.STEP_TIMEOUT_S", 0.01)
     steps = [(rows(0.5, 0.5, left=(1, 0, 0, 0)), None), (rows(0.5, 0.5), "complete")]
     lines = []
 
@@ -402,8 +402,8 @@ def test_pointer_lines_cannot_nest_a_point():
 def test_background_point_goes_through_session_brain_and_wire_sink(monkeypatch):
     """A point line in background mode: each pointer line gets a cmd id, the
     gate and a computer.commands round trip in background mode; nothing else."""
-    from glide.server import Hub
-    from glide.server.session import HEADER
+    from praxis.server import Hub
+    from praxis.server.session import HEADER
 
     pointer = ScriptedPointer(["move 150 100", "click 200 150"])
     monkeypatch.setattr(Session, "pointer", lambda self: pointer if self.target_app else None)
@@ -499,8 +499,8 @@ def empty_config(tmp_path):
 
 
 def test_pointer_config_and_url_rules(monkeypatch, empty_config):
-    monkeypatch.setenv("GLIDE_POINTER", "dexter")
-    monkeypatch.setenv("GLIDE_DEXTER_URL", "ws://127.0.0.1:8770/ws")
+    monkeypatch.setenv("PRAXIS_POINTER", "dexter")
+    monkeypatch.setenv("PRAXIS_DEXTER_URL", "ws://127.0.0.1:8770/ws")
     cfg = load_config(empty_config)
     assert pointer_url(cfg.pointer, cfg) == "ws://127.0.0.1:8770/ws"
     assert pointer_url("dexter:wss://gpu.example:443/ws", cfg) == "wss://gpu.example:443/ws"
@@ -520,7 +520,7 @@ def test_pointer_config_and_url_rules(monkeypatch, empty_config):
 
 
 def test_url_errors_never_print_a_secret():
-    from glide.point.dexter import check_url
+    from praxis.point.dexter import check_url
 
     at = chr(64)
     bad = [
@@ -549,7 +549,7 @@ def test_remote_cleartext_needs_an_explicit_opt_in(monkeypatch, empty_config):
         pointer_url("dexter:ws://10.0.0.5:8765/ws", cfg)
     with pytest.raises(PointerError, match="unencrypted"):
         pointer_url("dexter:ws://gpu.example:8765/ws", cfg)
-    monkeypatch.setenv("GLIDE_DEXTER_ALLOW_CLEARTEXT", "1")
+    monkeypatch.setenv("PRAXIS_DEXTER_ALLOW_CLEARTEXT", "1")
     cfg = load_config(empty_config)
     assert cfg.dexter_allow_cleartext is True
     assert pointer_url("dexter:ws://10.0.0.5:8765/ws", cfg) == "ws://10.0.0.5:8765/ws"
@@ -559,7 +559,7 @@ def test_doctor_pointer_check():
     line, fix = pointer_check(Config())
     assert line.startswith("off") and fix is None
     line, fix = pointer_check(Config(pointer="dexter"))
-    assert "MISCONFIGURED" in line and "GLIDE_DEXTER_URL" in fix
+    assert "MISCONFIGURED" in line and "PRAXIS_DEXTER_URL" in fix
 
     async def up(url, key):
         return "model dexter-1-0.8b, 30 Hz, handshake 4 ms"
@@ -589,7 +589,7 @@ def test_probe_handshake_sends_no_frames():
 
 
 def test_mcp_point_tool_quotes_the_instruction():
-    from glide.mcp import build
+    from praxis.mcp import build
 
     class Bridge:
         async def call(self, op, **args):
@@ -603,7 +603,7 @@ def test_mcp_point_tool_quotes_the_instruction():
     server = build(bridge)
 
     async def go():
-        return await server.call_tool("glide_point", {"instruction": 'Click "Apply" \\ now'})
+        return await server.call_tool("praxis_point", {"instruction": 'Click "Apply" \\ now'})
 
     asyncio.run(go())
     op, args = bridge.last

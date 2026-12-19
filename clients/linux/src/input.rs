@@ -6,11 +6,11 @@
 //! posts system input through XTest (X11) or the RemoteDesktop portal
 //! (Wayland); both use the operations below.
 
-use glide_client_core::backend::Input;
-use glide_client_core::lines::Button;
-use glide_client_core::plan::PlannedEvent;
-use glide_client_core::privacy::TargetBinding;
-use glide_client_core::protocol::Mode;
+use praxis_client_core::backend::Input;
+use praxis_client_core::lines::Button;
+use praxis_client_core::plan::PlannedEvent;
+use praxis_client_core::privacy::TargetBinding;
+use praxis_client_core::protocol::Mode;
 
 use crate::keysyms;
 
@@ -109,8 +109,8 @@ mod tests {
     fn scroll_commands_keep_the_page_direction() {
         // Public #322: `scroll X Y DX DY` is in screenshot pixels, DY > 0
         // down. 120 px (the brain's NOTCH_PX) are one click.
-        use glide_client_core::lines::parse;
-        use glide_client_core::plan::{Mapping, plan};
+        use praxis_client_core::lines::parse;
+        use praxis_client_core::plan::{Mapping, plan};
 
         let map = Mapping {
             region: [0.0, 0.0, 128.0, 96.0],

@@ -19,20 +19,20 @@ import time
 
 import pytest
 
-from glide.act.executor import Executor, ExecResult
-from glide.act.quartz import DryRunBackend
-from glide.brain import Brain, BrainConfig
-from glide.brain.loop import ANSWER_GRACE_S, RETURN_KEYCODES, ActionTiming
-from glide.capture.ring import FrameRing
-from glide.clock import SessionClock
-from glide.commands import parse_line
-from glide.decide.fake import FakeDecider
-from glide.elements import parse_table
+from praxis.act.executor import Executor, ExecResult
+from praxis.act.quartz import DryRunBackend
+from praxis.brain import Brain, BrainConfig
+from praxis.brain.loop import ANSWER_GRACE_S, RETURN_KEYCODES, ActionTiming
+from praxis.capture.ring import FrameRing
+from praxis.clock import SessionClock
+from praxis.commands import parse_line
+from praxis.decide.fake import FakeDecider
+from praxis.elements import parse_table
 from coarse_clock import as_windows_clock
-from glide.providers.fake import FakeProvider
-from glide.safety.gate import AX_FOCUS_FAILED, SafetyGate
-from glide.safety.killswitch import KillSwitch
-from glide.types import Frame
+from praxis.providers.fake import FakeProvider
+from praxis.safety.gate import AX_FOCUS_FAILED, SafetyGate
+from praxis.safety.killswitch import KillSwitch
+from praxis.types import Frame
 
 from brain_host import as_brain_host
 from test_brain import DISPLAY
@@ -497,7 +497,7 @@ class LabelSession:
 
 @pytest.mark.parametrize("how", [None, "stop", "interrupt"])
 def test_a_stop_while_the_label_goes_out_posts_nothing(how):
-    from glide.server.dispatch import WireSink
+    from praxis.server.dispatch import WireSink
 
     holder = {}
     brain, gate, _, ks = build()
@@ -517,8 +517,8 @@ def test_a_stop_while_the_label_goes_out_posts_nothing(how):
 
 
 def test_the_session_brain_gives_its_sink_the_stop_check():
-    from glide.config import Config
-    from glide.server.session import Session
+    from praxis.config import Config
+    from praxis.server.session import Session
 
     b = Session(Config(provider="fake", decider="fake")).brain()
     assert b.executor.stopping == b._stopping

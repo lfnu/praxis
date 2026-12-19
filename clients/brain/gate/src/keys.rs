@@ -1,12 +1,12 @@
 //! Key names as the gate reads a client's report of held keys: port of
-//! `_reported_name` in `glide/server/dispatch.py`. The key tables and
-//! `normalize_key` are the line parser's (`glide_lines::keys`), and
+//! `_reported_name` in `praxis/server/dispatch.py`. The key tables and
+//! `normalize_key` are the line parser's (`praxis_lines::keys`), and
 //! `strip` and `lower` read characters as Python does
-//! (`glide_pycompat::text`). `tests/parity.rs` checks every name, alias
+//! (`praxis_pycompat::text`). `tests/parity.rs` checks every name, alias
 //! and swept code point against Python.
 
-use glide_lines::keys::normalize_key;
-use glide_pycompat::text::{lower, strip};
+use praxis_lines::keys::normalize_key;
+use praxis_pycompat::text::{lower, strip};
 
 /// `_reported_name`: a client's held-key name as the gate names it.
 /// mouse_left is the mouse; the Windows and Linux clients send ctrl, alt

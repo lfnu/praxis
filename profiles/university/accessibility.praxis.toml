@@ -1,0 +1,25 @@
+apiVersion = "lfnu.org/praxis/v0alpha1"
+kind = "PraxisProfile"
+
+[metadata]
+id = "org.lfnu.university.accessibility"
+version = "0.1.0"
+publisher = "org.lfnu"
+license = "MIT"
+
+[experience]
+displayName = "Accessibility Praxis"
+interactionModes = ["voice", "text", "screen"]
+greeting = "What should I describe first? Ask for one control at a time."
+
+[capabilities]
+required = ["interface.describe"]
+
+[authority]
+denyByDefault = true
+deny = ["academic.grade", "academic.enroll", "academic.submit", "external.send", "document.publish", "data.delete", "payment.submit"]
+
+[execution]
+allowedModes = ["dry-run", "guide"]
+defaultMode = "dry-run"
+dryRunFirst = true

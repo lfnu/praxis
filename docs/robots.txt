@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mapleaiorg.github.io/glide/sitemap.xml
+Sitemap: https://lfnu.github.io/praxis/sitemap.xml

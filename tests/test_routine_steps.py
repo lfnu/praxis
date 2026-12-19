@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from glide.commands import Command, parse_line
-from glide.elements import parse_table
-from glide.tasks.routines import MAX_STEPS, Recording, Routine
+from praxis.commands import Command, parse_line
+from praxis.elements import parse_table
+from praxis.tasks.routines import MAX_STEPS, Recording, Routine
 
 FIELD = dict(n=1, role="AXTextField", placeholder="Search", x=4, y=10, w=80, h=16)
 BUTTON = dict(n=2, role="AXButton", title="Search", x=90, y=10, w=30, h=16)
@@ -107,7 +107,7 @@ def test_no_free_typing_unrequested_values_or_partial_overflow():
 
 
 def test_no_credentials_in_the_original_request(monkeypatch):
-    monkeypatch.setenv("GLIDE_TEST_TOKEN", "synthetic-value")
+    monkeypatch.setenv("PRAXIS_TEST_TOKEN", "synthetic-value")
     for text in ("reset the password", "search for synthetic-value"):
         rec = Recording(text, "FixtureApp")
         rec.acknowledge(command("press #2", BUTTON))

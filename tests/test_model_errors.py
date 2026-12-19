@@ -8,13 +8,13 @@ import json
 import httpx
 import pytest
 
-from glide.brain import RunResult
-from glide.config import Config
-from glide.providers import _http, get_provider
-from glide.providers.base import Message, ProviderError
-from glide.redact import error_text
-from glide.server.session import failure_message
-from glide.types import Frame
+from praxis.brain import RunResult
+from praxis.config import Config
+from praxis.providers import _http, get_provider
+from praxis.providers.base import Message, ProviderError
+from praxis.redact import error_text
+from praxis.server.session import failure_message
+from praxis.types import Frame
 
 import test_brain
 

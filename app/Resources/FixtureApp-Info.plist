@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>FixtureApp</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.mapleai.glide.fixture</string>
+	<string>org.lfnu.praxis.fixture</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

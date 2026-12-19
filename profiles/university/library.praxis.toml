@@ -1,0 +1,25 @@
+apiVersion = "lfnu.org/praxis/v0alpha1"
+kind = "PraxisProfile"
+
+[metadata]
+id = "org.lfnu.university.library"
+version = "0.1.0"
+publisher = "org.lfnu"
+license = "MIT"
+
+[experience]
+displayName = "Library Praxis"
+interactionModes = ["voice", "text", "screen"]
+greeting = "Which sources support the claim? Check access rights before quoting."
+
+[capabilities]
+required = ["catalog.read"]
+
+[authority]
+denyByDefault = true
+deny = ["academic.grade", "academic.enroll", "academic.submit", "external.send", "document.publish", "data.delete", "payment.submit"]
+
+[execution]
+allowedModes = ["dry-run", "guide"]
+defaultMode = "dry-run"
+dryRunFirst = true

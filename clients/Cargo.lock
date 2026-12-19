@@ -477,73 +477,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
-name = "glide-client-core"
-version = "0.3.0"
-dependencies = [
- "glide-protocol",
- "getrandom",
- "serde",
- "serde_json",
- "tungstenite",
-]
-
-[[package]]
-name = "glide-gate"
-version = "0.3.0"
-dependencies = [
- "fancy-regex",
- "glide-lines",
- "glide-pycompat",
- "regex",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "glide-lines"
-version = "0.3.0"
-dependencies = [
- "glide-pycompat",
- "serde_json",
-]
-
-[[package]]
-name = "glide-linux"
-version = "0.3.0"
-dependencies = [
- "glide-client-core",
- "jpeg-encoder",
- "pipewire",
- "serde",
- "serde_json",
- "x11rb",
- "zbus",
-]
-
-[[package]]
-name = "glide-protocol"
-version = "0.3.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "glide-pycompat"
-version = "0.3.0"
-dependencies = [
- "fancy-regex",
-]
-
-[[package]]
-name = "glide-windows"
-version = "0.3.0"
-dependencies = [
- "glide-client-core",
- "windows",
-]
-
-[[package]]
 name = "futures-core"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -898,6 +831,73 @@ dependencies = [
  "pin-project-lite",
  "rustix",
  "windows-sys",
+]
+
+[[package]]
+name = "praxis-client-core"
+version = "0.1.0"
+dependencies = [
+ "praxis-protocol",
+ "getrandom",
+ "serde",
+ "serde_json",
+ "tungstenite",
+]
+
+[[package]]
+name = "praxis-gate"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "praxis-lines",
+ "praxis-pycompat",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "praxis-lines"
+version = "0.1.0"
+dependencies = [
+ "praxis-pycompat",
+ "serde_json",
+]
+
+[[package]]
+name = "praxis-linux"
+version = "0.1.0"
+dependencies = [
+ "praxis-client-core",
+ "jpeg-encoder",
+ "pipewire",
+ "serde",
+ "serde_json",
+ "x11rb",
+ "zbus",
+]
+
+[[package]]
+name = "praxis-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "praxis-pycompat"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+]
+
+[[package]]
+name = "praxis-windows"
+version = "0.1.0"
+dependencies = [
+ "praxis-client-core",
+ "windows",
 ]
 
 [[package]]

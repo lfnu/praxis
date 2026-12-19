@@ -1,8 +1,8 @@
 import asyncio
 from types import SimpleNamespace
 
-from glide.capture import ring as ring_module
-from glide.types import Frame
+from praxis.capture import ring as ring_module
+from praxis.types import Frame
 
 
 def test_frame_wait_uses_the_remaining_deadline_instead_of_a_full_poll(monkeypatch):

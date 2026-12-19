@@ -23,13 +23,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from glide.update import FEED_REPO as REPO  # the one place the feed repo is named
+from praxis.update import FEED_REPO as REPO  # the one place the feed repo is named
 
-MANIFEST = "glide-update.json"
+MANIFEST = "praxis-update.json"
 NAMES = {
-    "macos-arm64": "Glide-macOS.dmg",
-    "windows-x64": "Glide-windows-x64.msi",
-    "linux-x86_64": "Glide-linux-x86_64.AppImage",
+    "macos-arm64": "Praxis-macOS.dmg",
+    "windows-x64": "Praxis-windows-x64.msi",
+    "linux-x86_64": "Praxis-linux-x86_64.AppImage",
 }
 
 

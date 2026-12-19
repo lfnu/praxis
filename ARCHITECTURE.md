@@ -1,6 +1,8 @@
-# Maple Glide architecture
+# LFNU Praxis architecture
 
-This document describes Glide as it runs today, the architecture it is growing
+The [university boundary](ATHENA-INTEGRATION.md) keeps academic state in ATHENA. Guide uses fixed strategies from `src/praxis/learning.py` inside the existing planner. The server rejects reserved learning tasks outside Guide. No learning command adds a new executor. The optional CLI [authority adapter](docs/ecosystem/CONSEQUENCE-AUTHORITY.md) applies classified effect checks and MAPLE grants. Compiled missions and an institutional Praxis SDK are planned.
+
+This document describes Praxis as it runs today, the architecture it is growing
 into, and the rules that keep the two connected. It is written for engineers
 and for AI coding agents working in this repository (see also
 [AGENTS.md](AGENTS.md)).
@@ -11,9 +13,9 @@ built).
 
 ---
 
-## 1. What Glide is responsible for
+## 1. What Praxis is responsible for
 
-Glide observes and operates computer applications through authorised
+Praxis observes and operates computer applications through authorised
 interaction. It owns:
 
 - **Perception**: screen frames, audio, accessibility trees, the focused app.
@@ -23,7 +25,7 @@ interaction. It owns:
 - **The local safety floor**: the rules no model, profile or remote service can
   switch off.
 
-Glide does **not** own: neural inference (Hermon Engine), knowledge semantics
+Praxis does **not** own: neural inference (Hermon Engine), knowledge semantics
 (Hermon Knowledge), mission planning and scheduling (MAPLE Runtime and
 Harness), organisation-wide policy (Maple Guard) or long-term provenance
 (WorldLine). It integrates with those when they are present and works without
@@ -67,9 +69,9 @@ flowchart LR
 
 - **The protocol** is one WebSocket per session at
   `ws://127.0.0.1:8765/v1/session`, specified as JSON Schema in
-  [protocol/glide-protocol.v1.json](protocol/glide-protocol.v1.json) and checked
+  [protocol/praxis-protocol.v1.json](protocol/praxis-protocol.v1.json) and checked
   against the Python brain, the Swift client and both Rust crates by tests.
-- **The brain** (`src/glide`) plans, decides and gates. It runs on the user's
+- **The brain** (`src/praxis`) plans, decides and gates. It runs on the user's
   machine. Provider adapters are thin HTTP clients with no vendor SDKs.
 - **Clients** capture, read accessibility and act: the macOS app in Swift
   (`app/`), Windows and Linux in Rust (`clients/windows`, `clients/linux`), with
@@ -83,34 +85,34 @@ flowchart LR
 
 | Concern | Python brain | macOS client | Windows / Linux clients |
 |---|---|---|---|
-| Capture | `capture/` (gate, ring, displays) | `GlideClient/Capture.swift`, `FrameGate.swift` | `windows/src/win/capture.rs`, `linux/src/portal*.rs`, `x11.rs` |
-| Voice | `audio/` (VAD, STT, on-device speech) | `GlideClient/Audio.swift`, `OnDeviceSpeech.swift` | via the brain |
-| Accessibility | `elements.py`, `act/ax.py` | `GlideClient/AX.swift`, `Elements.swift` | `windows` UIA, `linux/src/atspi_dbus.rs` |
+| Capture | `capture/` (gate, ring, displays) | `PraxisClient/Capture.swift`, `FrameGate.swift` | `windows/src/win/capture.rs`, `linux/src/portal*.rs`, `x11.rs` |
+| Voice | `audio/` (VAD, STT, on-device speech) | `PraxisClient/Audio.swift`, `OnDeviceSpeech.swift` | via the brain |
+| Accessibility | `elements.py`, `act/ax.py` | `PraxisClient/AX.swift`, `Elements.swift` | `windows` UIA, `linux/src/atspi_dbus.rs` |
 | Planning | `brain/` (loop, prompt, stream guard) | – | – |
 | Decisions | `decide/` | – | – |
 | Models | `providers/` | – | – |
-| Live mode | `live/` | `GlideClient/LiveSupport.swift` | – |
+| Live mode | `live/` | `PraxisClient/LiveSupport.swift` | – |
 | Safety | `safety/` (gate, kill switch, egress, acting lock) | `InputTap.swift`, `SecureFieldMask.swift` | `core` safety, `brain/gate` |
-| Execution | `act/` | `GlideClient/Executor.swift`, `InjectedInput.swift` | `windows` / `linux` backends |
-| Sessions | `server/` | `GlideClient/ClientSession.swift` | `core/src/runner.rs` |
+| Execution | `act/` | `PraxisClient/Executor.swift`, `InjectedInput.swift` | `windows` / `linux` backends |
+| Sessions | `server/` | `PraxisClient/ClientSession.swift` | `core/src/runner.rs` |
 | Agents | `mcp/` | – | – |
 | Profiles | `profiles/` (Preview) | – | – |
 
 ---
 
-## 3. Target: the MapleAI loop (Planned, grown incrementally)
+## 3. Target: optional governed missions (Planned, grown incrementally)
 
 ```mermaid
 flowchart TD
-    U["Human<br/>voice · text · gesture"] --> G["Maple Glide<br/>interaction runtime"]
-    G --> P["Glide perception<br/>screen · audio · accessibility"]
+    U["Human<br/>voice · text · gesture"] --> G["LFNU Praxis<br/>interaction runtime"]
+    G --> P["Praxis perception<br/>screen · audio · accessibility"]
     P --> H["Hermon Intelligence<br/>Engine · Knowledge · models"]
-    K["Glide Profiles<br/>knowledge packs · capabilities · policy"] --> H
+    K["Praxis Profiles<br/>knowledge packs · capabilities · policy"] --> H
     K --> M
     H --> C["Hermon Knowledge Compiler<br/>HKO · KIR · HKP"]
     C --> M["MAPLE mission runtime<br/>MIR · Harness · IABI"]
     M --> A["Maple Guard and Resonance<br/>authority · policy · approval"]
-    A --> X["Glide execution<br/>native API · semantic adapter · AX · vision · coordinates"]
+    A --> X["Praxis execution<br/>native API · semantic adapter · AX · vision · coordinates"]
     X --> D["Applications<br/>web · documents · CAD · enterprise"]
     X --> S["WorldLine<br/>revision · evidence · recovery"]
     S --> V["Verification<br/>outcome · evidence · qualification"]
@@ -164,12 +166,12 @@ capabilities; it cannot slow down "scroll down".
 
 | Boundary | What crosses it | What protects it |
 |---|---|---|
-| TB1: OS ↔ client | Pixels, accessibility text, input events | OS permissions granted to Glide itself; secure fields never read and masked in frames; Esc twice; user input wins |
+| TB1: OS ↔ client | Pixels, accessibility text, input events | OS permissions granted to Praxis itself; secure fields never read and masked in frames; Esc twice; user input wins |
 | TB2: client ↔ brain | Frames, audio, command lines | Loopback only; owner token and nonce proof; protocol schema with unknown fields rejected |
 | TB3: brain ↔ model output | Untrusted text that looks like commands | Command grammar parser; safety gate deny rules; risk decisions; confirmations; the acting lock |
 | TB4: brain ↔ network | Frames, text, audio to providers | Disclosure before the first frame; per-provider egress rules; cleartext refused except loopback; keys only in process environment |
-| TB5 (planned): profile ↔ runtime | Declared capabilities, knowledge, policy | Schema, signature, safety floor that profiles cannot lower |
-| TB6 (planned): Glide ↔ MAPLE | Mission plans, authority grants, evidence | Maple Guard grants scoped to capability and effect, never to a click |
+| TB5 (CLI preview): profile ↔ runtime | Declared capabilities, knowledge, policy | Schema, signature, safety floor that profiles cannot lower |
+| TB6 (CLI preview): Praxis ↔ MAPLE | Mission plans, authority grants, evidence | Maple Guard grants scoped to capability and effect, never to a click |
 
 The **three authorities** (observation, interaction, consequence) are
 specified in [docs/security/AUTHORITY-MODEL.md](docs/security/AUTHORITY-MODEL.md).
@@ -178,7 +180,7 @@ specified in [docs/security/AUTHORITY-MODEL.md](docs/security/AUTHORITY-MODEL.md
 
 ## 5. Interaction priority: semantic before pixels
 
-When Glide executes an operation it prefers, in order:
+When Praxis executes an operation it prefers, in order:
 
 1. A qualified **native application API**.
 2. A qualified **semantic capability adapter** (from a profile or integration).
@@ -194,20 +196,20 @@ and effect checks. See
 
 ## 6. Target repository shape
 
-The plan for `mapleaiorg/glide` is a Rust-first trust boundary with the working
+The plan for `lfnu/praxis` is a Rust-first trust boundary with the working
 Python brain kept as long as it earns its place. **Working code is not moved to
 match this picture.** Parts move only when a port is complete and passes the
 same parity tests.
 
 ```
-glide/
+praxis/
 ├── app/                      macOS client (Swift); later apps/macos
 ├── clients/                  Rust workspace: protocol, core, windows, linux, brain/*
 │   └── brain/                Rust brain, ported part by part with parity tests
-├── src/glide/                Python brain (planner, decisions, providers, gate)
-│   └── profiles/             Glide Profiles loader and validator (Preview)
+├── src/praxis/                Python brain (planner, decisions, providers, gate)
+│   └── profiles/             Praxis Profiles loader and validator (Preview)
 ├── protocol/                 client-brain wire contract (JSON Schema)
-├── profiles/                 reference Glide Profiles
+├── profiles/                 reference Praxis Profiles
 ├── integrations/             MAPLE and Hermon integration contracts
 │   ├── maple-runtime/
 │   ├── hermon-engine/
@@ -218,10 +220,10 @@ glide/
 └── ARCHITECTURE.md  AGENTS.md  NOTICE.md  LICENSE  README.md
 ```
 
-Planned crate names as the Rust side grows: `glide-protocol` and
-`glide-client-core` (exist today), `glide-gate` and `glide-lines` (exist
-today), then `glide-perception`, `glide-execution`, `glide-policy-adapter`,
-`glide-profile` and `glide-sdk`. The principle from the wider MapleAI codebase
+Planned crate names as the Rust side grows: `praxis-protocol` and
+`praxis-client-core` (exist today), `praxis-gate` and `praxis-lines` (exist
+today), then `praxis-perception`, `praxis-execution`, `praxis-policy-adapter`,
+`praxis-profile` and `praxis-sdk`. The principle from the wider MapleAI codebase
 applies: few crates, each with a clear boundary, rather than a sprawl.
 
 ---
@@ -241,8 +243,7 @@ improves.
    takes over in Drive and Dry-run modes; held keys are released.
 4. **Disclosure before the first frame.** No frame leaves the machine before
    the user has been told which services receive it.
-5. **Secrets stay out.** Password fields are never read or sent; keys live in
-   the Keychain or process environment only, never in files or logs.
+5. **Secrets stay out.** Password fields are never read or sent; provider keys live in the Keychain or process environment. See [SECURITY.md](SECURITY.md) for optional authority credentials.
 6. **Local first.** Basic use needs no MapleAI account and no network beyond
    the model the user picked; with a local model, nothing leaves the machine.
 7. **One protocol, checked everywhere.** The wire contract is the schema, and

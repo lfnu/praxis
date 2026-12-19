@@ -2,7 +2,7 @@
 
 **Status: Planned (roadmap phase 3).**
 
-Glide Profiles name Hermon Knowledge Packs (HKP) by id and version:
+Praxis Profiles name Hermon Knowledge Packs (HKP) by id and version:
 
 ```toml
 [intelligence]
@@ -11,10 +11,10 @@ knowledgePacks = [{ id = "org.demeter.field-observation", version = "^0.2.0", re
 
 ## Contract
 
-1. **Resolve.** Glide asks Hermon Knowledge to resolve each pack to a
+1. **Resolve.** Praxis asks Hermon Knowledge to resolve each pack to a
    qualified version. A required pack that cannot be resolved stops the
    profile from loading; an optional one is skipped with a visible note.
-2. **Compile.** Hermon's compiler (HKO, KIR) turns a pack into what Glide can
+2. **Compile.** Hermon's compiler (HKO, KIR) turns a pack into what Praxis can
    use:
    - domain vocabulary for speech and planning,
    - per-app knowledge (like today's per-app notes, but qualified and versioned),
@@ -22,7 +22,7 @@ knowledgePacks = [{ id = "org.demeter.field-observation", version = "^0.2.0", re
      naming the capability and authority it needs,
    - verification conditions for the operations it knows.
 3. **Qualify.** Every compiled artifact carries its pack id, version and
-   qualification evidence. Glide records which artifacts were used in the
+   qualification evidence. Praxis records which artifacts were used in the
    execution record.
 4. **Bound.** Knowledge never carries authority. An adapter that a pack
    provides still goes through the gate and the profile's capability list.

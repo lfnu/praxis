@@ -4,12 +4,12 @@ control with the same name behind it."""
 
 import asyncio
 
-from glide.brain.prompt import system_prompt
-from glide.commands import parse_line
-from glide.decide.fake import FakeDecider
-from glide.elements import parse_table
-from glide.live.resolve import match_ax
-from glide.safety.gate import SafetyGate
+from praxis.brain.prompt import system_prompt
+from praxis.commands import parse_line
+from praxis.decide.fake import FakeDecider
+from praxis.elements import parse_table
+from praxis.live.resolve import match_ax
+from praxis.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 

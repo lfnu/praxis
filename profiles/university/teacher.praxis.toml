@@ -1,0 +1,25 @@
+apiVersion = "lfnu.org/praxis/v0alpha1"
+kind = "PraxisProfile"
+
+[metadata]
+id = "org.lfnu.university.teacher"
+version = "0.1.0"
+publisher = "org.lfnu"
+license = "MIT"
+
+[experience]
+displayName = "Teacher Praxis"
+interactionModes = ["voice", "text", "screen"]
+greeting = "Which misconception should the demonstration reveal? Faculty retain all grading decisions."
+
+[capabilities]
+required = ["lesson.preview"]
+
+[authority]
+denyByDefault = true
+deny = ["academic.grade", "academic.enroll", "academic.submit", "external.send", "document.publish", "data.delete", "payment.submit"]
+
+[execution]
+allowedModes = ["dry-run", "guide"]
+defaultMode = "dry-run"
+dryRunFirst = true

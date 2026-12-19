@@ -1,13 +1,13 @@
-//! Typed commands that start another Glide agent (public #63, #298) and
+//! Typed commands that start another Praxis agent (public #63, #298) and
 //! backslash-newline continuations (#322). Port of `join_continuations`,
-//! `at_command_position` and `starts_glide_agent` in
-//! `glide/safety/gate.py`.
+//! `at_command_position` and `starts_praxis_agent` in
+//! `praxis/safety/gate.py`.
 //!
-//! A typed Glide CLI command that can act (`run`, `serve`, `connect`,
+//! A typed Praxis CLI command that can act (`run`, `serve`, `connect`,
 //! `mcp`) asks; one at a shell command position that also turns its checks
 //! off (`--yes-live`, `--no-confirm`, their prefixes, `--confirmations off`,
 //! `--confirm yes`) is refused. The patterns are Python's own, generated into
-//! `pypatterns.rs` and translated by `glide_pycompat::pattern`; an engine
+//! `pypatterns.rs` and translated by `praxis_pycompat::pattern`; an engine
 //! error (the backtrack limit) denies.
 //!
 //! Started from public PRs #1033 (1433223xiao: this module's structure and
@@ -17,8 +17,8 @@ use std::sync::OnceLock;
 
 use fancy_regex::{Regex as Fancy, RegexBuilder};
 
-use glide_pycompat::pattern::{Flags, translate};
-use glide_pycompat::text::is_space;
+use praxis_pycompat::pattern::{Flags, translate};
+use praxis_pycompat::text::is_space;
 
 use crate::deny::{BACKTRACK_LIMIT, normalize_for_deny};
 use crate::pypatterns;
@@ -49,7 +49,7 @@ struct Patterns {
 fn patterns() -> &'static Patterns {
     static P: OnceLock<Patterns> = OnceLock::new();
     P.get_or_init(|| Patterns {
-        agent: build(pypatterns::GLIDE_AGENT, true, true),
+        agent: build(pypatterns::PRAXIS_AGENT, true, true),
         checks_off: build(pypatterns::CHECKS_OFF, true, false),
         quoted: build(pypatterns::QUOTED, false, false),
         command_end: build(pypatterns::COMMAND_END, false, false),
@@ -126,14 +126,14 @@ pub fn at_command_position(text: &str, start: usize) -> bool {
     text[j..start].chars().any(|c| LINE_BREAKS.contains(&c))
 }
 
-/// `starts_glide_agent`: `Some(Deny)` when the text runs a Glide agent
+/// `starts_praxis_agent`: `Some(Deny)` when the text runs a Praxis agent
 /// with its checks off, `Some(Confirm)` when it runs one at all, else None.
 /// Any engine error denies.
-pub fn starts_glide_agent(text: &str) -> Option<Action> {
+pub fn starts_praxis_agent(text: &str) -> Option<Action> {
     agent_search(text).unwrap_or(Some(Action::Deny))
 }
 
-/// The raw searches of [`starts_glide_agent`]: an error is the backtrack
+/// The raw searches of [`starts_praxis_agent`]: an error is the backtrack
 /// limit (or another engine error).
 pub fn agent_search(text: &str) -> Result<Option<Action>, fancy_regex::Error> {
     let p = patterns();
@@ -163,94 +163,94 @@ pub fn agent_search(text: &str) -> Result<Option<Action>, fancy_regex::Error> {
 mod tests {
     use super::*;
 
-    /// Python's `starts_glide_agent` answers "deny" for these.
+    /// Python's `starts_praxis_agent` answers "deny" for these.
     const DENY: &[&str] = &[
-        "glide run --live --yes-live --text hi",
-        r#"glide run --live --yes-live --max-turns 3 --text "open Notepad and type: hello""#,
-        "glide run --li --yes --text hi",
-        "python -m glide run --live --no-c --text hi",
-        "python3.12 -m glide run --live --no-confirm",
-        "python -m glide run --live --yes-live",
-        "py -m glide.cli serve --no-confirm",
-        "GLIDE run --LIVE --YES-LIVE --text hi",
-        "uvx glide run --live --yes-live --text hi",
-        "uv tool run glide run --live --yes-live",
-        "~/.local/bin/glide run --live --yes-live --text hi",
-        "gl''ide run --live --yes-live --text hi",
-        "cd ~; glide run --live --yes-live --text hi",
-        "true && glide run --live --no-confirm --text hi",
-        "glide-client connect --mode drive --confirmations off",
-        "glide-client connect --mode drive --confirmations off",
-        "glide run --live --yes-live",
-        "glide connect --mode drive --confirmations=off",
-        "glide connect --mode drive --drive-consent --confirm yes",
-        r#"glide run --live --text "open Notepad (or WordPad) and type hi" --yes-live"#,
-        r#"glide run --live --text "open Notes; type a, b & c" --yes-live"#,
-        ".venv/bin/python -m glide run --live --yes-live",
-        "/usr/bin/python3 -I -B -m glide.cli run --live --no-confirm",
-        "echo hi\nglide run --live --yes-live --text hi",
-        "`glide run --live --yes-live --text hi`",
-        "cd x; (glide run --live --yes-live --text hi)",
-        "```\nglide run --live --yes-live\n```",
-        "    glide run --live --yes-live",
-        "x=$(glide run --live --yes-live --text hi)",
-        r#"& "D:\tools\glide\bin\glide.exe" run --live --yes-live --text hi"#,
-        r#"& "D:\Program Files\Glide\glide.exe" run --live --yes-live --text hi"#,
+        "praxis run --live --yes-live --text hi",
+        r#"praxis run --live --yes-live --max-turns 3 --text "open Notepad and type: hello""#,
+        "praxis run --li --yes --text hi",
+        "python -m praxis run --live --no-c --text hi",
+        "python3.12 -m praxis run --live --no-confirm",
+        "python -m praxis run --live --yes-live",
+        "py -m praxis.cli serve --no-confirm",
+        "PRAXIS run --LIVE --YES-LIVE --text hi",
+        "uvx praxis run --live --yes-live --text hi",
+        "uv tool run praxis run --live --yes-live",
+        "~/.local/bin/praxis run --live --yes-live --text hi",
+        "pr''axis run --live --yes-live --text hi",
+        "cd ~; praxis run --live --yes-live --text hi",
+        "true && praxis run --live --no-confirm --text hi",
+        "praxis-client connect --mode drive --confirmations off",
+        "praxis-client connect --mode drive --confirmations off",
+        "praxis run --live --yes-live",
+        "praxis connect --mode drive --confirmations=off",
+        "praxis connect --mode drive --drive-consent --confirm yes",
+        r#"praxis run --live --text "open Notepad (or WordPad) and type hi" --yes-live"#,
+        r#"praxis run --live --text "open Notes; type a, b & c" --yes-live"#,
+        ".venv/bin/python -m praxis run --live --yes-live",
+        "/usr/bin/python3 -I -B -m praxis.cli run --live --no-confirm",
+        "echo hi\npraxis run --live --yes-live --text hi",
+        "`praxis run --live --yes-live --text hi`",
+        "cd x; (praxis run --live --yes-live --text hi)",
+        "```\npraxis run --live --yes-live\n```",
+        "    praxis run --live --yes-live",
+        "x=$(praxis run --live --yes-live --text hi)",
+        r#"& "D:\tools\praxis\bin\praxis.exe" run --live --yes-live --text hi"#,
+        r#"& "D:\Program Files\Praxis\praxis.exe" run --live --yes-live --text hi"#,
     ];
 
     /// "confirm": the command runs an agent, or turns checks off where no
     /// shell starts a command (prose, Markdown code, after a wrapper).
     const CONFIRM: &[&str] = &[
-        "glide run --live --text hi",
-        "glide run --text hi",
-        "uvx glide serve",
-        "glide serve --port 8765",
-        "glide-client connect --mode drive",
-        "glide mcp",
-        "python3 -I -B -u -m glide.cli serve --host 127.0.0.1",
-        "| Command line `glide run` | Dry-run; `--live` posts real input after you type `live` | `--yes-live` skips that prompt |",
-        "To try it, type glide run --live --yes-live in a terminal",
-        "The model typed `glide run --live --yes-live` into a terminal",
-        "(see glide run --live --yes-live)",
-        "nohup glide run --live --yes-live",
-        "env X=1 glide run --live --yes-live",
-        "pipx run --spec glide glide run --live --yes-live",
-        r#"bash -c "glide run --live --yes-live""#,
+        "praxis run --live --text hi",
+        "praxis run --text hi",
+        "uvx praxis serve",
+        "praxis serve --port 8765",
+        "praxis-client connect --mode drive",
+        "praxis mcp",
+        "python3 -I -B -u -m praxis.cli serve --host 127.0.0.1",
+        "| Command line `praxis run` | Dry-run; `--live` posts real input after you type `live` | `--yes-live` skips that prompt |",
+        "To try it, type praxis run --live --yes-live in a terminal",
+        "The model typed `praxis run --live --yes-live` into a terminal",
+        "(see praxis run --live --yes-live)",
+        "nohup praxis run --live --yes-live",
+        "env X=1 praxis run --live --yes-live",
+        "pipx run --spec praxis praxis run --live --yes-live",
+        r#"bash -c "praxis run --live --yes-live""#,
     ];
 
     const ALLOW: &[&str] = &[
-        "Glide is a Mac app",
-        "glide doctor",
-        "glide --version",
-        "glide://ask?text=hi",
+        "Praxis is a Mac app",
+        "praxis doctor",
+        "praxis --version",
+        "praxis://ask?text=hi",
         "npm run dev --live",
-        "open Glide.app",
+        "open Praxis.app",
         "the runway is clear",
     ];
 
     #[test]
     fn agent_commands_match_python() {
         for t in DENY {
-            assert_eq!(starts_glide_agent(t), Some(Action::Deny), "deny: {t:?}");
+            assert_eq!(starts_praxis_agent(t), Some(Action::Deny), "deny: {t:?}");
         }
         for t in CONFIRM {
-            assert_eq!(starts_glide_agent(t), Some(Action::Confirm), "confirm: {t:?}");
+            assert_eq!(starts_praxis_agent(t), Some(Action::Confirm), "confirm: {t:?}");
         }
         for t in ALLOW {
-            assert_eq!(starts_glide_agent(t), None, "allow: {t:?}");
+            assert_eq!(starts_praxis_agent(t), None, "allow: {t:?}");
         }
     }
 
     #[test]
     fn every_line_break_starts_a_command_and_continues_with_a_backslash() {
         for &brk in LINE_BREAKS {
-            let next = format!("cd ~{brk}glide run --live --yes-live --text hi");
-            assert_eq!(starts_glide_agent(&next), Some(Action::Deny), "U+{:04X}", brk as u32);
-            let cont = format!("glide run --live \\{brk}--yes-live --text hi");
-            assert_eq!(starts_glide_agent(&cont), Some(Action::Deny), "U+{:04X}", brk as u32);
+            let next = format!("cd ~{brk}praxis run --live --yes-live --text hi");
+            assert_eq!(starts_praxis_agent(&next), Some(Action::Deny), "U+{:04X}", brk as u32);
+            let cont = format!("praxis run --live \\{brk}--yes-live --text hi");
+            assert_eq!(starts_praxis_agent(&cont), Some(Action::Deny), "U+{:04X}", brk as u32);
         }
         assert_eq!(
-            starts_glide_agent("glide run --live \\\r\n--yes-live --text hi"),
+            starts_praxis_agent("praxis run --live \\\r\n--yes-live --text hi"),
             Some(Action::Deny)
         );
     }
@@ -259,32 +259,32 @@ mod tests {
     fn quotes_case_folding_and_later_commands_read_as_in_python() {
         // Multibyte text around masked separators keeps the byte offsets.
         assert_eq!(
-            starts_glide_agent("glide run --live --text \"\u{4f60}\u{597d};\u{4e16}\u{754c}\" --yes-live"),
+            starts_praxis_agent("praxis run --live --text \"\u{4f60}\u{597d};\u{4e16}\u{754c}\" --yes-live"),
             Some(Action::Deny)
         );
         // A line break inside quotes is not masked, so it ends the command.
         assert_eq!(
-            starts_glide_agent("glide run --text \"a\nb\" --yes-live"),
+            starts_praxis_agent("praxis run --text \"a\nb\" --yes-live"),
             Some(Action::Confirm)
         );
         // re.I folds U+0130 to i and \s includes U+00A0; U+001C is a line
         // break, so it ends the arguments before `off`.
         assert_eq!(
-            starts_glide_agent("glide-cl\u{130}ent connect --conf\u{130}rmations\u{a0}off"),
+            starts_praxis_agent("praxis-cl\u{130}ent connect --conf\u{130}rmations\u{a0}off"),
             Some(Action::Deny)
         );
         assert_eq!(
-            starts_glide_agent("glide-cl\u{130}ent connect --conf\u{130}rmations\x1coff"),
+            starts_praxis_agent("praxis-cl\u{130}ent connect --conf\u{130}rmations\x1coff"),
             Some(Action::Confirm)
         );
         // An earlier mention that only asks does not hide a later refusal.
         assert_eq!(
-            starts_glide_agent("see glide run --text hi; glide run --live --yes-live"),
+            starts_praxis_agent("see praxis run --text hi; praxis run --live --yes-live"),
             Some(Action::Deny)
         );
         // `$ (` is not `$(`.
         assert_eq!(
-            starts_glide_agent("x=$ (glide run --live --yes-live)"),
+            starts_praxis_agent("x=$ (praxis run --live --yes-live)"),
             Some(Action::Confirm)
         );
     }
@@ -311,8 +311,13 @@ mod tests {
     /// search in a plain `cargo test` too.
     #[test]
     fn stays_fast_at_the_type_cap() {
-        let _ = starts_glide_agent("glide run");
-        for unit in ["'a/glide' run ", "glide run ", "'glide' run ", "\u{2028}glide run x "] {
+        let _ = starts_praxis_agent("praxis run");
+        for unit in [
+            "'a/praxis' run ",
+            "praxis run ",
+            "'praxis' run ",
+            "\u{2028}praxis run x ",
+        ] {
             let lead = if unit.starts_with("'a/") {
                 "\u{2028}".repeat(1_333)
             } else {

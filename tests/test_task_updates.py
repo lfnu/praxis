@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from glide.config import Config
-from glide.live.agent import LiveAgent
-from glide.server.session import Session
+from praxis.config import Config
+from praxis.live.agent import LiveAgent
+from praxis.server.session import Session
 
 
 def app_fields(mcp):

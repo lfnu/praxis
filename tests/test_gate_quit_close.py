@@ -11,12 +11,12 @@ from brain_host import as_brain_host
 from test_gate_bypasses import FIELD, run
 from test_hold_bypass_probes import gate, in_order, wire_check
 
-from glide.commands import parse_line
-from glide.config import Config
-from glide.decide.fake import FakeDecider
-from glide.safety.gate import SafetyGate
-from glide.server.dispatch import WireGate
-from glide.server.session import Session
+from praxis.commands import parse_line
+from praxis.config import Config
+from praxis.decide.fake import FakeDecider
+from praxis.safety.gate import SafetyGate
+from praxis.server.dispatch import WireGate
+from praxis.server.session import Session
 
 MUST_CONFIRM = [
     ("macos", "cmd+q"),

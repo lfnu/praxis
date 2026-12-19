@@ -4,9 +4,9 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from glide.brain import RunResult
-from glide.config import Config
-from glide.server.session import Session
+from praxis.brain import RunResult
+from praxis.config import Config
+from praxis.server.session import Session
 
 
 def test_asked_is_noted_not_an_error():

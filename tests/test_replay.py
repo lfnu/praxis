@@ -6,8 +6,8 @@ from io import BytesIO, TextIOWrapper
 
 import pytest
 
-from glide.cli import main
-from glide.telemetry import read_run
+from praxis.cli import main
+from praxis.telemetry import read_run
 from test_routines import app
 
 

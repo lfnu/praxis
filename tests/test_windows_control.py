@@ -13,9 +13,9 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from glide import server
-from glide.config import Config
-from glide.mcp import Bridge
+from praxis import server
+from praxis.config import Config
+from praxis.mcp import Bridge
 
 
 async def ask(port, payload):
@@ -68,7 +68,7 @@ def test_bridge_reads_the_endpoint_or_falls_back(tmp_path):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows-only end to end")
 def test_windows_serve_and_bridge_end_to_end(monkeypatch, tmp_path):
-    import glide.mcp as mcp
+    import praxis.mcp as mcp
 
     async def run():
         ready = asyncio.get_running_loop().create_future()

@@ -4,9 +4,9 @@ import asyncio
 
 import pytest
 
-from glide import instant
-from glide.commands import Command, Rejected, parse_line, quote
-from glide.safety.gate import SafetyGate
+from praxis import instant
+from praxis.commands import Command, Rejected, parse_line, quote
+from praxis.safety.gate import SafetyGate
 from test_brain import make
 from test_instant import ack, client, send, until
 from brain_host import as_brain_host
@@ -108,7 +108,7 @@ def test_open_with_a_full_stop_follows_the_lead_rule():
 
 
 def test_tld_list_is_the_iana_root_zone():
-    from glide.tlds import TLDS
+    from praxis.tlds import TLDS
 
     assert {"com", "org", "io", "uk", "de", "dev", "app"} <= TLDS
     assert not {"csv", "notatld", "heic", "local", "localhost"} & TLDS

@@ -8,9 +8,9 @@ import pytest
 from mss.screenshot import ScreenShot
 from PIL import Image
 
-from glide.capture.backends import MSSBackend
-from glide.capture.gate import downscale
-from glide.types import DisplayGeometry
+from praxis.capture.backends import MSSBackend
+from praxis.capture.gate import downscale
+from praxis.types import DisplayGeometry
 
 
 @pytest.mark.parametrize("max_edge", [3, 2])

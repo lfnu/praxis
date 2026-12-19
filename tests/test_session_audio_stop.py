@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from glide.config import Config
-from glide.providers.fake import FakeProvider
-from glide.server.session import HEADER, Session
+from praxis.config import Config
+from praxis.providers.fake import FakeProvider
+from praxis.server.session import HEADER, Session
 
 from test_server import frame
 
@@ -43,8 +43,8 @@ def test_stop_cancels_the_planner_before_waiting_for_speech_cleanup(monkeypatch,
                 commands.extend(c["line"] for c in event["data"]["cmds"])
                 settled.set()
 
-        monkeypatch.setattr("glide.server.session.get_provider", lambda *_: Planner())
-        monkeypatch.setattr("glide.server.session.make_stt", lambda *_: SimpleNamespace(transcribe=transcribe))
+        monkeypatch.setattr("praxis.server.session.get_provider", lambda *_: Planner())
+        monkeypatch.setattr("praxis.server.session.make_stt", lambda *_: SimpleNamespace(transcribe=transcribe))
         session = Session(Config(provider="fake", decider="fake", stt="fake"), ws=SimpleNamespace(send=send))
         try:
             await session.receive(frame())
