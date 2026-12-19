@@ -24,6 +24,8 @@ git log --oneline HEAD..upstream/main
 
 ## Reviewed baseline
 
+[Glide b26039c](https://github.com/mapleaiorg/glide/commit/b26039c) adds the Rust runtime, stream retry protection, target matching and offline review. Praxis carries these changes under its own package, binary, environment and MCP names. Both products pin the same external Rust packages. See [plan review](rust-runtime.md) for a Guide exercise and run `make test-native` when updating either implementation.
+
 [Glide 24354fc](https://github.com/mapleaiorg/glide/commit/24354fc) includes the shared Guide prompts, Dry-run fallback, launch checks across all three product names and installer validation. Praxis already carries those behaviors under its own identifiers. The integration retains the LFNU palette, book mark, university profiles, lab, product version, installer identities and release destinations.
 
 To check for later changes, fetch upstream and run `git log --oneline HEAD..upstream/main`. Immediately after this sync the list should be empty.
