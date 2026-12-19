@@ -132,6 +132,9 @@ def trial(home, stage):
     grant = harness.submit(user, mission, "agent", 0, APPROVED[-1], 2, graph)
     # Retained outside the database before harness.claim, including in the reply-loss case.
     retained, public = digest(grant), lab.public
+    prior = lab.home / "prior.sqlite"
+    with closing(sqlite3.connect(path)) as src, closing(sqlite3.connect(prior)) as dest:
+        src.backup(dest)
     result = child(
         "--worker",
         dict(
@@ -173,8 +176,17 @@ def trial(home, stage):
     # read-only against the pin. No second execute call is ever issued.
     verified = child("--audit", dict(path=str(path), proof=proof, public=public, retained=retained, pin=pin))
     require(verified.returncode == 0 and verified.stdout.strip() == b"verified")
+    try:
+        recovery.verify_snapshot(prior, MAPLE, public, "north", digest(BEFORE), pin)
+    except tenant.Denied:
+        row["rollback"] = "denied"
+    else:
+        raise RuntimeError("stale database accepted against a newer checkpoint")
     wrong = copy.deepcopy(proof)
-    wrong["receipt"]["body"]["ledger"]["outcome"] = {}
+    # Re-sign a deliberately inconsistent fixture with the disposable test key.
+    # Verification must reject broken WorldLine linkage even with a valid signature.
+    wrong["receipt"]["body"]["ledger"]["outcome"]["commitment_id"] = "unrelated"
+    wrong["receipt"]["signature"] = lab.key.sign(wire(wrong["receipt"]["body"])).hex()
     for candidate, key, expected in [
         (wrong, public, retained),
         (proof, "00" * 32, retained),

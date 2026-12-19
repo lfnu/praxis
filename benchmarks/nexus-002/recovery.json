@@ -1,12 +1,12 @@
 {
   "checkpoint": {
-    "head": "8645221cef4aed6f43186cb20050e52827226885a1f5b4dc02648599eb2c1e1c",
+    "head": "b67338571be329ca529deb8eaf9466b58c119bf0b34d6157b4a6aa0509274bcc",
     "revision": 1,
     "state": "4f0cb3098c79a114ff69d9efda73d5d16387b5091805637e69532a3cad4d8411",
     "tenant": "north"
   },
-  "grant_sha256": "ecd9bab74266cbdfa21f94f40bd5ca87a8193549e906f2514acec3430551a7c8",
-  "public": "9b7ace1e957e31adb89db19611a9443af8cce280e55603d5e902ff3b1a516567",
+  "grant_sha256": "d760d86d1fc832d33e39830be33280dfd7f2dd09e0fce0e023ee9b81969e1f87",
+  "public": "0b3f559327e1016e1dbb9fe42fc07fa1c3dc5e2848b2e9b7ec2e0a8bd0ad5313",
   "trials": [
     {
       "attempts": 0,
@@ -36,9 +36,10 @@
       "attempts": 1,
       "decision": "verified",
       "fault": "after_commit",
-      "head": "80f8a6e522a15af1536b4e88b5700fe49469dc1df0be857b06b84f7903334dc6",
+      "head": "ba89a8b795cb64f2dc61edf3fb541e058e3f7f0e41402701832133ded3d3b4c8",
       "replayed": false,
       "revision": 1,
+      "rollback": "denied",
       "status": "completed",
       "stock": 48
     },
@@ -46,9 +47,10 @@
       "attempts": 1,
       "decision": "verified",
       "fault": "after_report",
-      "head": "8645221cef4aed6f43186cb20050e52827226885a1f5b4dc02648599eb2c1e1c",
+      "head": "b67338571be329ca529deb8eaf9466b58c119bf0b34d6157b4a6aa0509274bcc",
       "replayed": false,
       "revision": 1,
+      "rollback": "denied",
       "status": "completed",
       "stock": 48
     }
