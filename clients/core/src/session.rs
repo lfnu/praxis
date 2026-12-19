@@ -828,6 +828,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn required_operation_contract_rejects_legacy_and_unknown_replies() {
+        for contract in [None, Some("local/v1"), Some("managed/v2")] {
+            let (transport, _) = crate::transport::mem_pair();
+            let (backends, handles) = crate::fakes::backends(None);
+            let mut client = Client::new(ClientConfig::new("fixture"), transport, backends);
+            client.managed_operations = true;
+            let created = serde_json::from_value(json!({
+                "session":"s", "brain":"test", "operation_contract":contract
+            }))
+            .unwrap();
+            assert!(client.handle(&BrainEvent::SessionCreated(created)).is_err());
+            assert!(client.session.is_none() && handles.posted.borrow().is_empty());
+        }
+    }
+
+    #[test]
     fn a_refusal_hint_needs_one_unambiguous_input_family() {
         use crate::lines::parse;
         use crate::plan::plan;

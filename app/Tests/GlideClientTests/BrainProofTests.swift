@@ -188,3 +188,13 @@ extension BrainProofTests {
         #expect(results == [true, true, false, false])
     }
 }
+
+extension BrainProofTests {
+    @Test func unknownOperationVersionFailsBeforeCapture() {
+        let (s, _) = session(owner: false)
+        defer { s.close() }
+        s.handle(Envelope(type: EventType.sessionCreated, ts: 0,
+                          data: ["session": "s", "brain": "fake", "operation_contract": "managed/v2"]))
+        #expect(!s.brainVerified && s.stateTimer == nil)
+    }
+}

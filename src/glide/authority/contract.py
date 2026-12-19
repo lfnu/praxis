@@ -9,6 +9,8 @@ def managed_environment() -> bool:
 
 
 def negotiate(capabilities: set[str], required: bool) -> str:
+    if any(c.startswith("operation.") and c not in {"operation.v1", "operation.v1.managed"} for c in capabilities):
+        raise ValueError("unsupported operation contract")
     if "operation.v1.managed" in capabilities:
         if "operation.v1" not in capabilities:
             raise ValueError("managed client missing operation.v1")

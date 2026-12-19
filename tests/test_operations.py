@@ -119,3 +119,13 @@ def test_managed_sessions_stop_before_client_delivery(tmp_path, monkeypatch, rou
             assert not client.commands and not session.acted and not client.data("confirm.request")
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("caps", [{"operation.v1.managed"}, {"operation.v2.managed"}, {"operation.v1", "operation.v9"}])
+def test_unrecognized_operation_contract_never_downgrades(caps):
+    from glide.authority.contract import negotiate
+
+    with pytest.raises(ValueError):
+        negotiate(caps, False)
+    assert negotiate({"operation.v1"}, True) == "managed/v1"
+    assert negotiate(set(), False) == "local/v1"
