@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, replace
 from enum import Enum
+from typing import Any
 
 from ..authority import Effect, SessionPolicy
 from ..authority.maple import canonical_json
@@ -74,7 +75,7 @@ class Workspace:
             raise ValueError("unexpected argument")
         if action in (Action.EDIT, Action.FILL) and (not value or len(value) > 256 or not value.isprintable()):
             raise ValueError("bounded single line required")
-        change = {}
+        change: dict[str, Any] = {}
         match action:
             case Action.OPEN:
                 change = {"opened": True}

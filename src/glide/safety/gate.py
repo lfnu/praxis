@@ -58,7 +58,10 @@ import re
 import time
 import unicodedata
 from dataclasses import dataclass
-from typing import Awaitable, Callable, Iterable, Sequence
+from typing import TYPE_CHECKING, Awaitable, Callable, Iterable, Sequence
+
+if TYPE_CHECKING:
+    from ..authority import ConsequenceAuthority
 
 from ..commands import (
     Command,
@@ -1892,7 +1895,7 @@ class SafetyGate:
         # Consequence authority (glide.authority.ConsequenceAuthority): the
         # session's profile and, when configured, MAPLE grants. It can only
         # escalate a verdict; None keeps the gate exactly as it was.
-        self.authority = None
+        self.authority: ConsequenceAuthority | None = None
 
     @property
     def typed_line(self) -> str:

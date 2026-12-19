@@ -15,7 +15,10 @@ import sys
 import time
 from contextlib import nullcontext
 from dataclasses import dataclass, field, replace
-from typing import Callable, TextIO, Protocol
+from typing import TYPE_CHECKING, Callable, TextIO, Protocol
+
+if TYPE_CHECKING:
+    from ..world import DigitalWorld
 
 from ..console import pad, truncate
 from ..act.events import HeldState, OSEvent
@@ -436,7 +439,7 @@ class Brain:
         # None = no tables here, coordinates only.
         self.elements = elements
         self.table = None  # the table shown to the model this turn
-        self.world = None  # initialized only for authority-bound sessions
+        self.world: DigitalWorld | None = None  # initialized only for authority-bound sessions
         # Where the pointer and keyboard focus will be once the lines assessed
         # so far have run (safety gate targets, `_plan`), and where the
         # held mouse button went down.

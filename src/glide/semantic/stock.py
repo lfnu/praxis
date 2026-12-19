@@ -282,7 +282,8 @@ class ReceivingDesk:
             receipt = await authority.after(op, None, verified=True)
             body = (receipt or {}).get("body", {})
             if (
-                body.get("grant_id") != ticket.grant["grant_id"]
+                not receipt
+                or body.get("grant_id") != ticket.grant["grant_id"]
                 or body.get("intent_digest") != ticket.intent_digest
                 or body.get("verified") is not True
                 or body.get("post_state_digest") != authority.state
