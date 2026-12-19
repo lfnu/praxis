@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 import time
 import uuid
 from dataclasses import asdict
@@ -114,8 +115,16 @@ async def execute(args, desk, plan, stop, report):
                 else:
                     raise RuntimeError(f"unexpected grant on {label}")
         receipt = await desk.apply(plan, authority(stack.alice), human, stop)
-        if not ReceivingDesk(desk.path).reconcile(plan):
-            raise RuntimeError("restart reconciliation failed")
+        # A fresh, read-only process gets no identity or signing material.
+        # It cannot reuse the connection or the application adapter.
+        subprocess.run(
+            [sys.executable, "-IB", Path(__file__).with_name("check_stock.py"), desk.path],
+            input=json.dumps({"plan": asdict(plan), "receipt": receipt["body"]}),
+            text=True,
+            env={},
+            timeout=10,
+            check=True,
+        )
         stack.stop("effectd")
         h = stack.effectd_home
         verified = subprocess.check_output(
@@ -134,11 +143,17 @@ async def execute(args, desk, plan, stop, report):
             text=True,
             timeout=10,
         ).strip()
+        entries = (h / "ledger.jsonl").read_text().splitlines()
+        if (
+            len(entries) != len((h / "cps.jsonl").read_text().splitlines())
+            or sum(json.loads(entry) == receipt for entry in entries) != 1
+        ):
+            raise RuntimeError("receipt does not match the witnessed ledger")
         if "1 receipts" not in verified:
             raise RuntimeError("unexpected receipt count")
         report.update(
             status="verified",
-            restart="reconciled",
+            restart="reconciled in fresh read-only process",
             stock=desk.read().stock,
             cap_receipt_sha256=hashlib.sha256(json.dumps(receipt, sort_keys=True).encode()).hexdigest(),
             witness=verified,
