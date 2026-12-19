@@ -355,7 +355,31 @@ def test_sdk_tools():
             create_connected_server_and_client_session(build(s)) as c,
         ):
             tools = (await c.list_tools()).tools
-            assert len(tools) == 9 and all(t.description and t.inputSchema for t in tools)
+            from glide.native import engine
+
+            expected = {
+                "glide_" + name
+                for name in (
+                    "act",
+                    "observe",
+                    "run_task",
+                    "task_status",
+                    "tasks",
+                    "point",
+                    "decide",
+                    "stop",
+                    "set_mode",
+                )
+            }
+            if engine:
+                expected.add("glide_review")
+            assert len(tools) == len(expected) and {t.name for t in tools} == expected
+            assert all(t.description and t.inputSchema for t in tools)
+            if engine:
+                result = await c.call_tool(
+                    "glide_review", dict(lines=["click 20 30"], mode="guide", platform="macos", width=800, height=600)
+                )
+                assert not result.isError and "revise" in result.content[0].text
             assert (await c.call_tool("glide_observe", {})).content[1].mimeType == "image/jpeg"
             assert (await c.call_tool("glide_set_mode", {"mode": "drive"})).isError
             q = dict(name="ok", kind="predicate", instructions="Ready?")

@@ -866,7 +866,7 @@ impl LineParser {
         }
     }
 
-    fn line(&mut self, line: &str) -> Vec<Parsed> {
+    pub fn line(&mut self, line: &str) -> Vec<Parsed> {
         let stripped = strip(line).to_string();
         let mut line = line.to_string();
         if stripped.starts_with("```") {

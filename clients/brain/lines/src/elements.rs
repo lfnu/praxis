@@ -80,7 +80,7 @@ pub fn element_role(el: &Map<String, Value>) -> String {
 }
 
 /// A validated table (`ElementTable`). Elements keep the client's order.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ElementTable {
     /// The client's id for this table; element commands carry it back.
     pub table: String,

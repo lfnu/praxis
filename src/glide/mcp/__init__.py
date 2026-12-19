@@ -15,6 +15,7 @@ from mcp.types import ImageContent, TextContent
 from starlette.responses import Response
 from pydantic import BaseModel, Field
 
+from .. import native
 from ..config import load_config
 from ..server import Session, socket_path
 
@@ -168,6 +169,22 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         "needs_input" (done on a question for the user: bring it back to them), "completed",
         "stopped", or null while active or queued."""
         return await bridge.call("tasks")
+
+    if native.engine is not None:
+
+        @m.tool()
+        async def glide_review(
+            lines: list[str],
+            platform: Literal["macos", "windows", "linux"],
+            width: int,
+            height: int,
+            mode: Literal["dry-run", "guide"] = "dry-run",
+        ) -> dict:
+            """Preview 1–64 proposed pixel command lines before acting. Returns checkpoints without opening a session,
+            reading the desktop or granting approval. Use a fresh observation and the live gate for any later action."""
+            from ..review import review
+
+            return await asyncio.to_thread(review, lines, platform, width, height, mode)
 
     @m.tool()
     async def glide_act(lines: list[str]) -> list[str]:

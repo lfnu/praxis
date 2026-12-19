@@ -1,6 +1,6 @@
 # MapleAI Glide field guide
 
-[Build Glide](../README.md#install) · [Desktop controls](../README.md#the-macos-app) · [Privacy](../README.md#what-leaves-your-computer) · [Brand kit](brand/BRAND.md)
+[Build Glide](../README.md#install) · [Desktop controls](../README.md#the-macos-app) · [Privacy](../README.md#what-leaves-your-computer) · [Brand kit](brand/BRAND.md) · [Rust plan review](rust-runtime.md)
 
 ## First five minutes
 

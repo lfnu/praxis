@@ -134,6 +134,9 @@ jobs:
           umask 077
           printf '%s\n' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
           echo "GLIDE_NOTARY_KEY=$RUNNER_TEMP/notary.p8" >> "$GITHUB_ENV"
+      - name: Install pinned Rust for the native engine
+        if: steps.has.outputs.dmg == 'true'
+        run: rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --no-self-update
       - name: Build Glide.dmg (ad-hoc unless signing secrets exist)
         if: steps.has.outputs.dmg == 'true'
         # GLIDE_SIGN_ID comes from the keychain step, which runs only with the
@@ -141,7 +144,7 @@ jobs:
         env:
           GLIDE_NOTARY_KEY_ID: ${{ env.HAS_NOTARY == 'true' && secrets.NOTARY_KEY_ID || '' }}
           GLIDE_NOTARY_ISSUER: ${{ env.HAS_NOTARY == 'true' && secrets.NOTARY_ISSUER || '' }}
-        run: scripts/build_dmg.sh
+        run: RUSTUP_TOOLCHAIN="$RUST_TOOLCHAIN" scripts/build_dmg.sh
       - name: Mount it and prove the app runs its bundled brain
         if: steps.has.outputs.dmg == 'true'
         run: scripts/check_dmg.sh

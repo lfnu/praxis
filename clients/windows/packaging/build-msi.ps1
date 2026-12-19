@@ -182,6 +182,10 @@ if ($LASTEXITCODE -ne 0) { throw "pip could not install the locked wheels" }
 if ($LASTEXITCODE -ne 0) { throw "pip installed something that is not an exact pin" }
 & $Pip @Common --target $SitePackages --no-build-isolation --no-index $Root
 if ($LASTEXITCODE -ne 0) { throw "pip install of the brain failed" }
+& $Pip -I (Join-Path $Root "scripts\build_native.py") --stage $SitePackages
+if ($LASTEXITCODE -ne 0) { throw "Rust engine build failed" }
+& $Python -I -B -c "from glide.native import engine; assert engine is not None"
+if ($LASTEXITCODE -ne 0) { throw "the bundled Rust engine did not load" }
 Remove-Item -LiteralPath $BuildVenv -Recurse -Force
 # Strip this machine's paths, as the macOS DMG build does:
 # - direct_url.json records the checkout this was installed from (file:///...);
@@ -264,8 +268,9 @@ $Body = $LicenseText.Replace('\', '\\').Replace('{', '\{').Replace('}', '\}') -r
 $Needles = @($Root, $Stage) | ForEach-Object { $_; $_.Replace('\', '/') } | Select-Object -Unique
 $CargoNeedles = @($CargoHome) | ForEach-Object { $_; $_.Replace('\', '/') } | Select-Object -Unique
 $Own = @(Get-ChildItem -LiteralPath (Join-Path $Stage "bin") -Recurse -File) +
-  @(Get-ChildItem -LiteralPath $SitePackages -Directory | Where-Object { $_.Name -eq "glide" -or $_.Name -like "glide-*.dist-info" } |
+  @(Get-ChildItem -LiteralPath $SitePackages -Directory | Where-Object { $_.Name -eq "glide" -or $_.Name -like "maple_glide-*.dist-info" } |
     Get-ChildItem -Recurse -File) +
+  @(Get-ChildItem -LiteralPath $SitePackages -File -Filter "_glide_engine*.pyd") +
   @(Get-Item -LiteralPath (Join-Path $Stage "glide-brain.cmd"))
 if ($Own.Count -lt 3) { throw "the files to check for the cargo home were not found" }
 $Hits = @(Get-ChildItem -LiteralPath $Stage -Recurse -File | Select-String -SimpleMatch -Pattern $Needles -List) +

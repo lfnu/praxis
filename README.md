@@ -4,7 +4,7 @@
 
 Use voice or text to operate desktop software. Glide can explain an unfamiliar screen, preview an action or carry it out with your permission. Choose your model and check what each provider receives before sharing.
 
-[Build](#install) · [Field guide](docs/README.md) · [Privacy](#what-leaves-your-computer) · [Safety](SECURITY.md) · [Brand kit](docs/brand/BRAND.md) · [MIT](LICENSE)
+[Build](#install) · [Rust plan review](docs/rust-runtime.md) · [Field guide](docs/README.md) · [Privacy](#what-leaves-your-computer) · [Safety](SECURITY.md) · [Brand kit](docs/brand/BRAND.md) · [MIT](LICENSE)
 
 ## Try Glide
 
@@ -25,7 +25,7 @@ The same requests work as `/learn predict`, `/learn hint`, `/learn check` and `/
 
 ## Install
 
-This is a source build for Apple silicon on macOS 14 or later. Install the Command Line Tools and Python 3.11+ or uv. See the [Windows and Linux client guide](clients/README.md) for the preview clients. Signed MapleAI releases and trusted automatic updates are pending.
+This is a source build for Apple silicon on macOS 14 or later. Install the Command Line Tools and Python 3.11+ or uv. See the [Windows and Linux client guide](clients/README.md) for the preview clients. Signed MapleAI releases and trusted automatic updates are pending. With Cargo installed, the build also compiles the Rust engine. For a Python-only build, run `GLIDE_ENGINE=python make app` in a fresh checkout.
 
 ```bash
 git clone https://github.com/mapleaiorg/glide.git
@@ -300,6 +300,7 @@ Tools:
 | `glide_decide` | Ask the decision model typed questions about the current frame |
 | `glide_point` | Hand one mouse step (`Click the "Apply" button`) to the optional pointer lane |
 | `glide_stop` | Stop the planner and cancel pending commands |
+| [`glide_review`](docs/rust-runtime.md) | Preview proposed steps offline and identify where to pause for the user. Requires `make native` |
 | `glide_set_mode` | Switch between `dry-run`, `background`, `drive` and `guide` while idle |
 
 Run `glide serve` with the app connected and the MCP server drives the app through the same brain. With no app connected, it captures the screen itself and runs in dry-run only.

@@ -16,12 +16,14 @@ screenshot does not show reaches a model through the table.
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import native
 from .commands import element_name, element_role, quote
 
 MAX_ELEMENTS = 150  # what the prompt may carry; the client sends at most this many
@@ -103,12 +105,21 @@ class ElementTable:
     def fits(self, width: int, height: int) -> bool:
         return (self.width, self.height) == (width, height)
 
+    def _native_table(self):
+        # Keep client order. Numeric ids can be sparse or non-monotonic.
+        return native.encode({**vars(self), "elements": list(self.elements.items())})
+
     def lines(self, space: str = "pixels", limit: int = MAX_ELEMENTS) -> list[str]:
         """Compact prompt lines: `#2 button "Search" @734,144`.
 
         The point is the element's centre in the coordinate space the model
         writes (pixels or the 0-1000 grid), so it can match ids to the image.
         """
+        if native.engine and limit >= 0:
+            try:
+                return native.engine.prompt(self._native_table(), space, limit)
+            except native.UNSUPPORTED:
+                pass
         out = []
         for n, el in list(self.elements.items())[:limit]:
             cx, cy = el["x"] + el["w"] // 2, el["y"] + el["h"] // 2
@@ -130,6 +141,11 @@ class ElementTable:
 
     def state_text(self, limit: int = 40) -> str:
         """Names and values for a decision question ("App state ...")."""
+        if native.engine and limit >= 0:
+            try:
+                return native.engine.prompt(self._native_table(), None, limit)[0]
+            except native.UNSUPPORTED:
+                pass
         parts = []
         for el in list(self.elements.values())[:limit]:
             name, value = element_name(el), el.get("value")
@@ -148,6 +164,13 @@ def parse_table(data: dict) -> ElementTable:
     Keeps elements whose centre lies inside the frame and caps the table at
     MAX_ELEMENTS in the client's order (actionable and enabled first).
     """
+    if native.engine and isinstance(data.get("frame"), list) and isinstance(data.get("elements"), list):
+        try:
+            decoded = json.loads(native.engine.parse_table(native.encode(data)))
+            decoded["elements"] = dict(decoded["elements"])
+            return ElementTable(**decoded)
+        except native.UNSUPPORTED:
+            pass
     table, seq, frame, els = data.get("table"), data.get("frame_seq"), data.get("frame"), data.get("elements")
     if not (isinstance(table, str) and 0 < len(table) <= 64 and table.isprintable()):
         raise ValueError("invalid element table id")

@@ -15,7 +15,7 @@ pub const SCROLL_PX_PER_LINE: f64 = 40.0;
 pub const TYPE_CHUNK: usize = 20;
 
 /// One input event (`OSEvent`).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct OsEvent {
     /// mouse_move, mouse_down, mouse_up, mouse_drag, key_down, key_up,
     /// scroll, unicode or sleep.

@@ -7,7 +7,7 @@
 //! Y down, other displays offset by their origin (which can be negative).
 
 /// One frame's mapping (`Mapping` in mapping.py).
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, serde::Deserialize)]
 pub struct Mapping {
     pub shot_w: i64,
     pub shot_h: i64,

@@ -62,6 +62,7 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Awaitable, Callable, Iterable, Sequence
 
+from .. import native
 from ..commands import (
     Command,
     command_element,
@@ -1996,7 +1997,30 @@ class SafetyGate:
             return Verdict("confirm", ESCAPED_REASON)
         return None
 
+    def _native_rules(self, cmd: Command, held, *, risk_only=False):
+        # Do not send the entire accessibility record to the rule engine.
+        args = {k: cmd.args[k] for k in ("keys", "key", "text", "modifier") if k in cmd.args}
+        # Include the client's actual keys after reconnect, not just planned holds.
+        down = self.held_keys(held)
+        if self.mouse_held(held):
+            down.add("mouse")
+        return native.engine.rules(self.platform, self.mode, cmd.verb, native.encode(args), sorted(down), risk_only)
+
     def rule_check(self, cmd: Command, held: Iterable[str] = ()) -> Verdict | None:
+        if native.engine:
+            held = tuple(held)
+            try:
+                check, _ = self._native_rules(cmd, held)
+            except native.UNSUPPORTED:
+                return self._python_rules(cmd, held)
+            if check and check[0] == "deny":
+                return Verdict(*check)
+            # An independent veto stays in force for new Python safety fixes.
+            reference = self._python_rules(cmd, held)
+            return reference or (Verdict(*check) if check else None)
+        return self._python_rules(cmd, held)
+
+    def _python_rules(self, cmd: Command, held: Iterable[str]) -> Verdict | None:
         if cmd.verb in TEXT_VERBS:
             text = cmd.args["text"]
             v = self.text_rules(text)
@@ -2022,6 +2046,13 @@ class SafetyGate:
         return None
 
     def needs_risk_check(self, cmd: Command, held: Iterable[str] = ()) -> bool:
+        if native.engine:
+            held = tuple(held)
+            try:
+                if self._native_rules(cmd, held, risk_only=True)[1]:
+                    return True
+            except native.UNSUPPORTED:
+                pass
         if self.mode != "off" and cmd.verb in ("hold", "release") and cmd.args.get("key") == "mouse":
             # A button press, same risk as a click; the release is where a
             # button fires (hold on one spot, move, release on Delete).

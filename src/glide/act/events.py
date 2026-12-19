@@ -3,9 +3,11 @@ what live mode would post."""
 
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import dataclass, field
 
+from .. import native
 from ..commands import Command
 from .keys import KEY_CODES, MODIFIERS, flags_for
 from .mapping import Mapping
@@ -79,8 +81,24 @@ SCROLL_PX_PER_LINE = 40
 TYPE_CHUNK = 20  # CGEventKeyboardSetUnicodeString handles up to 20 UTF-16 units
 
 
+def _native_events(verb, args, mapping, held):
+    geometry = native.encode(vars(mapping)) if mapping is not None else None
+    output = native.engine.events(verb, native.encode(args), geometry, held.keys, held.button)
+    records, keys, button = json.loads(output)
+    events = [OSEvent(**item) for item in records]
+    # Commit only after every event has decoded successfully.
+    held.keys[:] = keys
+    held.button = button
+    return events
+
+
 def plan_events(cmd: Command, mapping: Mapping | None, held: HeldState) -> list[OSEvent]:
     """Translate one command. Mutates `held` for hold/release."""
+    if native.engine and (mapping is None or type(mapping) is Mapping):
+        try:
+            return _native_events(cmd.verb, cmd.args, mapping, held)
+        except native.UNSUPPORTED:
+            pass
     a = cmd.args
     f = held.flags
     v = cmd.verb
@@ -186,6 +204,11 @@ def plan_events(cmd: Command, mapping: Mapping | None, held: HeldState) -> list[
 
 
 def release_all(held: HeldState) -> list[OSEvent]:
+    if native.engine:
+        try:
+            return _native_events("release", {"key": "all"}, None, held)
+        except native.UNSUPPORTED:
+            pass
     evs = []
     if held.button:
         evs.append(OSEvent("mouse_up", button=held.button))

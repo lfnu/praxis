@@ -451,6 +451,13 @@ def stage(app: Path, cache: Path, root: Path = ROOT) -> Path:
     pip(common + ["--no-build-isolation", "--no-index", str(project)], "install the brain")
     pip(["-I", "-m", "pip", "check"], "confirm every dependency is installed")
     log(f"brain installed with {len(rows)} hash-locked dependencies")
+    site = brain / "python" / "lib" / f"python{PY_MINOR}" / "site-packages"
+    subprocess.run([py, "-I", root / "scripts/build_native.py", "--stage", site], env=env, check=True)
+    subprocess.run(
+        [py, "-I", "-B", "-c", "from glide.native import engine; assert engine is not None"],
+        env={**env, "GLIDE_ENGINE": "rust"},
+        check=True,
+    )
     strip_install_paths(brain / "python")
 
     prune(brain / "python")
@@ -552,7 +559,7 @@ def own_files(app: Path) -> list[Path]:
     binaries = [p for p in outside if contents / "MacOS" in p.parents]
     sites = sorted(runtime.glob("lib/python*/site-packages"))
     package = [p for s in sites for p in _files(s / PACKAGE)]
-    dist = [p for s in sites for d in sorted(s.glob("glide-*.dist-info")) for p in _files(d)]
+    dist = [p for s in sites for d in sorted(s.glob("maple_glide-*.dist-info")) for p in _files(d)]
     missing = [
         name
         for name, group in (
@@ -564,7 +571,8 @@ def own_files(app: Path) -> list[Path]:
     ]
     if missing:
         raise SystemExit(f"error: leak check cannot find our own files in {app}: " + ", ".join(missing))
-    return outside + package + dist
+    engines = [p for s in sites for p in s.glob("_glide_engine*.so")]
+    return outside + package + dist + engines
 
 
 def leaks(app: Path, needles: list[bytes], own_needles: list[bytes] | None = None) -> list[str]:

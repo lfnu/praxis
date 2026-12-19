@@ -1473,6 +1473,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"glide {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
+    from .review import add_parser as add_review_parser
+
+    add_review_parser(sub)
+
     def common(sp):
         sp.add_argument("--config", help="TOML config path")
         sp.add_argument(

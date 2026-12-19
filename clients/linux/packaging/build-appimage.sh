@@ -76,6 +76,9 @@ tar -xzf "$(fetch "$PYTHON")" -C "$APPDIR"   # extracts python/
 echo "4/6 brain and its pinned dependencies (wheels only)"
 "$APPDIR/python/bin/python3" -I -m pip install --disable-pip-version-check --no-cache-dir --no-compile \
   --only-binary ':all:' --no-binary glide "$ROOT"
+SITE=$(echo "$APPDIR"/python/lib/python3*/site-packages)
+"$APPDIR/python/bin/python3" -I "$ROOT/scripts/build_native.py" --stage "$SITE"
+GLIDE_ENGINE=rust "$APPDIR/python/bin/python3" -I -B -m glide.cli review --status
 # No microphone package, no tests, no caches in the image.
 find "$APPDIR/python" -name '__pycache__' -type d -prune -exec rm -rf {} +
 # pip records where a local project came from (direct_url.json holds the
@@ -88,8 +91,7 @@ for f in "$APPDIR"/python/lib/python3*/site-packages/*.dist-info/direct_url.json
 done
 
 echo "5/6 no build machine paths in what we ship"
-SITE=$(echo "$APPDIR"/python/lib/python3*/site-packages)
-OURS=("$APPDIR/usr" "$APPDIR/AppRun" "$APPDIR/glide.desktop" "$SITE/glide" "$SITE"/glide-*.dist-info)
+OURS=("$APPDIR/usr" "$APPDIR/AppRun" "$APPDIR/glide.desktop" "$SITE/glide" "$SITE"/maple_glide-*.dist-info "$SITE"/_glide_engine*.so)
 LEAKS=$(grep -rlF --binary-files=text -e "$HOME" -e "$ROOT" "${OURS[@]}" || true)
 if [ -n "$LEAKS" ]; then
   echo "build machine paths found in:" >&2

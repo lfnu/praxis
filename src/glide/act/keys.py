@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import sys
 
+from .. import native
+
 KEY_CODES: dict[str, int] = {
     # letters
     "a": 0,
@@ -166,6 +168,11 @@ MODIFIERS = frozenset(MODIFIER_FLAGS)
 
 def normalize_key(name: str) -> str | None:
     """Return the canonical key name, or None if unknown."""
+    if native.engine:
+        try:
+            return native.engine.key(name, sys.platform == "win32")
+        except native.UNSUPPORTED:
+            pass
     k = name.strip().lower()
     if not k:
         return None
@@ -181,6 +188,11 @@ def normalize_key(name: str) -> str | None:
 
 def parse_combo(combo: str) -> list[str] | None:
     """ "cmd+shift+t" -> ["cmd", "shift", "t"]; None if any key is unknown."""
+    if native.engine:
+        try:
+            return native.engine.combo(combo, sys.platform == "win32")
+        except native.UNSUPPORTED:
+            pass
     text = combo.strip()
     if text == "+":
         return None
