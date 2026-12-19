@@ -80,6 +80,17 @@ def _clean_text(v: Any) -> str | None:
     return " ".join(v.split())[:MAX_TEXT] or None
 
 
+def _clean_role(value: Any) -> str | None:
+    # AX roles are wire identifiers. Keep the Rust parity table even when a
+    # newer host assigns formerly unassigned characters. Do not fold localized
+    # titles, labels or safety evidence using an older character repertoire.
+    if isinstance(value, str) and not value.isascii():
+        from ._ax_unicode import FORMAT, NONPRINTABLE
+
+        value = NONPRINTABLE.sub(" ", FORMAT.sub("", value))
+    return _clean_text(value)
+
+
 def _int(v: Any) -> int | None:
     return v if type(v) is int and -(2**31) <= v < 2**31 else None
 
@@ -163,7 +174,7 @@ def parse_table(data: dict) -> ElementTable:
     for e in els:
         if not isinstance(e, dict):
             raise ValueError("invalid element")
-        n, role = _int(e.get("n")), _clean_text(e.get("role"))
+        n, role = _int(e.get("n")), _clean_role(e.get("role"))
         box = [_int(e.get(k)) for k in ("x", "y", "w", "h")]
         if n is None or n < 1 or role is None or None in box or n in seen:
             raise ValueError("invalid element")

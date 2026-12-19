@@ -69,3 +69,16 @@ def test_cli_corpus_requires_redeemed_ticket_before_input():
         authority.identity = Identity("t", "user", "agent", "s")
         with pytest.raises(MapleError, match="missing redeemed"):
             authority.begin_dispatch(cmd)
+
+
+def test_roles_follow_rust_wire_classes_even_on_newer_hosts():
+    import runpy
+
+    from glide.elements import _clean_role
+
+    root = Path(__file__).parents[1]
+    generated = runpy.run_path(str(root / "scripts/generate_ax_unicode.py"))["generate"]()
+    assert generated == (root / "src/glide/_ax_unicode.py").read_text()
+    assert _clean_role("AX\u1c89\u1c8aB") == "AX B"
+    assert _clean_role("AXTex\u200btField") == "AXTextField"
+    assert _clean_role("AXΣΑΣ") == "AXΣΑΣ"
