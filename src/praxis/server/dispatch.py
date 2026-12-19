@@ -8,7 +8,8 @@ from contextlib import suppress
 from io import BytesIO
 
 from PIL import Image
-from .. import draw
+from .. import draw, native
+from ..act import keys as key_names
 from ..act.quartz import DryRunBackend
 from ..act.executor import Executor, ExecResult
 from ..brain.loop import STOPPED_BEFORE_SEND, Brain
@@ -152,6 +153,11 @@ class WireGate(SafetyGate):
         names = self.s.state.get("held") or []
         if not isinstance(names, list) or not all(isinstance(k, str) for k in names):
             return set(MODIFIER_KEYS)
+        if native.engine:
+            try:
+                return set(native.engine.reported_held(names, key_names.sys.platform == "win32"))
+            except native.UNSUPPORTED:
+                pass
         return {_reported_name(k) for k in names}
 
     # The gate's own held set holds only keys it approved; the client

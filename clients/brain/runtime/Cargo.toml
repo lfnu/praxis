@@ -1,0 +1,28 @@
+[package]
+name = "praxis-runtime"
+description = "Offline Praxis plan review and native runtime bindings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "_praxis_engine"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "praxis-review"
+path = "src/main.rs"
+
+[features]
+python = ["dep:pyo3"]
+
+[dependencies]
+praxis-lines.workspace = true
+praxis-gate.workspace = true
+praxis-pycompat.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+# Stable CPython ABI. Only the in-process adapter needs Python headers and linking.
+pyo3 = { version = "=0.30.1", optional = true, features = ["abi3-py311"] }

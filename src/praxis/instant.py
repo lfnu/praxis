@@ -28,16 +28,19 @@ needed for a match.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import unicodedata
 from dataclasses import dataclass
 
+from . import native
+from .act import keys as key_names
 from .act.keys import parse_combo
-from .platforms import resolve_platform
-from .commands import MAX_TYPE_CHARS, quote
 from .commands import MAX_OPEN_CHARS as MAX_LINK_CHARS
+from .commands import MAX_TYPE_CHARS, quote
 from .open_links import instant_link, link_error
+from .platforms import resolve_platform
 
 REPEAT_WINDOW_S = 15.0
 NOTCH_PX = 120  # one scroll notch: 3 lines of 40 px in screenshot space
@@ -261,6 +264,20 @@ def match(
                 return None
             return Intent("press", keys=_shortcut_keys(m.lastgroup, platform))
 
+    if native.engine:
+        try:
+            # Keep the host key naming convention separate from the client OS.
+            mac = resolve_platform(platform) == "macos" if verb == "zoom" else False
+            result = native.engine.recognize(s, verb, rest, mac, key_names.sys.platform == "win32", last_scroll, now)
+            if result is None:
+                return None
+            values = json.loads(result)
+            if "keys" in values:
+                values["keys"] = tuple(values["keys"])
+            return Intent(**values)
+        except native.UNSUPPORTED:
+            pass
+
     if verb == "type" and rest:
         q = _quoted(rest)
         if q is not None:
@@ -380,6 +397,13 @@ def plan(intent: Intent, width: int, height: int, pointer: tuple[int, int] | Non
     (the pointer then does not jump), else at the frame centre. A click
     needs the pointer.
     """
+    if native.engine:
+        try:
+            return [native.engine.instant(native.encode(vars(intent)), width, height, pointer)]
+        except native.UNSUPPORTED:
+            pass
+        except ValueError as exc:
+            raise InstantError(str(exc)) from exc
     if width <= 0 or height <= 0:
         raise InstantError("no screen frame yet")
     if pointer is not None and not (0 <= pointer[0] < width and 0 <= pointer[1] < height):

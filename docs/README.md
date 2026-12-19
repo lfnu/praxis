@@ -1,6 +1,6 @@
 # Teaching with LFNU Praxis
 
-[Build Praxis Desktop](../README.md#install) · [Privacy](../README.md#what-leaves-your-computer) · [Deployment](deployment.md) · [Brand kit](brand/BRAND.md)
+[Build Praxis Desktop](../README.md#install) · [Privacy](../README.md#what-leaves-your-computer) · [Deployment](deployment.md) · [Brand kit](brand/BRAND.md) · [Rust plan review](rust-runtime.md)
 
 ## A ten-minute experiment
 

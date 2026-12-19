@@ -79,6 +79,10 @@ flowchart LR
 - **The Rust brain** (`clients/brain/*`) is being ported one part at a time:
   the deny and key-combination rules (`gate`), the command grammar and draw
   lines (`lines`), and Python string and regex compatibility (`pycompat`).
+  The [native runtime](docs/rust-runtime.md) connects these crates to the
+  Python process and handles stream retries, spoken target selection and
+  instant actions. A standalone reviewer exposes the same static checkpoints
+  to agents without opening a desktop session or authorizing input.
   Parity tests run the same generated cases through both implementations.
 
 ### Module map

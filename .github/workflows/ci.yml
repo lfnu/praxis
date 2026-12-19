@@ -113,6 +113,9 @@ jobs:
       - name: Clippy (warnings are errors) and every client test, end to end with the real brain
         if: runner.os != 'Windows'
         run: make ci-rust
+      - name: Rust engine and Python adapter parity
+        if: runner.os != 'Windows'
+        run: RUSTUP_TOOLCHAIN="$RUST_TOOLCHAIN" make test-native
       - name: Clippy and client tests (Windows)
         if: runner.os == 'Windows'
         run: |

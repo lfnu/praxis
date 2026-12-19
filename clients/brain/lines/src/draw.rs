@@ -701,7 +701,7 @@ pub fn to_frame(cmd: Command, width: i64, height: i64) -> Parsed {
 /// `window_s` seconds (a stuck model cannot flood), `max_kept` kept
 /// drawings at once (`clear` and `erase` free them), `answers_per_turn`
 /// answer cards. The client keeps its own limits too.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct DrawBudget {
     pub per_turn: i64,
     pub per_window: i64,

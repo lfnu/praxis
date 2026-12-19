@@ -79,8 +79,12 @@ if [ -n "$UV" ]; then
 else
   "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check -e "$TARGET"
 fi
+if command -v cargo >/dev/null 2>&1 && [ "${PRAXIS_ENGINE:-auto}" != python ]; then
+  "$VENV/bin/python" "$ROOT/scripts/build_native.py"
+fi
 "$VENV/bin/python" -m praxis.cli --version >/dev/null || fail "the brain did not import; see the pip output above"
 echo "    brain installed (pinned dependencies)"
+"$VENV/bin/python" -m praxis.cli review --status
 
 # Tell the app where its brain is. Paths only, never keys.
 SUPPORT="$HOME/Library/Application Support/Praxis"

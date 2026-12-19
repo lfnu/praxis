@@ -34,9 +34,12 @@ element's frame, read again when it draws, and the drawing follows it.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
+
+from . import native
 
 # Verbs the model writes. `highlight` stays its own verb (an older client
 # draws it); `box` is the same shape.
@@ -130,10 +133,20 @@ _AUTOLINK = re.compile(r"<([a-zA-Z][a-zA-Z0-9+.-]*:[^>\s]*)>")
 
 
 def asks_for_secret(text: str) -> bool:
+    if native.engine:
+        try:
+            return native.engine.asks_for_secret(text)
+        except native.UNSUPPORTED:
+            pass
     return bool(_ASKS_SECRET.search(text))
 
 
 def strip_links(text: str) -> str:
+    if native.engine:
+        try:
+            return native.engine.strip_links(text)
+        except native.UNSUPPORTED:
+            pass
     return _AUTOLINK.sub(r"\1", _MD_LINK.sub(r"\1", text))
 
 
@@ -575,6 +588,18 @@ class DrawBudget:
 
     def check(self, cmd, now: float) -> str | None:
         """None when the line may go out (and it is counted), else why not."""
+        if native.engine:
+            try:
+                state = native.encode({**vars(self), "kept": sorted(self.kept)})
+                reason, result = json.loads(native.engine.budget(state, cmd.verb, native.encode(cmd.args), now))
+                self.times = result["times"]
+                self.kept = set(result["kept"])
+                self.kept_anonymous = result["kept_anonymous"]
+                self.turn_count = result["turn_count"]
+                self.turn_answers = result["turn_answers"]
+                return reason
+            except native.UNSUPPORTED:
+                pass
         verb = base_verb(cmd.verb)
         if verb == "clear":
             self.kept.clear()

@@ -18,6 +18,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable
 
+from .. import native
 from ..capture.ring import FrameRing
 from ..commands import POINTER, Command, parse_line
 from ..elements import ElementStore, ElementTable
@@ -155,6 +156,26 @@ def score_candidate(target_words: list[str], roles: set[str] | None, c: dict) ->
 
 def match_ax(target: str, candidates: list[dict], threshold: float = 0.5) -> tuple[dict, float] | None:
     """Best AX candidate for a description, with ordinals ("second result")."""
+    if native.engine and isinstance(candidates, list):
+        # Keep the source objects in Python. The engine returns only an index
+        # and confidence, including for menu layers and ordinal references.
+        rows = [
+            (
+                candidate_text(c),
+                c.get("role", ""),
+                c.get("w", 1) > 0 and c.get("h", 1) > 0,
+                bool(c.get("layer")),
+                c.get("x", 0),
+                c.get("y", 0),
+            )
+            for c in candidates
+        ]
+        try:
+            hit = native.engine.resolve(target, rows, threshold, ROLE_WORDS, ORDINALS, STOP, INTERACTIVE)
+        except (*native.UNSUPPORTED, TypeError):
+            pass
+        else:
+            return (candidates[hit[0]], hit[1]) if hit is not None else None
     toks = words(target)
     ordinal = next((ORDINALS[t] for t in toks if t in ORDINALS), None)
     roles: set[str] | None = None

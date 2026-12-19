@@ -6,7 +6,7 @@
 
 Praxis helps you learn by using real software. Ask about a control on your screen, test a prediction, or hand an approved step to the computer. Switch between voice and text, choose a local or hosted model, and stop with **Esc twice**.
 
-[Source preview 0.1.0](CHANGELOG.md) · [Build](#install) · [Teaching guide](docs/README.md) · [Brand kit](docs/brand/BRAND.md) · [Privacy](#what-leaves-your-computer) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
+[Source preview 0.1.0](CHANGELOG.md) · [Build](#install) · [Rust plan review](docs/rust-runtime.md) · [Teaching guide](docs/README.md) · [Brand kit](docs/brand/BRAND.md) · [Privacy](#what-leaves-your-computer) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
 
 ## Try an experiment
 
@@ -27,7 +27,7 @@ Guide can point and explain. You perform the experiment. Its suggestions are mod
 
 ## Install
 
-This is a **source preview**. No LFNU signing key ships in the update feed. Build the Mac client on Apple silicon with macOS 14 or later and Command Line Tools. Python 3.13 supports the optional local speech stack.
+This is a **source preview**. No LFNU signing key ships in the update feed. Build the Mac client on Apple silicon with macOS 14 or later and Command Line Tools. Python 3.13 supports the optional local speech stack. With Cargo installed, the build also compiles the Rust engine. For a Python-only build, run `PRAXIS_ENGINE=python make app` in a fresh checkout.
 
 ```sh
 git clone https://github.com/lfnu/praxis.git
@@ -286,6 +286,7 @@ Tools:
 | `praxis_decide` | Ask the decision model typed questions about the current frame |
 | `praxis_point` | Hand one mouse step (`Click the "Apply" button`) to the optional pointer lane |
 | `praxis_stop` | Stop the planner and cancel pending commands |
+| [`praxis_review`](docs/rust-runtime.md) | Preview proposed steps offline and identify where to pause for the user. Requires `make native` |
 | `praxis_set_mode` | Switch between `dry-run`, `background`, `drive` and `guide` while idle |
 
 Run `praxis serve` with the app connected and the MCP server drives the app through the same brain. With no app connected, it captures the screen itself and runs in dry-run only.

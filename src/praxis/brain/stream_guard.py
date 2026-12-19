@@ -24,6 +24,7 @@ may write the same line twice on purpose (scroll down, then scroll down).
 
 from __future__ import annotations
 
+from .. import native
 from ..providers.base import Delta
 
 MAX_PENDING = 256  # chunks waiting for a gap; beyond this the stream is broken
@@ -31,6 +32,8 @@ MAX_PENDING = 256  # chunks waiting for a gap; beyond this the stream is broken
 
 class StreamGuard:
     def __init__(self) -> None:
+        self._stream = native.engine.Stream() if native.engine else None
+        self._missing = 0
         self.text = ""  # what was passed on: the reply as the parser sees it
         self.attempt = 0
         self._got = ""  # this attempt's text, contiguous from offset 0
@@ -43,12 +46,25 @@ class StreamGuard:
     @property
     def missing(self) -> int:
         """Chunks still waiting for a gap that was never filled."""
-        return len(self._pending)
+        return self._missing if self._stream is not None else len(self._pending)
 
     def feed(self, chunk: str) -> str:
         """The new text to pass on ("" when the chunk adds nothing yet)."""
         if self.diverged is not None:
             return ""
+        if self._stream is not None:
+            position = (chunk.offset, chunk.attempt) if isinstance(chunk, Delta) else None
+            try:
+                result = self._stream.feed(chunk, position, MAX_PENDING)
+            except native.UNSUPPORTED:
+                # Argument conversion failed before Rust saw this delta. Resume
+                # from the verified prefix, including unresolved gaps.
+                self._got, self._pending = self._stream.snapshot()
+                self._stream = None
+            else:
+                new, self.attempt, self.repeats, self.reordered, self.restarts, self._missing, self.diverged = result
+                self.text += new
+                return new
         if not isinstance(chunk, Delta):
             self._got += chunk
             return self._emit()

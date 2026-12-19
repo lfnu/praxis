@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .. import native
 from ..types import DisplayGeometry, Frame
 
 
@@ -31,6 +32,11 @@ class Mapping:
         return cls(frame.width, frame.height, d.x, d.y, d.width_pt, d.height_pt, d.display_id)
 
     def to_global(self, x: float, y: float) -> tuple[float, float]:
+        if native.engine:
+            try:
+                return native.engine.mapping(native.encode(vars(self)), "global", x, y)
+            except native.UNSUPPORTED:
+                pass
         x = min(max(x, 0), self.shot_w - 1)
         y = min(max(y, 0), self.shot_h - 1)
         gx = self.origin_x + (x + 0.5) * self.width_pt / self.shot_w
@@ -39,10 +45,21 @@ class Mapping:
 
     def to_shot(self, gx: float, gy: float) -> tuple[int, int] | None:
         """Global point -> screenshot pixel, or None if not on this display."""
+        if native.engine:
+            try:
+                point = native.engine.mapping(native.encode(vars(self)), "shot", gx, gy)
+                return None if point is None else (int(point[0]), int(point[1]))
+            except native.UNSUPPORTED:
+                pass
         lx, ly = gx - self.origin_x, gy - self.origin_y
         if not (0 <= lx < self.width_pt and 0 <= ly < self.height_pt):
             return None
         return int(lx * self.shot_w / self.width_pt), int(ly * self.shot_h / self.height_pt)
 
     def scale_delta(self, dx: float, dy: float) -> tuple[float, float]:
+        if native.engine:
+            try:
+                return native.engine.mapping(native.encode(vars(self)), "delta", dx, dy)
+            except native.UNSUPPORTED:
+                pass
         return dx * self.width_pt / self.shot_w, dy * self.height_pt / self.shot_h

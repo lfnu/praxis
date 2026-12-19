@@ -34,11 +34,13 @@ not start with a verb are ignored (kept in `LineParser.prose`).
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any, Union
 
-from . import draw
+from . import draw, native
+from .act import keys as key_names
 from .act.keys import MODIFIERS, normalize_key, parse_combo
 from .open_links import link_error
 
@@ -120,6 +122,11 @@ _ELEMENT = re.compile(r"#(\d{1,6})\b(.*)$", re.S)
 
 def quote(text: str) -> str:
     """Double-quoted, with the escapes `_unquote` (and the Swift parser) read."""
+    if native.engine:
+        try:
+            return native.engine.quote(text)
+        except native.UNSUPPORTED:
+            pass
     s = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
     return f'"{s}"'
 
@@ -354,6 +361,30 @@ def _element_line(verb: str, verb_raw: str, verb_word: str, rest: str, raw: str,
     return Command(kind, args, line, index, source=raw if raw != line else None)
 
 
+def _rust_parse(line, width, height, index, elements, stream=None):
+    table = None
+    if elements is not None and "#" in line:
+        items = getattr(elements, "elements", elements)
+        if not isinstance(items, dict) or any(type(key) is not int for key in items):
+            raise NotImplementedError("Custom element lookup")
+        table = native.encode((getattr(elements, "table", None), items))
+    raw, fence, prose = native.engine.parse(
+        line, (width, height), index, key_names.sys.platform == "win32", table, stream
+    )
+    parsed = None
+    if raw is not None:
+        data = json.loads(raw)
+        if data.pop("rejected", False):
+            parsed = Rejected(**data)
+        else:
+            args = data["args"]
+            if "element" in args:
+                # Preserve the original table entry, including object identity.
+                args["element"] = elements.get(args["el"])
+            parsed = Command(**data)
+    return parsed, fence, prose
+
+
 def parse_line(
     line: str, *, width: int | None = None, height: int | None = None, index: int = 0, elements=None
 ) -> Parsed | None:
@@ -363,6 +394,11 @@ def parse_line(
     with `.get(n) -> dict`, optionally `.table` for its id). Without it,
     element lines are rejected so the model falls back to coordinates.
     """
+    if native.engine:
+        try:
+            return _rust_parse(line, width, height, index, elements)[0]
+        except native.UNSUPPORTED:
+            pass
     s = _clean(line)
     if not s or s.startswith("#") or s.startswith("//"):
         return None
@@ -664,6 +700,19 @@ class LineParser:
         return self._line(line) if line.strip() else []
 
     def _line(self, line: str) -> list[Parsed]:
+        if native.engine:
+            try:
+                parsed, self.in_fence, prose = _rust_parse(
+                    line, self.width, self.height, self.count, self.elements, (self.space, self.in_fence)
+                )
+                if prose is not None:
+                    self.prose.append(prose)
+                if parsed is None:
+                    return []
+                self.count += 1
+                return [parsed]
+            except native.UNSUPPORTED:
+                pass
         stripped = line.strip()
         if stripped.startswith("```"):
             self.in_fence = not self.in_fence
