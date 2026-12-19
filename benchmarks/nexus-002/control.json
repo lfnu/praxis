@@ -1,16 +1,16 @@
 {
   "approval": "scripted fixture",
-  "cap_receipt_sha256": "5f689a3d95a2e3fcad1392b9dc1f810692466241a19156c12da44806b6b2812a",
+  "cap_receipt_sha256": "492409aa36d9b3de999cdb5d77044b3e785606aae407c692341006d58e0b0d14",
   "declined": "denied",
   "input_tokens": 74,
   "knowledge": {
     "knowledge_version": "ab6424eefbc00658d71911638c5a386d1758a0a02efe1c767b88c09b8439a4ce",
-    "record": "8716250206b77667d45e99656601a32e29c669c57b6fde50fb891d7af1d8c4d5",
+    "record": "cf32cbf286e6b9c6d403e755aafbd4e02b9948c3f25465a71b533377dee55cbb",
     "suite": "2c6137eaaecbb952d2840b7b961f0ad1c5a6e0faedd28d9848bdf382b491f344"
   },
   "lost_reply_injected": true,
   "model": "qwen3:0.6b",
-  "model_ms": 715.02,
+  "model_ms": 708.58,
   "model_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
   "output_tokens": 29,
   "preview": [
