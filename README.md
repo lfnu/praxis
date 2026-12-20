@@ -25,6 +25,14 @@ Guide can point and explain. You perform the experiment. Its suggestions are mod
 
 <img src="assets/praxis-desktop.png" width="610" alt="Praxis Desktop practice screen with Dry-run selected and the emergency stop shortcut">
 
+## Launch and stop on macOS
+
+Select **Settings → Voice → Whisper Small** to keep dictation on the Mac. A local speech installation needs Python 3.12 or 3.13. Run `scripts/install.sh --brain` after installing a supported version. The installer keeps a developer environment with a different Python intact.
+
+**Demo** always previews. Choose a working agent or use **Switch from Demo to installed Ollama**. Select **Background** for a launch behind your windows, or enable **Drive** to bring the app forward. Once connected, hold the Talk shortcut shown in the menu and say “Open Chrome Browser”. Release to finish. Dry-run only shows the plan.
+
+The menu bar has **Stop**, **Turn Off** and **Quit**. Stop cancels work and discards the current recording. Turn Off also closes the connection, releases shortcuts and stops the backend the app started. Turn On reconnects. Quit exits the app.
+
 ## Install
 
 This is a **source preview**. No LFNU signing key ships in the update feed. Build the Mac client on Apple silicon with macOS 14 or later and Command Line Tools. Python 3.13 supports the optional local speech stack. With Cargo installed, the build also compiles the Rust engine. For a Python-only build, run `PRAXIS_ENGINE=python make app` in a fresh checkout.

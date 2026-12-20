@@ -19,13 +19,21 @@ import Testing
     let home = "/Homes/me"
     let folders: Set<String> = ["/Homes/me", "/Homes/me/Downloads", "/Homes/me/Desktop", "/Homes/me/Projects", "/Applications"]
     let apps: [String: [String]] = [
-        "/Applications": ["Safari.app", "Visual Studio Code.app", "Notes.txt"],
+        "/Applications": ["Google Chrome.app", "Safari.app", "Visual Studio Code.app", "Notes.txt"],
         "/System/Applications": ["System Settings.app", "Notes.app"],
         "/System/Applications/Utilities": ["Terminal.app"],
     ]
 
     func resolve(_ name: String) -> OpenTarget? {
         OpenTarget.resolve(name, home: home, isFolder: { folders.contains($0) }, list: { apps[$0] ?? [] })
+    }
+
+    @Test func resolvesSpokenBrowsersExactly() {
+        for name in ["Chrome", "Chrome Browser", "Google Chrome browser", "chrome   BROWSER"] {
+            #expect(resolve(name) == .app(path: "/Applications/Google Chrome.app"))
+        }
+        #expect(resolve("Chrome Browser and close it") == nil)
+        #expect(resolve("Chrome Browser/Other") == nil)
     }
 
     @Test func resolvesFoldersAndApps() {

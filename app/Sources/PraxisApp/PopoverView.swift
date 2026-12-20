@@ -35,6 +35,16 @@ struct PopoverView: View {
     var body: some View {
         VStack(spacing: 0) {
             header.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 10)
+            HStack(spacing: 12) {
+                Button { state.stop() } label: { Label("Stop", systemImage: "stop.fill") }
+                    .disabled(state.poweredOff)
+                Button { state.poweredOff ? state.turnOn() : state.turnOff() } label: {
+                    Label(state.poweredOff ? "Turn On" : "Turn Off", systemImage: "power")
+                }
+                Spacer()
+                Button("Quit Praxis") { NSApp.terminate(nil) }
+            }
+            .controlSize(.small).padding(.horizontal, 14).padding(.bottom, 10)
             if let note = state.brainNote, state.status != .connected {
                 brainProblem(note).padding(.horizontal, 14).padding(.bottom, 10)
             }
@@ -44,8 +54,12 @@ struct PopoverView: View {
             if let offer = state.modelOffer {
                 modelOffer(offer).padding(.horizontal, 14).padding(.bottom, 10)
             }
-            askField.padding(.horizontal, 14)
-            talkHint.padding(.horizontal, 14).padding(.top, 6)
+            askField.disabled(state.poweredOff).padding(.horizontal, 14)
+            if state.poweredOff {
+                Text("Praxis is off. Turn it on to reconnect.").font(T.caption).padding(.top, 6)
+            } else {
+                talkHint.padding(.horizontal, 14).padding(.top, 6)
+            }
             if let note = state.talkMovedNote ?? state.shortcutNote {
                 shortcutNotice(note, dismissable: state.talkMovedNote != nil).padding(.horizontal, 14).padding(.top, 6)
             }
@@ -273,7 +287,12 @@ struct PopoverView: View {
                 .background(RoundedRectangle(cornerRadius: 8).fill(P.canopySoft))
             }
             liveToggle.padding(.bottom, 3)
+            if state.provider == "Demo" {
+                Button("Switch from Demo to installed Ollama") { state.useInstalledOllama() }
+                    .disabled(state.poweredOff)
+            }
             ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent)
+                .disabled(state.poweredOff)
             Text(BrainLaunch.provider(named: state.provider).scripted && state.mode != .guide
                  ? "The Demo model always runs as a dry run (or Guide): it plans and clicks nothing."
                  : state.mode.note).font(T.callout).foregroundStyle(P.ink2)
@@ -386,7 +405,7 @@ struct PopoverView: View {
             Button("History", action: openHistory).buttonStyle(LinkButton())
             Button("Settings", action: openSettings).buttonStyle(LinkButton())
             Spacer()
-            Button("Quit") { NSApp.terminate(nil) }.buttonStyle(LinkButton())
+
         }
     }
 

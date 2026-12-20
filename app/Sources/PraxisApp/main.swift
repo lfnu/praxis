@@ -285,6 +285,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         hotkey = nil
         stopHotkey = nil
         openHotkey = nil
+        guard !state.poweredOff else { return }
         var taken: [String] = []
         let talk = state.companion.talk
         refreshIndicator()  // the tooltip names the chosen talk shortcut
@@ -320,6 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     func applicationWillTerminate(_ n: Notification) {
+        state.stop()
         state.session?.close()
         state.cancelChatGPTSignIn?()  // a `codex login` still waiting stops with the app
         state.brain.stop()  // only stops a brain this app started
@@ -369,6 +371,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func statusMenu() -> NSMenu {
         let m = NSMenu()
         m.autoenablesItems = false
+        let stop = m.addItem(withTitle: "Stop now", action: #selector(stopNow), keyEquivalent: "")
+        stop.target = self
+        stop.isEnabled = !state.poweredOff
+        let power = m.addItem(withTitle: state.poweredOff ? "Turn On Praxis" : "Turn Off Praxis",
+                              action: #selector(togglePower), keyEquivalent: "")
+        power.target = self
+        m.addItem(.separator())
         if let u = updates {
             let check = NSMenuItem(title: u.menuTitle, action: #selector(UpdateController.menuAction), keyEquivalent: "")
             check.target = u
@@ -388,6 +397,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         m.addItem(withTitle: "Quit Praxis", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return m
     }
+
+    @objc func stopNow() { state.stop() }
+    @objc func togglePower() { state.poweredOff ? state.turnOn() : state.turnOff() }
 
     @objc func openSettingsWindow() { show("settings") }
 

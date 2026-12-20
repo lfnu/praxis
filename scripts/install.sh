@@ -42,9 +42,15 @@ MACOS_MAJOR=$(sw_vers -productVersion | cut -d. -f1)
 [ "$MACOS_MAJOR" -ge 14 ] || fail "Praxis needs macOS 14 or newer (this Mac has $(sw_vers -productVersion))."
 
 # ---------------------------------------------------------------- Python brain
-step "Python brain (.venv)"
+step "Python brain"
 VENV="$ROOT/.venv"
 UV="$(command -v uv || true)"
+# Keep an existing developer environment intact when it lacks speech wheels.
+if [ -x "$VENV/bin/python" ] && ! "$VENV/bin/python" -c 'import sys; sys.exit(not ((3, 12) <= sys.version_info[:2] < (3, 14)))'; then
+  if command -v python3.13 >/dev/null || command -v python3.12 >/dev/null || { [ -n "$UV" ] && "$UV" python find --no-python-downloads ">=3.12,<3.14" >/dev/null 2>&1; }; then
+    VENV="$ROOT/.venv-voice"
+  fi
+fi
 pick_python() {
   for name in python3.13 python3.12 python3.11 python3; do
     p="$(command -v "$name" || true)"

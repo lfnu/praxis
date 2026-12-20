@@ -147,7 +147,7 @@ final class AppState: ObservableObject {
                 cancelFirstLook("Stopped: the mode changed.")
                 // Live sends no request that would reconnect: without a new
                 // session its open mic would stream to nothing.
-                if live { connect() }
+                if live || (disclosureAccepted && demo != .running && !quietSessions) { connect() }
             }
         }
     }
@@ -736,7 +736,33 @@ final class AppState: ObservableObject {
     private var connectionAttempt = UUID()
 
     /// Start the local brain if needed (and allowed), then open the session.
+    @Published private(set) var poweredOff = false
+
+    func turnOff() {
+        poweredOff = true
+        reconnectWork?.cancel()
+        reconnectWork = nil
+        connectionAttempt = UUID()
+        stop()
+        let old = session
+        session = nil
+        old?.close()
+        status = .off
+        brainNote = nil
+        overlay.model.visible = false
+        if brainIsRunning() { stopOwnBrain() }
+        shortcutsChanged?()
+    }
+
+    func turnOn() {
+        poweredOff = false
+        overlay.model.visible = showBuddy
+        shortcutsChanged?()
+        connect()
+    }
+
     func connect() {
+        guard !poweredOff else { return }
         reconnectWork?.cancel()  // a connect now replaces a scheduled retry
         reconnectWork = nil
         let attempt = UUID()
@@ -778,7 +804,12 @@ final class AppState: ObservableObject {
         brainNote = brain.running ? nil : "Starting the brain"
         ensureBrain(url.absoluteString) { [weak self] outcome in
             // A newer connect() owns the session now; this completion is stale.
-            guard let self, self.connectionAttempt == attempt else { return }
+            guard let self else { return }
+            if self.poweredOff {
+                if self.brainIsRunning() { self.stopOwnBrain() }
+                return
+            }
+            guard self.connectionAttempt == attempt else { return }
             if case .failed = outcome { self.brainHealth(false) } else if outcome == .started { self.brainHealth(true) }
             switch outcome {
             case .started:
@@ -876,6 +907,23 @@ final class AppState: ObservableObject {
         applyBrainSettings()
     }
 
+    /// Only an explicit switch can leave Demo. Keep the current safety mode.
+    func useInstalledOllama() {
+        guard provider == "Demo", !poweredOff else { return }
+        listOllamaModels { [weak self] names in
+            guard let self, self.provider == "Demo", !self.poweredOff else { return }
+            let local = names.filter { !$0.lowercased().contains("cloud") }
+            guard let vision = ModelChoice.visionModel(local) else {
+                self.showProblem("Start Ollama and install a vision model, or choose an agent in Settings.")
+                return
+            }
+            self.provider = "Local"
+            self.model = vision
+            self.applyBrainSettings()
+            self.showAnswer("Using \(vision) on this Mac. Choose Background to open apps behind your windows.")
+        }
+    }
+
     func failPending(_ why: String) {
         pendingText.removeAll()
         if firstLook {
@@ -943,6 +991,10 @@ final class AppState: ObservableObject {
     /// What the app does with a session's events. Separate from opening it,
     /// so tests can drive a session that never connects anywhere.
     func wire(_ s: ClientSession) {
+        s.onUserStop = { [weak self, weak s] in
+            guard let self, let s, self.session === s else { return }
+            self.discardCapture()
+        }
         s.events.connected = { [weak self, weak s] created in
             guard let self, let s, self.session === s else { return }
             self.status = .connected
@@ -1030,6 +1082,7 @@ final class AppState: ObservableObject {
     /// by the model or the Live model, so the brain starts it as a model task
     /// (origin "model") and it never becomes a remembered task or preference.
     func ask(_ text: String, replay: Bool = false) {
+        guard !poweredOff else { return }
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return }
         // Name a missing permission now, instead of sending a request no frame can follow.
@@ -1173,8 +1226,22 @@ final class AppState: ObservableObject {
         connect()
     }
 
+    private func discardCapture() {
+        pendingText.removeAll()
+        wantsLive = false
+        endLive(notify: true)
+        if listening {
+            listening = false
+            mic.stop()
+            endAudioCapture()
+        }
+        testVoice?.stop()
+        overlay.model.setMicLevel(0)
+        overlay.model.set(state: .paused, text: "Stopped")
+    }
+
     func stop() {
-        pendingText.removeAll()  // a request still waiting for the brain is dropped too
+        discardCapture()
         session?.userStop()
         cancelFirstLook("Stopped before it finished.")
     }
@@ -1299,7 +1366,7 @@ final class AppState: ObservableObject {
     /// Live on: the mic streams continuously to the live model, which watches
     /// the screen and acts through the same safety gate and modes.
     func setLive(_ on: Bool) {
-        if on == live { return }
+        if poweredOff || on == live { return }
         if !on { wantsLive = false; endLive(notify: true); return }
         // Live streams the mic to its model: refused while the voice stays on
         // this Mac (the brain refuses it too), before asking for any consent.
@@ -1343,6 +1410,7 @@ final class AppState: ObservableObject {
 
     /// Push to talk: hold ⌃Space. In Live mode the mic is already open.
     func startListening() {
+        guard !poweredOff else { return }
         session?.stopSpeaking()  // the talk shortcut silences Praxis at once
         guard !listening, !live else { return }
         guard disclosureAccepted else { needsDisclosure = true; showDisclosure(); return }
@@ -1351,7 +1419,11 @@ final class AppState: ObservableObject {
             notify(CompanionNotice(short: problem.short, full: problem.full), state: .error)
             return
         }
-        if session == nil || status != .connected { connect() }
+        guard session != nil, status == .connected else {
+            if status != .connecting { connect() }
+            notify(CompanionNotice(short: "Connecting…", full: "Hold Talk again once connected. No audio was recorded."), state: .error)
+            return
+        }
         session?.resumeInput()
         mic.deviceID = chosenMicrophone
         session?.beginTalk()
@@ -1505,6 +1577,20 @@ final class AppState: ObservableObject {
 
     func commandDone(_ c: WireCommand, _ out: ExecOutcome) {
         var s = Step(id: c.cmd_id, line: c.line, text: Step.words(for: c.line), status: out.ok ? .done : .failed, ok: out.ok, via: out.via)
+        if case .open = CommandParser.parse(c.line)?.command, forcedMode == nil {
+            if out.via == "dry-run" {
+                s.text = "Preview only · nothing opened"
+                let note = provider == "Demo" ? "Demo only previews. Switch to a working agent, then choose Background or Drive." : "Dry-run only. Choose Background to launch behind your windows or Drive to bring the app forward."
+                showAnswer(note)
+                overlay.model.set(state: .idle, text: "Dry-run · nothing opened")
+            } else if out.error == "open_not_found" {
+                s.text = "App or folder not found"
+                showProblem("Couldn’t find that app or folder. Check its name in Applications.")
+            } else if out.ok, mode == .background, out.observed["open"] == "app" {
+                s.text += " in the background"
+                overlay.model.set(state: .idle, text: s.text)
+            }
+        }
         if let w = confirmStarted.removeValue(forKey: c.cmd_id) { s.waitedMs = Date().timeIntervalSince(w) * 1000 }
         TaskBook.record(s, session: brainSession, in: &tasks)
     }

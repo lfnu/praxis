@@ -173,6 +173,8 @@ public final class ClientSession {
     /// Whether the app's microphone is capturing right now (push to talk
     /// held, or Live on). The app owns the microphone, so it answers; nil
     /// counts Live alone. Read on the main thread, where brain events land.
+    /// The microphone is owned by the app, including during a global Escape stop.
+    public var onUserStop: (() -> Void)?
     public var microphoneOpen: (() -> Bool)?
     lazy var voice = VoicePlayer()
     var lastState: ClientState?
@@ -1371,7 +1373,9 @@ public final class ClientSession {
         insertPending = false
         if scope == .escape {
             voice.flush()
+            talk.begin(keeping: false)  // discard any copy retained for on-device fallback
             escapePressed()
+            onUserStop?()
         }
         inFlight = nil
         busy = false
