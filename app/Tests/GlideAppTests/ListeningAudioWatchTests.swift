@@ -48,6 +48,40 @@ private func watchState(_ mic: FakeMic) -> AppState {
     return s
 }
 
+@Test @MainActor func stopDiscardsTalkAndPowerOffPreventsRestart() throws {
+    let mic = FakeMic()
+    let s = watchState(mic)
+    let client = try #require(s.session)
+    s.wire(client)
+    s.startListening()
+    #expect(s.listening)
+    client.userStop()
+    #expect(!s.listening && mic.stops == 1)
+    s.stopListening()
+    s.turnOff()
+    s.startListening()
+    s.connect()
+    #expect(s.poweredOff && s.status == .off && s.session == nil && mic.starts == 1)
+}
+
+@Test @MainActor func stopClosesLiveMic() {
+    let mic = FakeMic()
+    let s = watchState(mic)
+    s.setLive(true)
+    #expect(s.live)
+    s.stop()
+    #expect(!s.live && !s.wantsLive && mic.stops == 1)
+}
+
+@Test @MainActor func demoSwitchUsesInstalledLocalVisionAndPreservesDryRun() {
+    let s = watchState(FakeMic())
+    s.provider = "Demo"
+    s.applyBrainSettings = {}
+    s.listOllamaModels = { $0(["vision:cloud", "qwen3.5:4b"]) }
+    s.useInstalledOllama()
+    #expect(s.provider == "Local" && s.model == "qwen3.5:4b" && s.effectiveMode == .dryRun)
+}
+
 // MARK: - Pure watchdog
 
 @Test func watchWarnsOnceAfterNoAudioAndRecoversWhenAudioReturns() {

@@ -145,6 +145,16 @@ final class FakeRecognizer: OnDeviceRecognizer {
         #expect(errors().count == 1)
     }
 
+    @Test func emergencyStopDiscardsTheFallbackRecording() {
+        let (s, _, _) = session(FakeRecognizer())
+        s.beginTalk()
+        s.sendAudio(PCMChunker.littleEndian([7]), seq: 1)
+        #expect(!s.talkPCM.isEmpty)
+        s.userStop()
+        s.sendAudio(PCMChunker.littleEndian([8]), seq: 2)
+        #expect(s.talkPCM.isEmpty)
+    }
+
     @Test func eachPushToTalkStartsAFreshCopy() {
         let (s, _, _) = session(FakeRecognizer())
         talk(s)

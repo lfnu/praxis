@@ -23,6 +23,14 @@ The same requests work as `/learn predict`, `/learn hint`, `/learn check` and `/
 
 <img src="assets/glide-desktop.png" width="620" alt="MapleAI Glide practice screen with Dry-run selected">
 
+## Launch and stop on macOS
+
+Select **Settings → Voice → Whisper Small** to keep dictation on the Mac. A local speech installation needs Python 3.12 or 3.13. Run `scripts/install.sh --brain` after installing a supported version. The installer keeps a developer environment with a different Python intact.
+
+**Demo** always previews. Choose a working agent or use **Switch from Demo to installed Ollama**. Select **Background** for a launch behind your windows, or enable **Drive** to bring the app forward. Once connected, hold the Talk shortcut shown in the menu and say “Open Chrome Browser”. Release to finish. Dry-run only shows the plan.
+
+The menu bar has **Stop**, **Turn Off** and **Quit**. Stop cancels work and discards the current recording. Turn Off also closes the connection, releases shortcuts and stops the backend the app started. Turn On reconnects. Quit exits the app.
+
 ## Install
 
 This is a source build for Apple silicon on macOS 14 or later. Install the Command Line Tools and Python 3.11+ or uv. See the [Windows and Linux client guide](clients/README.md) for the preview clients. Signed MapleAI releases and trusted automatic updates are pending. With Cargo installed, the build also compiles the Rust engine. For a Python-only build, run `GLIDE_ENGINE=python make app` in a fresh checkout.

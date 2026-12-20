@@ -285,6 +285,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         hotkey = nil
         stopHotkey = nil
         openHotkey = nil
+        guard !state.poweredOff else { return }
         var taken: [String] = []
         let talk = state.companion.talk
         refreshIndicator()  // the tooltip names the chosen talk shortcut
@@ -320,6 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     func applicationWillTerminate(_ n: Notification) {
+        state.stop()
         state.session?.close()
         state.cancelChatGPTSignIn?()  // a `codex login` still waiting stops with the app
         state.brain.stop()  // only stops a brain this app started
@@ -369,6 +371,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func statusMenu() -> NSMenu {
         let m = NSMenu()
         m.autoenablesItems = false
+        let stop = m.addItem(withTitle: "Stop now", action: #selector(stopNow), keyEquivalent: "")
+        stop.target = self
+        stop.isEnabled = !state.poweredOff
+        let power = m.addItem(withTitle: state.poweredOff ? "Turn On Glide" : "Turn Off Glide",
+                              action: #selector(togglePower), keyEquivalent: "")
+        power.target = self
+        m.addItem(.separator())
         if let u = updates {
             let check = NSMenuItem(title: u.menuTitle, action: #selector(UpdateController.menuAction), keyEquivalent: "")
             check.target = u
@@ -388,6 +397,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         m.addItem(withTitle: "Quit Glide", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return m
     }
+
+    @objc func stopNow() { state.stop() }
+    @objc func togglePower() { state.poweredOff ? state.turnOn() : state.turnOff() }
 
     @objc func openSettingsWindow() { show("settings") }
 
@@ -469,10 +481,22 @@ enum StatusIcon {
         let size = NSSize(width: 18, height: 18)
         let img = NSImage(size: size, flipped: true) { _ in
             let p = NSBezierPath()
-            for (i, point) in GlideMark.points.enumerated() {
-                let pt = NSPoint(x: 1 + point.x * 0.16, y: 1 + point.y * 0.16)
+            let leaf: [(CGFloat, CGFloat)] = [
+                (50, 2), (60, 22), (70, 16), (66, 40), (81, 27), (84, 36), (98, 33), (92, 49),
+                (98, 54), (70, 74), (73, 83), (53, 80), (53, 98), (47, 98), (47, 80), (27, 83),
+                (30, 74), (2, 54), (8, 49), (2, 33), (16, 36), (19, 27), (34, 40), (30, 16), (40, 22),
+            ]
+            for (i, point) in leaf.enumerated() {
+                let pt = NSPoint(x: 1 + point.0 * 0.16, y: 1 + point.1 * 0.16)
                 if i == 0 { p.move(to: pt) } else { p.line(to: pt) }
             }
+            p.close()
+            // Let the menu bar show through the arrow at either appearance.
+            p.windingRule = .evenOdd
+            p.move(to: NSPoint(x: 5.3, y: 6.0))
+            p.line(to: NSPoint(x: 11, y: 7.5))
+            p.curve(to: NSPoint(x: 7, y: 11.1), controlPoint1: NSPoint(x: 13.1, y: 11),
+                    controlPoint2: NSPoint(x: 9, y: 13))
             p.close()
             NSColor.labelColor.setFill()
             p.fill()

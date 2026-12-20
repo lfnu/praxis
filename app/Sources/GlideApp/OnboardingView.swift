@@ -211,6 +211,7 @@ struct OnboardingView: View {
             .overlay(Capsule().stroke(OB.line, lineWidth: 1))
             .accessibilityElement(children: .ignore)
             .obLabel(progressLabel)
+            Button("Quit") { NSApp.terminate(nil) }.buttonStyle(OBTextButton(accent: false))
         }
     }
 
@@ -304,7 +305,7 @@ struct OnboardingView: View {
                 ? Copy(title: "All allowed", subtitle: "Glide can see, hear and act. Nothing more to do here.")
                 : Copy(title: "Let Glide see, hear and act", subtitle: "Allowed ones fold away. Each button opens the right page in System Settings.")
         case .voice: return Copy(title: "Set up voice", subtitle: "Pick a speech model to keep your voice on this Mac. Answers appear written on screen.")
-        case .practice: return Copy(title: "Try it safely", subtitle: "Practice here first. In Guide, Glide points and you act. Background lets Glide act for you.")
+        case .practice: return Copy(title: "Try it safely", subtitle: "Dry-run previews only. To try “Open Chrome Browser”, choose Background. Chrome opens behind your windows. Use Drive from the menu bar to bring it forward.")
         }
     }
 
@@ -501,6 +502,10 @@ struct OnboardingView: View {
                 .obControl(hasKey ? "Try a dry run on your own screen" : "Try \(AppState.instantDemoText) on your screen",
                            hint: "Dry run: Glide looks and plans on your real screen, and clicks nothing. Uses the model you picked.")
                 if let line = demoLine { Text(line).font(.callout).foregroundStyle(OB.ink2).lineLimit(2) }
+            }
+            if state.provider == "Demo" {
+                Text("Demo only previews. Choose an agent to open real apps.").foregroundStyle(OB.ink2)
+                Button("Use installed Ollama") { state.useInstalledOllama() }.buttonStyle(OBTextButton(accent: true))
             }
             HStack(spacing: 12) {
                 Text("Mode").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)

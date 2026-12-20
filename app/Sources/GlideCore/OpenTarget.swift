@@ -73,7 +73,13 @@ public enum OpenTarget: Equatable, Sendable {
             if isFolder(path) { return .folder(path: path) }
         }
         guard !n.contains("/") else { return nil }
-        let want = low.hasSuffix(".app") ? low : low + ".app"
+        // Dictation often includes "browser". Never fuzzy-match app names or paths.
+        let spoken = low.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        let aliases = ["chrome": "google chrome", "chrome browser": "google chrome",
+                       "google chrome browser": "google chrome", "safari browser": "safari",
+                       "firefox browser": "firefox", "edge browser": "microsoft edge"]
+        let app = aliases[spoken] ?? low
+        let want = app.hasSuffix(".app") ? app : app + ".app"
         for dir in appDirectories(home: home) {
             if let hit = list(dir).first(where: { $0.lowercased() == want }) { return .app(path: dir + "/" + hit) }
         }

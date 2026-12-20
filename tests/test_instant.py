@@ -27,6 +27,7 @@ from ws_test_server import APP_OWNER_TOKEN, owner_fields, socket_dir, ws_connect
 @pytest.mark.parametrize(
     "text, kind, extra",
     [
+        ("Open Chrome Browser.", "open", dict(text="Chrome Browser")),
         ("scroll down", "scroll", dict(dy=360)),
         ("Scroll up 5", "scroll", dict(dy=-600)),
         ("scroll down by 2 notches", "scroll", dict(dy=240)),
