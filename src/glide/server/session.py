@@ -383,6 +383,7 @@ class Session:
         # here; it reaches only the planner prompt.
         self.memory = ""
         self.user_tasks = set()  # task ids the user started in the app (origin "user")
+        self.task_modes = {}  # task id -> the mode of its last run, for MCP clients
         self.routines = {}  # supplied by this client only, never read from another session
         self.displays = {}  # display id -> session.create display info (origin, size in points)
         self.last_scroll = None  # (brain clock, dx, dy) of the last scroll that ran: "again"
@@ -942,8 +943,12 @@ class Session:
         "needs_input" when its last run ended on a question to the user (a
         say line, public #1164): the caller should bring the question back,
         not read the task as done. "completed", "stopped", and None while it
-        is active or queued. state, notes and task_id are unchanged."""
+        is active or queued. state, notes and task_id are unchanged.
+        `mode`, once it has run, is the mode it ran in: "completed" in dry-run means that
+        Glide showed the plan and did nothing on the screen."""
         d = self.describe(t)
+        if t.id in self.task_modes:
+            d["mode"] = self.task_modes[t.id]
         if d["state"] == "stopped":
             d["outcome"] = "stopped"
         elif d["state"] == "done":
@@ -1147,6 +1152,7 @@ class Session:
             self.mode = previous
             raise
         t = self.tasks.activate(key) if key else self.tasks.add(text, activate=True)
+        self.task_modes[t.id] = self.mode
         if self.telemetry:
             self.telemetry.event("task_start", task_id=t.id, mode=self.mode)
         if user:
@@ -1342,6 +1348,7 @@ class Session:
         """Run an instant command as a task of its own (src/glide/instant.py)."""
         self.mode = mode or self.mode
         t = self.tasks.add(text, activate=True)
+        self.task_modes[t.id] = self.mode
         if user:
             self.user_tasks.add(t.id)
         if self.telemetry:
@@ -1791,7 +1798,8 @@ class Session:
                         except ValueError as exc:
                             log(f"refused run_task: {exc}")
                             raise
-                return await self.start(**args, user=False)  # an MCP client, not the user
+                started = await self.start(**args, user=False)  # an MCP client, not the user
+                return started | {"mode": self.task_modes.get(started["task_id"])}
             case "act":
                 self.idle()
                 self.validate_mode(self.mode)
