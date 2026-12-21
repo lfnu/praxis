@@ -1,0 +1,35 @@
+#!/bin/bash
+# Fresh synthetic state, local sockets and no external credentials.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+export TRUST_ROOT="$(cd .. && pwd -P)" LC_ALL=C
+unset PGHOST PGHOSTADDR PGPORT PGSERVICE PGDATABASE PGUSER DATABASE_URL PGPASSWORD PGOPTIONS
+work=$(mktemp -d /tmp/glide-stock.XXXXXXXX)
+export TRUST_WORK="$(cd "$work" && pwd -P)"
+cleanup() {
+    if [[ -f "$work/db/postmaster.pid" ]]; then
+        pg_ctl -D "$work/db" -m fast -w stop >/dev/null || return
+    fi
+    rm -rf -- "$work"
+}
+trap cleanup EXIT
+export GLIDE_HERMON_SDK="$TRUST_ROOT/hermon/sdk/python/hermon_local.py"
+export GLIDE_HERMON_PROVIDER="$TRUST_ROOT/hermon/target/release/hermon-harness-provider"
+export GLIDE_HERMON_MODEL="${GLIDE_HERMON_MODEL:-$HOME/.ollama/models/blobs/sha256-7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa}"
+for arg in "$@"; do
+    if [[ "$arg" == "--apply" || "$arg" == "--qualify" || "$arg" == "--faults" ]]; then
+        initdb -D "$work/db" --auth-local=trust --auth-host=reject --no-locale -E UTF8 -U nexus >/dev/null
+        pg_ctl -D "$work/db" -l "$work/postgres.log" -o "-k $TRUST_WORK -c listen_addresses='' -c unix_socket_permissions=0700" -w start >/dev/null
+        export PGHOST="$TRUST_WORK" PGUSER=nexus PGDATABASE=postgres
+        for file in "$TRUST_ROOT"/hermon-infra/migrations/*.sql; do
+            psql -X -v ON_ERROR_STOP=1 -q -f "$file" >/dev/null
+        done
+        psql -X -v ON_ERROR_STOP=1 -q <<'SQL'
+CREATE ROLE introspector LOGIN;
+GRANT SELECT ON api_keys, memberships, users TO introspector;
+SQL
+        break
+    fi
+done
+"${GLIDE_PYTHON:-.venv/bin/python}" -IB scripts/stock_demo.py "$@"

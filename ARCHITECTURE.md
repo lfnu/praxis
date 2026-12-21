@@ -1,5 +1,31 @@
 # MapleAI Glide architecture
 
+## GLIDE-NEXUS-002 · Operation admission
+
+[GLA-016](docs/architecture/GLA-016.md) describes operation.v1 negotiation,
+managed desktop restrictions and single-use Mac document binding. The
+[mission experiment](integrations/maple-runtime/MISSIONS.md) uses the MAPLE
+reference supervisor and its signed WorldLine evidence for local reservations.
+Only a separate CAP path may change the synthetic receiving bin. Neither
+fixture provides permission to inject desktop input.
+
+## Experimental path in GLIDE-NEXUS-001
+
+The [GLA series](docs/architecture/README.md) and [decision record](docs/architecture/ADR-001.md)
+describe the source preview. The receiving desk does not extend the desktop command schema.
+The desktop brain now projects authorized observations into a bounded world.
+The inventory demo has its own local proposal schema and shares the gate's
+human review and CAP path. It cannot call an OS executor.
+
+```text
+typed receipt → bounded grammar → qualified HKP → Hermon proposal → preview
+    → SafetyGate.review → MAPLE CAP → SQLite effect → read-only check
+    → compare receipt with verified ledger and witness checkpoints
+```
+
+The receiving desk stops at one synthetic CAP effect. General teaching and
+production native adapters remain open.
+
 This document describes Glide as it runs today, the architecture it is growing
 into, and the rules that keep the two connected. It is written for engineers
 and for AI coding agents working in this repository (see also
@@ -173,7 +199,7 @@ capabilities; it cannot slow down "scroll down".
 | TB3: brain ↔ model output | Untrusted text that looks like commands | Command grammar parser; safety gate deny rules; risk decisions; confirmations; the acting lock |
 | TB4: brain ↔ network | Frames, text, audio to providers | Disclosure before the first frame; per-provider egress rules; cleartext refused except loopback; keys only in process environment |
 | TB5 (CLI preview): profile ↔ runtime | Declared capabilities, knowledge, policy | Schema, signature, safety floor that profiles cannot lower |
-| TB6 (planned): Glide ↔ MAPLE | Mission plans, authority grants, evidence | Maple Guard grants scoped to capability and effect, never to a click |
+| TB6 (preview) Glide ↔ MAPLE | CAP intent, approval, grant and receipt | Binds identity, target, arguments and observed state. Mission evidence remains planned. |
 
 The **three authorities** (observation, interaction, consequence) are
 specified in [docs/security/AUTHORITY-MODEL.md](docs/security/AUTHORITY-MODEL.md).
@@ -245,8 +271,10 @@ improves.
    takes over in Drive and Dry-run modes; held keys are released.
 4. **Disclosure before the first frame.** No frame leaves the machine before
    the user has been told which services receive it.
-5. **Secrets stay out.** Password fields are never read or sent; keys live in
-   the Keychain or process environment only, never in files or logs.
+5. **Protect secrets.** Keep provider tokens outside model context and
+   logs. Optional software approver keys are private files. Prefer hardware
+   custody and follow [the security notes](SECURITY.md).
+
 6. **Local first.** Basic use needs no MapleAI account and no network beyond
    the model the user picked; with a local model, nothing leaves the machine.
 7. **One protocol, checked everywhere.** The wire contract is the schema, and

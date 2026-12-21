@@ -430,17 +430,14 @@ impl Rules {
         None
     }
 
-    /// The confirmations-off step of `ordered_verdict`: with confirmations
-    /// off a `confirm` runs, except a quit or close shortcut, which still
-    /// asks (the switch is not meant to allow losing unsaved work). Deny
-    /// and allow pass through.
+    /// Preserve the confirmation and prefer a specific close reason.
     pub fn without_confirmations(&self, cmd: &Command, v: Verdict, held: &[String]) -> Verdict {
         if v.action != Action::Confirm {
             return v;
         }
         match self.closes(cmd, held) {
             Some(reason) => Verdict::new(Action::Confirm, reason),
-            None => Verdict::new(Action::Allow, format!("{} (confirmations off)", v.reason)),
+            None => v,
         }
     }
 
@@ -620,10 +617,7 @@ mod tests {
             (Action::Confirm, "quits or closes: cmd+q")
         );
         let v = mac.without_confirmations(&press(&["cmd", "delete"]), ask.clone(), &[]);
-        assert_eq!(
-            (v.action, v.reason.as_str()),
-            (Action::Allow, "risk 0.90 >= 0.5 (confirmations off)")
-        );
+        assert_eq!((v.action, v.reason.as_str()), (Action::Confirm, "risk 0.90 >= 0.5"));
         let deny = Verdict::new(Action::Deny, "dangerous shell text");
         assert_eq!(
             mac.without_confirmations(&press(&["cmd", "q"]), deny.clone(), &[]),
@@ -714,7 +708,7 @@ mod tests {
         );
         assert_eq!(mac.without_confirmations(&off, v.clone(), &[]), v);
 
-        // Any other agent command asks, and runs with confirmations off.
+        // Any other agent command asks even with confirmations off.
         let ask = typed("glide run --text hi");
         let v = mac.rule_check(&ask, &[]).unwrap();
         assert_eq!(
@@ -724,7 +718,7 @@ mod tests {
         let v = mac.without_confirmations(&ask, v, &[]);
         assert_eq!(
             (v.action, v.reason.as_str()),
-            (Action::Allow, "starts another Glide agent (confirmations off)")
+            (Action::Confirm, "starts another Glide agent")
         );
     }
 

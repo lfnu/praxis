@@ -49,7 +49,7 @@ SAFETY_FLOOR: tuple[str, ...] = (
 )
 
 # Provider vendors that run on this machine (local-only policy).
-LOCAL_VENDORS = frozenset({"ollama", "lmstudio", "vllm", "fake", "local", "nemotron", "whisper-local"})
+LOCAL_VENDORS = frozenset({"hermon", "ollama", "lmstudio", "vllm", "fake", "local", "nemotron", "whisper-local"})
 HERMON_VENDORS = frozenset({"hermon", "hermon-infra"})
 
 
@@ -156,7 +156,7 @@ def check(doc: dict[str, Any]) -> tuple[list[str], list[str]]:
             if _vendor(s) not in HERMON_VENDORS:
                 errors.append(f"intelligence: {s} is not a Hermon provider, and providerPolicy is hermon-only")
     if policy in ("hermon-only", "hermon-preferred"):
-        warnings.append("intelligence: Hermon providers are not built into this Glide yet (roadmap phase 3)")
+        warnings.append("intelligence: phase 3 supports local Hermon Qwen3 text only and requires a configured SDK")
     if obs.get("remoteFrames") is False and policy == "any":
         warnings.append("observation.remoteFrames is false: only models on this machine can see the screen")
     packs = [p["id"] for p in intel.get("knowledgePacks", [])]

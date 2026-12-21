@@ -26,11 +26,11 @@ enum Connect {
         }
         if capture == .app && args.app == nil { fail("--capture app needs --target-app NAME") }
         cfg.captureMode = capture
-        if let c = args.options["confirmations"] { cfg.confirmations = (c != "off") }
+        if args.options["confirmations"] == "off" { fail("Safety prompts are mandatory") }
         cfg.capture.maxFPS = Double(args.options["fps"] ?? "4") ?? 4
         cfg.capture.cropToTarget = !args.flags.contains("full-display")
         cfg.captureEnabled = !args.flags.contains("no-capture")
-        if let c = args.options["confirm"] { cfg.autoConfirm = (c == "yes") }
+        if args.options["confirm"] == "yes" { fail("Use --overlay to review each request") }
         cfg.flyToTargets = args.flags.contains("overlay")
         if let i = args.options["interrupt-on-input"] { cfg.interruptOnUserInput = (i == "yes") }
         if let t = args.options["pointer-tolerance"] {

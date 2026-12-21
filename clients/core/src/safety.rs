@@ -131,6 +131,7 @@ impl InputArbiter {
 pub enum ConfirmPolicy {
     #[default]
     Deny,
+    /// Retained for source compatibility. Headless requests are denied.
     Approve,
 }
 

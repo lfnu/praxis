@@ -329,6 +329,8 @@ pub struct AxResult {
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct SessionCreated {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub operation_contract: Option<String>,
     pub session: String,
     pub brain: String,
     #[serde(default)]

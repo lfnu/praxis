@@ -126,6 +126,8 @@ pub struct Client<T: Transport> {
     started: Instant,
     ids: u64,
     pub session: Option<String>,
+    managed_operations: bool,
+    seen_commands: std::collections::HashSet<String>,
     seq: u32,
     frames: VecDeque<(u32, Mapping)>,
     guard: FrameGuard,
@@ -163,6 +165,11 @@ impl<T: Transport> Client<T> {
             started: Instant::now(),
             ids: 0,
             session: None,
+            managed_operations: std::env::vars_os().any(|(name, _)| {
+                let name = name.to_string_lossy().to_ascii_uppercase();
+                name.starts_with("GLIDE_MAPLE_") || name == "GLIDE_HERMON_TOKEN_FILE"
+            }),
+            seen_commands: Default::default(),
             seq: 0,
             frames: VecDeque::new(),
             guard,
@@ -211,7 +218,10 @@ impl<T: Transport> Client<T> {
             CaptureScope::Private { name, .. } => Some(name.clone()),
             CaptureScope::FullScreen { .. } => None,
         };
-        let mut capabilities = vec![CAPABILITIES[0].to_string()];
+        let mut capabilities = vec![CAPABILITIES[0].to_string(), "operation.v1".into()];
+        if self.managed_operations {
+            capabilities.push("operation.v1.managed".into());
+        }
         if target_app.is_some() {
             capabilities.push(CAPABILITIES[1].to_string()); // element tables need a bound target
         }
@@ -409,7 +419,17 @@ impl<T: Transport> Client<T> {
 
     fn handle(&mut self, event: &BrainEvent) -> Result<(), String> {
         match event {
-            BrainEvent::SessionCreated(c) => self.session = Some(c.session.clone()),
+            BrainEvent::SessionCreated(c) => {
+                if self.session.is_some() {
+                    return Err("duplicate session.created".into());
+                }
+                match c.operation_contract.as_deref() {
+                    Some("managed/v1") => self.managed_operations = true,
+                    Some("local/v1") | None if !self.managed_operations => {}
+                    _ => return Err("incompatible desktop operation contract".into()),
+                }
+                self.session = Some(c.session.clone());
+            }
             BrainEvent::Label(l) => {
                 if matches!(l.label.as_str(), "Paused" | "Listening") {
                     // The task ended. As on macOS, what is left never runs and
@@ -423,11 +443,25 @@ impl<T: Transport> Client<T> {
             BrainEvent::Say(s) => self.said.push(s.text.clone()),
             BrainEvent::Error(e) => self.log.push(format!("brain error {}: {}", e.code, e.message)),
             BrainEvent::Commands(c) => {
-                self.queue.extend(c.cmds.iter().cloned());
+                if self.session.is_none() {
+                    return Err("no negotiated session".into());
+                }
+                // Consume IDs on admission. Cancelling a queued operation cannot
+                // make the same command valid again. Never evict within a session.
+                for command in &c.cmds {
+                    let id = &command.cmd_id;
+                    if id.is_empty() || id.len() > 128 || self.seen_commands.len() >= 65_536 {
+                        return Err("invalid command id or session limit".into());
+                    }
+                    if self.seen_commands.insert(id.clone()) {
+                        self.queue.push_back(command.clone());
+                    }
+                }
                 self.run_queue()?;
             }
             BrainEvent::ConfirmRequest(r) => {
-                let approved = self.cfg.confirm == ConfirmPolicy::Approve && !self.stopped;
+                // A static policy is never evidence of a human decision.
+                let approved = false;
                 self.log.push(format!("confirm {:?}: {}", approved, r.summary));
                 self.send(
                     ev::CONFIRM_REPLY,
@@ -523,6 +557,9 @@ impl<T: Transport> Client<T> {
     fn run(&mut self, c: &WireCommand) -> Result<Value, String> {
         if self.stopped {
             return Err("bad_command: stopped by the user".into());
+        }
+        if self.managed_operations && (self.cfg.mode != Mode::DryRun || c.mode.is_some_and(|m| m != Mode::DryRun)) {
+            return Err("managed_input_requires_verified_operation".into());
         }
         let line = lines::parse(&c.line).map_err(|e| format!("bad_command: {e}"))?;
         if !line.posts_input() {
@@ -789,6 +826,22 @@ impl<T: Transport> Drop for Client<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn required_operation_contract_rejects_legacy_and_unknown_replies() {
+        for contract in [None, Some("local/v1"), Some("managed/v2")] {
+            let (transport, _) = crate::transport::mem_pair();
+            let (backends, handles) = crate::fakes::backends(None);
+            let mut client = Client::new(ClientConfig::new("fixture"), transport, backends);
+            client.managed_operations = true;
+            let created = serde_json::from_value(json!({
+                "session":"s", "brain":"test", "operation_contract":contract
+            }))
+            .unwrap();
+            assert!(client.handle(&BrainEvent::SessionCreated(created)).is_err());
+            assert!(client.session.is_none() && handles.posted.borrow().is_empty());
+        }
+    }
 
     #[test]
     fn a_refusal_hint_needs_one_unambiguous_input_family() {

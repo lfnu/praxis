@@ -48,6 +48,37 @@ open app/build/Glide.app
 
 <img src="assets/glide-vision.png" width="620" alt="Glide Private mode capture settings with a synthetic example">
 
+## Verified execution across clients
+
+**GLIDE-NEXUS-002 · local engineering preview.** Managed desktop sessions
+refuse unsupported raw input. The CLI checks redeemed grants at dispatch.
+The [mission and crash guide](integrations/maple-runtime/MISSIONS.md) shows
+how to exercise the inventory control, terminate disposable workers and
+verify a MAPLE WorldLine receipt offline. See the [engineering report](docs/audit/GLIDE-NEXUS-002-REPORT.md)
+for the native qualification gaps. Production remains **NO-GO**.
+
+## Glide — Intent to Verified Outcome
+
+**Experimental, GLIDE-NEXUS-001.** Try a synthetic receiving desk. Local Hermon
+turns a typed request into a proposed quantity. The Rust Knowledge compiler
+qualifies the receiving policy. Glide shows the change before asking for approval.
+
+```bash
+scripts/stock-demo --intent "receive 12 units"
+```
+
+The default is a preview. With `--apply`, type `APPLY` after reviewing the
+prompt to adjust a temporary bin. With `--qualify`, the built-in case uses a
+scripted fixture answer and also tests refusal, revocation and a lost response.
+Both write modes require a separate MAPLE service to grant the effect.
+A fresh read-only process compares the result with the plan and receipt.
+No real inventory, desktop input, cloud service or production credential is used.
+
+The demo requires local sibling builds and the pinned Qwen3 file. See
+[setup and migration](docs/architecture/MIGRATION.md), the
+[engineering report](docs/audit/GLIDE-NEXUS-001-ENGINEERING-REPORT.md) and
+[architecture series](docs/architecture/README.md). Production remains **NO-GO**.
+
 ## Where Glide fits
 
 | Layer | Product | Responsibility |
@@ -74,9 +105,9 @@ The MapleAI target loop, which Glide grows into one stage at a time without brea
 |---|---|---|
 | Observe (change-gated screen, voice, accessibility) | Shipping | `src/glide/capture`, `src/glide/audio`, `app/Sources/GlideClient` |
 | Understand (planner and decision models) | Shipping | `src/glide/brain`, `src/glide/decide`, `src/glide/providers` |
-| Resolve knowledge (Hermon Knowledge Packs) | Planned, phase 3 | `integrations/hermon-knowledge` |
+| Resolve knowledge (Hermon Knowledge Packs) | Experimental stock pack | `integrations/hermon-knowledge` |
 | Compile mission (MIR through Maple Harness) | Planned, phase 5 | `integrations/maple-runtime` |
-| Authorise (safety gate today, Maple Guard next) | Local gate, optional MAPLE grants in preview | `src/glide/safety`, `clients/brain/gate` |
+| Authorise | Mandatory local floor and optional MAPLE CAP v1 preview | `src/glide/safety`, `src/glide/authority`, `clients/brain/gate` |
 | Execute (accessibility, background input, drive) | Shipping | `src/glide/act`, `clients/*` |
 | Verify (decision model "is it done?") | Shipping, evidence record planned | `src/glide/decide` |
 | Learn (per-app notes today, profile evaluation next) | Partial | `src/glide/app_notes.py`, `profiles/` |
@@ -324,12 +355,13 @@ glide profile keygen --out publisher.key                                   # Ed2
 glide profile sign my.glide.toml --key publisher.key --key-id org.example/2026-12
 ```
 
-Use `glide run --profile FILE` for a CLI session. Set `--trusted-key ID=BASE64` to require a particular signer. Capture restrictions remain planned. Format and rules: [docs/profiles/GLIDE-PROFILES.md](docs/profiles/GLIDE-PROFILES.md).
+Use `glide run --profile FILE` to enforce session mode, provider restrictions and consequence rules in a CLI session. Set `--trusted-key ID=BASE64` to require a particular signer. Capture restrictions remain planned. Format and rules: [docs/profiles/GLIDE-PROFILES.md](docs/profiles/GLIDE-PROFILES.md).
 
 ## Use any model
 
 | Provider string | Uses |
 |---|---|
+| `hermon:qwen3:0.6b` | Local text proposals with the [pinned harness](integrations/hermon-engine/LOCAL.md). No images, tools or speech. |
 | `openai:<model>` | OpenAI Responses API, streamed |
 | `openai-realtime:<model>` | OpenAI Realtime over WebSocket |
 | `anthropic:<model>` | Anthropic Messages API, streamed |
@@ -432,7 +464,7 @@ A local model keeps it all on your Mac. Settings > Privacy switches between the 
 Glide acts for you and stays out of your way, and you can always stop it:
 
 - **Dry-run on first use.** Choose Guide for a hint, Background to act inside the app or Drive to use the pointer after consent.
-- **Asks only before what you cannot undo.** Sending a message or email, deleting, purchases and payments, and entering credentials ask first, and so do quitting an app and closing a window or tab. Settings > Safety turns these confirmations off; quitting an app and closing a window or tab still ask.
+- **Mandatory safety prompts.** Sending, deleting, purchases, payments, credentials, quitting and closing require confirmation when identified. Unattended clients decline prompts. Neither `--no-confirm` nor an old app preference can approve them.
 - **Esc twice stops everything.** Press it twice within one second; held keys are released. `--live` refuses to start if it cannot listen for this.
 - **Your input wins.** In the CLI and in the app's Drive and Dry-run modes, moving the mouse or typing stops the agent. In Background mode you keep working in other apps while it acts, and Esc twice still stops it. With a gamepad, head pointer or other assistive pointer, set Settings > Safety > Pointer tolerance to Assistive: pointer drift no longer counts as taking over, while a deliberate move, a click or a key still does.
 - **Passwords stay out.** Password and secure field values are never read or sent.
@@ -479,8 +511,8 @@ Glide grows in phases. Each phase ships something usable on its own, and the fas
 | 0. Fork and qualify | Upstream lineage preserved, baseline tests, latency and permission baselines | Offline suites and Mac build tested, native platform qualification pending |
 | 1. Rebrand | MapleAI Glide identity across app, CLI, packages, docs and site | Done in this tree |
 | 2. Harden | Own signing keys, permission and egress audit, MCP authorisation, update signing | Next |
-| 3. Integrate | Hermon Engine and Hermon Infra providers, Hermon Knowledge Packs, consequential actions mapped to Maple capabilities | In progress |
-| 4. Glide Profiles | Signed, versioned profiles with conformance tests; one generic and one domain reference profile | Schema, validator and CLI in preview |
+| 3. Integrate | Hermon Engine and Hermon Infra providers, Hermon Knowledge Packs, consequential actions mapped to Maple capabilities | In progress. Local Hermon text, one qualified pack and MAPLE consequence checks are experimental |
+| 4. Glide Profiles | Signed, versioned profiles with conformance tests; one generic and one domain reference profile | Schema, validator, CLI and session policy in preview |
 | 5. Compiled missions | MIR planning, state binding, evidence and recovery through MAPLE | Planned |
 | 6. Editions | Community, Pro, Teams, Enterprise, SDK, managed Hermon intelligence | Planned |
 

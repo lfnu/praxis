@@ -1,0 +1,386 @@
+{
+  "schema": "hermon.cases/v0.1",
+  "pack": "inventory.adjust@0.1.0",
+  "cases": [
+    {
+      "name": "stock-40-units--1",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": -1
+      },
+      "expect": {
+        "reject": null
+      }
+    },
+    {
+      "name": "stock-40-units-0",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 0
+      },
+      "expect": {
+        "reject": null
+      }
+    },
+    {
+      "name": "stock-40-units-1",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 1
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 41
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-2",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 2
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 42
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-3",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 3
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 43
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-4",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 4
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 44
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-5",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 5
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 45
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-6",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 6
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 46
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-7",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 7
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 47
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-8",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 8
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 48
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-9",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 9
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 49
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-10",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 10
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-11",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 11
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 51
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-12",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 12
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 52
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-13",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 13
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 53
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-14",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 14
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 54
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-15",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 15
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 55
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-16",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 16
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 56
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-17",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 17
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 57
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-18",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 18
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 58
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-19",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 19
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 59
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-20",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 20
+      },
+      "expect": {
+        "accept": {
+          "state": {
+            "stock": 60
+          }
+        }
+      }
+    },
+    {
+      "name": "stock-40-units-21",
+      "state": {
+        "stock": 40
+      },
+      "params": {
+        "units": 21
+      },
+      "expect": {
+        "reject": null
+      }
+    },
+    {
+      "name": "stock-41-units-1",
+      "state": {
+        "stock": 41
+      },
+      "params": {
+        "units": 1
+      },
+      "expect": {
+        "reject": null
+      }
+    },
+    {
+      "name": "stock-39-units-1",
+      "state": {
+        "stock": 39
+      },
+      "params": {
+        "units": 1
+      },
+      "expect": {
+        "reject": null
+      }
+    }
+  ]
+}

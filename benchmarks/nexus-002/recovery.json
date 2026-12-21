@@ -1,0 +1,58 @@
+{
+  "checkpoint": {
+    "head": "b67338571be329ca529deb8eaf9466b58c119bf0b34d6157b4a6aa0509274bcc",
+    "revision": 1,
+    "state": "4f0cb3098c79a114ff69d9efda73d5d16387b5091805637e69532a3cad4d8411",
+    "tenant": "north"
+  },
+  "grant_sha256": "d760d86d1fc832d33e39830be33280dfd7f2dd09e0fce0e023ee9b81969e1f87",
+  "public": "0b3f559327e1016e1dbb9fe42fc07fa1c3dc5e2848b2e9b7ec2e0a8bd0ad5313",
+  "trials": [
+    {
+      "attempts": 0,
+      "decision": "unresolved",
+      "fault": "before_claim",
+      "replayed": false,
+      "revision": 0,
+      "status": "authorized"
+    },
+    {
+      "attempts": 1,
+      "decision": "unresolved",
+      "fault": "after_claim",
+      "replayed": false,
+      "revision": 0,
+      "status": "leased"
+    },
+    {
+      "attempts": 1,
+      "decision": "unresolved",
+      "fault": "before_commit",
+      "replayed": false,
+      "revision": 0,
+      "status": "leased"
+    },
+    {
+      "attempts": 1,
+      "decision": "verified",
+      "fault": "after_commit",
+      "head": "ba89a8b795cb64f2dc61edf3fb541e058e3f7f0e41402701832133ded3d3b4c8",
+      "replayed": false,
+      "revision": 1,
+      "rollback": "denied",
+      "status": "completed",
+      "stock": 48
+    },
+    {
+      "attempts": 1,
+      "decision": "verified",
+      "fault": "after_report",
+      "head": "b67338571be329ca529deb8eaf9466b58c119bf0b34d6157b4a6aa0509274bcc",
+      "replayed": false,
+      "revision": 1,
+      "rollback": "denied",
+      "status": "completed",
+      "stock": 48
+    }
+  ]
+}

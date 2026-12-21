@@ -1,0 +1,6 @@
+#!/bin/bash
+# Only the pinned local MAPLE reference implementation and synthetic tenant.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+exec uv run --offline --no-project --python 3.13 --with-requirements ../platform/uif02/requirements.txt python -IB scripts/mission_demo.py "$@"
