@@ -162,15 +162,18 @@ def test_a_close_named_after_another_rule_still_asks_with_confirmations_off(monk
     the close inside it must still ask with confirmations off. Nobody answers
     here, so asking ends in a refusal."""
     as_brain_host(monkeypatch, platform)
-    verdicts = asyncio.run(in_order(gate(platform, confirmations=False), lines))
+
+    async def approve_only_prior_delete(cmd, v):
+        return cmd.raw == "hold delete" and v.reason.startswith("deletes:")
+
+    verdicts = asyncio.run(in_order(gate(platform, confirmations=False, confirm=approve_only_prior_delete), lines))
     *before, last = verdicts
     assert all(v.action == "allow" for v in before), [(v.action, v.reason) for v in before]
     assert last.action == "deny" and last.reason.startswith("quits or closes:"), (lines, last)
 
 
 @pytest.mark.parametrize("platform", ["windows", "linux"])
-def test_a_reported_ctrl_send_does_not_ask_with_confirmations_off(monkeypatch, platform):
-    # Only quit and close override the switch; a send shortcut follows it.
+def test_a_reported_ctrl_send_asks_with_confirmations_off(monkeypatch, platform):
     as_brain_host(monkeypatch, platform)
     verdicts, asked = wire_check(["ctrl"], ["press enter"], confirmations=False, platform=platform)
-    assert verdicts[0].action == "allow" and verdicts[0].reason.startswith("sends:") and asked == []
+    assert verdicts[0].action == "deny" and verdicts[0].reason.startswith("sends:") and asked[0][0] == "press enter"

@@ -1,0 +1,90 @@
+{
+  "schema": "glide.nexus002.qualification.v1",
+  "base": "3615f025f4b0366ad68c4691b42fdea4d46222e6",
+  "implementation": "88c74e1468c268031afe429433bc44a174cd9ef4",
+  "host": "Apple M6 macOS 27.3 arm64",
+  "ci": {
+    "status": "pass",
+    "started_at_revision": "0e97acc",
+    "interpreter": "Python 3.13.18",
+    "python": {
+      "tests": 5356,
+      "skipped": 48,
+      "failures": 0,
+      "errors": 0,
+      "passed": 5308,
+      "elapsed_seconds": 593.683,
+      "skip_modules": {
+        "tests.test_install_script": 2,
+        "tests.test_linux_appimage_signals": 8,
+        "tests.test_migrate_monorepo": 2,
+        "tests.test_msi_paths": 2,
+        "tests.test_msi_rustflags": 6,
+        "tests.test_msi_wix": 1,
+        "tests.test_speech_fallback": 1,
+        "tests.test_speech_model_storage": 1,
+        "tests.test_trust_live": 3,
+        "tests.test_voice_local": 10,
+        "tests.test_windows_control": 1,
+        "tests.test_windows_display": 4,
+        "tests.test_windows_hook": 4,
+        "tests.test_windows_input": 2,
+        "tests.test_windows_msi_installer": 1
+      }
+    },
+    "schema_passed": 10,
+    "coverage": 88.71,
+    "mypy_advisory_errors": 138,
+    "swift_test_executions": [
+      310,
+      296,
+      102
+    ],
+    "rust_test_executions": 338
+  },
+  "focused_313": {
+    "tests": 327,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "passed": 327,
+    "elapsed_seconds": 30.33,
+    "skip_modules": {}
+  },
+  "parity_and_elements_315": {
+    "tests": 47,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "passed": 47,
+    "elapsed_seconds": 12.496,
+    "skip_modules": {}
+  },
+  "final_313": {
+    "tests": 140,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "passed": 140,
+    "elapsed_seconds": 13.44,
+    "skip_modules": {}
+  },
+  "rust_core_final_passed": 62,
+  "update_cases_in_final_313": 60,
+  "maple_trust": {
+    "passed": 10,
+    "failed": 0
+  },
+  "cross_build": [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+  ],
+  "production": "NO-GO",
+  "artifacts": {
+    "control.json": "e7df660a01457d73e2d79576e11413f64b8333363c30325cb56896d67c8f6973",
+    "faults.json": "30335a882cee3ac5866778cf5feaa7094dbcea18487a35d0500cab5b6517faf1",
+    "hermon.json": "f8e3985797c1fb02a404d3d2ccfe18060d9beceb1d12ce52275ae1d5412b2041",
+    "recovery.json": "3ec38c213fdf1d14823b628c0d6f47eb701a2dcb11dc1f6da5003c520a63a811",
+    "worldline.json": "aafc04543db108f32de3101e51872b1f0ca3c07168c10141217d8911e6d177ae"
+  }
+}

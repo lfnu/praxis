@@ -214,6 +214,7 @@ mod tests {
 
     fn created(provider: &str, decider: &str, stt: &str, voice_local: bool) -> SessionCreated {
         SessionCreated {
+            operation_contract: None,
             session: "s".into(),
             brain: "praxis/0.2".into(),
             provider: Some(provider.into()),

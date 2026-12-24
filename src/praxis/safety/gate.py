@@ -38,9 +38,7 @@ word, a credential, payment, identity or recovery stem in any language of
 the lists, digits, or a script it does not cover). The name floor must be
 empty too. Everything else takes the normal path.
 
-`confirmations=False` (the user turned confirmations off) turns every
-`confirm` into `allow`, except quit and close shortcuts (CLOSE_COMBOS),
-which still ask; deny rules still apply.
+The legacy confirmations switch cannot lower any safety verdict.
 
 `platform` is the client's OS (session.create; None: the brain's own OS).
 On Windows and Linux, Shift+Delete confirms and ctrl navigation combos skip
@@ -60,7 +58,10 @@ import re
 import time
 import unicodedata
 from dataclasses import dataclass
-from typing import Awaitable, Callable, Iterable, Sequence
+from typing import TYPE_CHECKING, Awaitable, Callable, Iterable, Sequence
+
+if TYPE_CHECKING:
+    from ..authority import ConsequenceAuthority
 
 from .. import native
 from ..commands import (
@@ -1877,7 +1878,7 @@ class SafetyGate:
         self.fallback = LocalDecider()
         self.threshold = threshold
         self.timeout_s = timeout_s
-        self.mode = mode
+        self.mode = "mutating" if live and mode == "off" else mode
         self.levels = levels
         self.confirm = confirm
         self.live = live
@@ -1895,7 +1896,7 @@ class SafetyGate:
         # Consequence authority (praxis.authority.ConsequenceAuthority): the
         # session's profile and, when configured, MAPLE grants. It can only
         # escalate a verdict; None keeps the gate exactly as it was.
-        self.authority = None
+        self.authority: ConsequenceAuthority | None = None
 
     @property
     def typed_line(self) -> str:
@@ -2231,6 +2232,15 @@ class SafetyGate:
                 return Verdict("allow", f"fast path: {why}", None, 0.0, "fast path", fast=True)
             score, ms, backend = await self.risk(cmd, frame, context, under, targets)
             floor = self.floor(cmd, under, targets)
+            if (
+                not floor
+                and self.live
+                and any(
+                    el.get("dialog") or el.get("secure") or el.get("enabled") is False
+                    for el in self._elements(cmd, targets)
+                )
+            ):
+                floor = "unverified dialog, secure field or disabled target"
             if not floor and presses_focus(cmd) and not command_element(cmd) and not targets and not under:
                 floor = "the focused element is unknown"
             if not floor and presses_return(cmd):
@@ -2275,8 +2285,7 @@ class SafetyGate:
         # assessed before earlier holds ran is checked again against the keys
         # held now, so `hold cmd` then `press delete` asks like `press
         # cmd+delete` even when both were assessed at once (public #332).
-        # Holding a key does not ask by itself. With confirmations off,
-        # only quit and close shortcuts ask; deny rules still hold.
+        # The legacy switch may refine a close reason. It cannot approve.
         if v.action == "allow":
             again = self.rule_check(cmd)
             if again is not None and again.action != "allow":
@@ -2296,7 +2305,6 @@ class SafetyGate:
             if closes:
                 # Quit and close shortcuts ask even with confirmations off.
                 return Verdict("confirm", closes, v.risk, v.decision_ms, v.backend)
-            return Verdict("allow", v.reason + " (confirmations off)", v.risk, v.decision_ms, v.backend)
         return v
 
     def line_check(self, cmd: Command) -> Verdict | None:
@@ -2353,9 +2361,8 @@ class SafetyGate:
                         return f"{CLOSE_REASON}: {'+'.join(sorted(chord))}"
         return None
 
-    async def finalize(self, cmd: Command, v: Verdict) -> Verdict:
-        """Ask the user for confirmation in command order."""
-        v = self.ordered_verdict(cmd, v)
+    async def review(self, cmd, v: Verdict) -> Verdict:
+        """The shared human and CAP decision for lines and typed fixture effects."""
         if self.authority is not None:
             v = await self.authority.before(cmd, v, self.live)
         if v.action == "confirm" and self.live:
@@ -2365,12 +2372,18 @@ class SafetyGate:
                     ok = await self.confirm(cmd, v)
                 except Exception:
                     ok = False
-            if ok:
+            if ok is True:
                 v.action, v.reason = "allow", v.reason + " (confirmed by user)"
             else:
                 v.action, v.reason = "deny", v.reason + " (not confirmed)"
         if self.authority is not None:
             v = await self.authority.settle(cmd, v)
+        return v
+
+    async def finalize(self, cmd: Command, v: Verdict) -> Verdict:
+        """Ask the user for confirmation in command order."""
+        v = self.ordered_verdict(cmd, v)
+        v = await self.review(cmd, v)
         if v.action != "deny":
             if cmd.verb == "hold":
                 self.held.add(cmd.args["key"])

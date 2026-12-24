@@ -14,6 +14,8 @@ public struct SessionConfig {
     /// the brain's own settings decide and this client can only be stricter.
     public var ownerToken: String?
     public var targetApp: String?
+    /// Opt-in for one already focused AX control. A changed document must be previewed again.
+    public var documentBinding: DocumentBinding?
     /// `screen` (default): stream the whole display. `app`: Private mode.
     public var captureMode: CaptureMode = .defaultMode
     /// Ask before sending, deleting, paying or entering credentials. Off: ask
@@ -28,7 +30,7 @@ public struct SessionConfig {
     /// the reported frontmost app stay limited to that app.
     public var isPrivate: Bool { captureMode.guardsFrames(targetApp: targetApp) }
     public var captureEnabled = true
-    /// Without an overlay (praxis-client), confirmations are answered by this policy.
+    /// Legacy configuration only. Without an overlay, requests are denied.
     public var autoConfirm: Bool? = nil
     public var staleMs: Double = 1500
     /// The companion flies to each pointer or element action. It flies
@@ -41,7 +43,9 @@ public struct SessionConfig {
     public var interruptOnUserInput: Bool? = nil
     /// Guide never acts, so the user's own clicks (following the pointer)
     /// never stop it.
-    public var interruptsOnInput: Bool { interruptOnUserInput ?? (mode != .background && mode != .guide) }
+    public var interruptsOnInput: Bool {
+        documentBinding != nil || (interruptOnUserInput ?? (mode != .background && mode != .guide))
+    }
     /// How much pointer motion counts as a takeover (Settings > Safety).
     /// Applies in Drive and Dry-run; Background keeps Standard.
     public var pointerTolerance: PointerTolerance = .standard
@@ -181,13 +185,17 @@ public final class ClientSession {
     var lastFocus: (role: String, title: String, context: String)?
     var lastFocusAfter: String?  // the last command run when `lastFocus` was read
     var lastRanCmd: String?  // cmd_id of the last command this client finished
-    var seenCmds = SeenCommands()  // each cmd_id runs once per session
+    var seenCmds = SeenCommands(capacity: 65_536, evict: false)  // each cmd_id runs once per session
     var readingFocus = false
     var stateTimer: Timer?
     /// The brain answered session.created and, for the brain the app
     /// started, proved it holds the owner token. Until then nothing leaves
     /// this client but session.create, and nothing the brain sends runs.
     var brainVerified = false
+    // Neither a peer nor a subsequent mode switch can relax a local requirement.
+    private(set) var managedOperations = ProcessInfo.processInfo.environment.keys.contains {
+        $0.hasPrefix("PRAXIS_MAPLE_") || $0 == "PRAXIS_HERMON_TOKEN_FILE"
+    }
     /// The owner proof the brain must send back (nil: no owner token, any brain).
     var expectedBrainProof: String?
     /// Events, frames, audio and state may go to the brain, and its events
@@ -214,6 +222,7 @@ public final class ClientSession {
         speakLive = config.speakLive
         self.overlay = overlay
         executor = Executor(mode: config.mode, targetApp: config.targetApp, clock: clock)
+        executor.documentBinding = config.documentBinding
         executor.restrictClicksToTarget = config.captureMode.restrictsClicks(targetApp: config.targetApp)
         simulation.targetApp = config.targetApp  // element commands check the target even in dry-run
         connection = BrainConnection(url: config.brainURL)
@@ -264,6 +273,8 @@ public final class ClientSession {
     /// What this client tells the brain it can do.
     var capabilities: [String] {
         var c = Praxis.capabilities
+        c.append("operation.v1")
+        if managedOperations { c.append("operation.v1.managed") }
         if overlay != nil {
             c.append("draw")
             if config.drawingsVisible && config.captureMode == .screen && !config.isPrivate { c.append("draw.visible") }
@@ -384,6 +395,14 @@ public final class ClientSession {
                 return false
             }
         }
+        guard c.operation_contract == "managed/v1" ||
+                (!managedOperations && (c.operation_contract == nil || c.operation_contract == "local/v1")) else {
+            events.log("incompatible desktop operation contract")
+            events.disconnected(Self.unverifiedBrain)
+            close()
+            return false
+        }
+        managedOperations = c.operation_contract == "managed/v1"
         brainVerified = true
         if config.captureEnabled {
             startCapture()
@@ -916,7 +935,7 @@ public final class ClientSession {
                 events.label(l)
             }
         case EventType.commands:
-            guard !takeoverPending else { return }  // old commands may still be in flight
+            guard brainVerified, !takeoverPending else { return }  // old commands may still be in flight
             if let c = try? env.payload(CommandsEvent.self) {
                 // A command delivered again never runs twice; the brain
                 // already has (or will get) the first run's result.
@@ -1023,9 +1042,8 @@ public final class ClientSession {
             o.model.requestConfirm(id: r.confirm_id, summary: r.summary,
                                    countdown: Self.confirmWait(requested: r.countdown_s, limit: confirmCountdown))
         } else {
-            let ok = config.autoConfirm ?? false
-            events.log("confirmation \(ok ? "approved" : "denied") by --confirm policy")
-            send(EventType.confirmReply, ConfirmReply(confirmID: r.confirm_id, approved: ok))
+            events.log("confirmation denied without a human response")
+            send(EventType.confirmReply, ConfirmReply(confirmID: r.confirm_id, approved: false))
         }
     }
 
@@ -1210,6 +1228,12 @@ public final class ClientSession {
         let cmd = queue.removeFirst()
         inFlight = cmd
         busy = true
+        // Refuse at the last common point before Insert, AX, clipboard and input.
+        // A raw command cannot supply a grant, even from a verified brain.
+        if managedOperations && (config.mode != .dryRun || (cmd.mode ?? "dry-run") != "dry-run") {
+            finish(cmd, ExecOutcome(ok: false, error: "managed_input_requires_verified_operation", via: "none"))
+            return
+        }
         // An Insert's `type` line, checked before any backend is picked.
         if insertPending, case .type? = CommandParser.parse(cmd.line)?.command {
             insertPending = false
@@ -1293,6 +1317,7 @@ public final class ClientSession {
     func runElement(_ cmd: WireCommand, _ command: Command, backend: Executor, ticket: UUID) {
         guard let ref = cmd.element, ref.n == command.element, let entry = tables.lookup(table: ref.table, n: ref.n) else {
             // An unknown or dropped table: the brain replans on a newer one.
+            backend.documentBinding?.cancel()
             finish(cmd, ExecOutcome(ok: false, error: "stale_target", via: "none"))
             return
         }
@@ -1365,6 +1390,7 @@ public final class ClientSession {
 
     /// Cancel pending work, release held input, tell the brain.
     func halt(nack scope: NackScope?) {
+        executor.documentBinding?.cancel()
         let interruptPlan = scope == .userInput && config.interruptsOnInput && planning && !takeoverPending
         planning = false
         overlay?.model.cancelPreview()  // nothing previewed runs after a stop

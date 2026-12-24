@@ -70,6 +70,21 @@ def test_the_mcp_status_says_how_a_task_ended(status, summary, outcome, state):
     with_session(body)
 
 
+def test_the_mcp_status_says_which_mode_a_task_ran_in():
+    """In dry-run a task is "completed" without anything having happened on the
+    screen, so the caller must be able to tell the two apart."""
+
+    async def body(session):
+        started = await session.call("run_task", text="scroll down")
+        assert started["mode"] == "dry-run"
+        await session.job
+        session.mode = "guide"  # a later change does not rewrite what happened
+        assert (await session.call("task_status", id=started["task_id"]))["mode"] == "dry-run"
+        assert "mode" not in session.describe(session.tasks.get(started["task_id"]))  # the app's schema is unchanged
+
+    with_session(body)
+
+
 def test_a_running_or_queued_task_has_no_outcome_yet():
     async def body(session):
         a = session.tasks.add("first", activate=True)

@@ -72,8 +72,9 @@ def test_classify_names_the_effect(reason, capability):
 
 
 def test_plain_allowed_interaction_has_no_consequence():
-    assert classify(cmd("press space"), Verdict("allow", "")) is None
-    assert classify(cmd("press space"), Verdict("allow", "fast path: x", fast=True)) is None
+    assert classify(cmd("press space"), Verdict("allow", "")).capability == UNKNOWN
+    assert classify(cmd("press space"), Verdict("allow", "fast path: x", fast=True)).capability == UNKNOWN
+    assert classify(cmd("press down"), Verdict("allow")) is None
 
 
 def test_confirmed_line_keeps_its_effect():
@@ -154,19 +155,28 @@ class FakeMaple:
         self.sock.listen()
         threading.Thread(target=self._serve, daemon=True).start()
 
+    def grant(self, key):
+        return {
+            "grant_id": key * 32,
+            "expires_at": int(time.time()) + 30,
+            "intent_digest": "d" * 64,
+            **{k: self.intent[k] for k in ("tenant", "principal", "agent", "capability", "target")},
+        }
+
     def _answer(self, req):
         op = req["op"]
         if op == "hello":
             return {"protocol": "maple-cap-v1", "runtime_key": "00", "policy_revision": "0" * 64, "head": {}}
         if op == "intend":
+            self.intent = req["intent"]
             r = {"decision": self.decision, "intent_digest": "d" * 64, "reason": "scripted"}
             if self.decision == "grant":
-                r["grant"] = {"grant_id": "g" * 32}
+                r["grant"] = self.grant("g")
             if self.decision == "approval_required":
                 r |= {"challenge": "c" * 32, "standing_secs": 0}
             return r
         if op == "approve":
-            return {"grant": {"grant_id": "a" * 32}} if self.approve_ok else None
+            return {"grant": self.grant("a")} if self.approve_ok else None
         if op == "redeem":
             return {"grant_id": req["grant_id"]} if self.redeem_ok else None
         if op == "report":
@@ -208,6 +218,7 @@ def gate_with(authority, answer=True):
 
 def authority_for(fake, tmp_path, policy=None):
     a = ConsequenceAuthority(policy=policy or SessionPolicy(), maple=MapleClient(fake.path))
+    a.state = "b" * 64
     a.identity = Identity("acme", "alice", "praxis@test", "s1")
     a.approver = ApproverKey.load_or_create(tmp_path / "approver.key")
     return a
@@ -235,8 +246,7 @@ def test_grant_path_redeems_then_reports(tmp_path):
 
 
 def test_maple_can_require_more_than_the_floor(tmp_path):
-    """--no-confirm turns the floor's confirm into allow; MAPLE's approval
-    requirement brings the question back."""
+    """Local and MAPLE approval survive the legacy flag."""
     fake = FakeMaple("approval_required")
     try:
         a = authority_for(fake, tmp_path)
@@ -276,7 +286,9 @@ def test_maple_refusals_deny(tmp_path, fake_kw):
 
 
 def test_unreachable_maple_fails_closed(tmp_path):
-    a = ConsequenceAuthority(maple=MapleClient("/tmp/no-such-maple-socket"), identity=Identity("t", "p", "a", "s"))
+    a = ConsequenceAuthority(
+        state="a" * 64, maple=MapleClient("/tmp/no-such-maple-socket"), identity=Identity("t", "p", "a", "s")
+    )
     g, asked = gate_with(a)
     v = run(g.finalize(cmd(), Verdict("confirm", "sends: cmd+return")))
     assert v.action == "deny" and "MAPLE could not authorize" in v.reason and not asked
@@ -286,7 +298,7 @@ def test_interaction_lines_never_call_maple(tmp_path):
     fake = FakeMaple("grant")
     try:
         g, asked = gate_with(authority_for(fake, tmp_path))
-        assert run(g.finalize(cmd("press space"), Verdict("allow"))).action == "allow"
+        assert run(g.finalize(cmd("press down"), Verdict("allow"))).action == "allow"
         assert fake.calls == [] and asked == []
     finally:
         fake.close()
@@ -488,3 +500,92 @@ def test_e2e_screen_change_and_revocation(maple):
     # The agent socket cannot revoke.
     with pytest.raises(MapleError, match="admin operation"):
         a.maple.call({"op": "revoke", "tenant": "acme", "principal": "alice"})
+
+
+@pytest.mark.parametrize("line", ["click 2 4", "press return", 'type "private note"', "hold mouse", "press space"])
+def test_allowed_activation_still_needs_authority(tmp_path, line):
+    fake = FakeMaple("deny")
+    try:
+        g, asked = gate_with(authority_for(fake, tmp_path))
+        assert run(g.finalize(cmd(line), Verdict("allow"))).action == "deny"
+        intent = fake.calls[0]["intent"]
+        assert intent["capability"] == UNKNOWN and not asked
+        assert line not in json.dumps(intent)
+    finally:
+        fake.close()
+
+
+@pytest.mark.parametrize("change", ["expired", "principal", "argument", "state", "missing", "mismatch"])
+def test_recheck_grant_at_boundary(tmp_path, change):
+    fake = FakeMaple()
+    try:
+        a = authority_for(fake, tmp_path)
+        c = cmd()
+        v = run(a.before(c, Verdict("confirm", "sends: x"), True))
+        assert v.action == "confirm"
+        grant = a.tickets[id(c)].grant
+        if change == "expired":
+            grant["expires_at"] = 0
+        elif change == "principal":
+            grant["principal"] = "bob"
+        elif change == "argument":
+            c.args["keys"].append("w")
+        elif change == "missing":
+            a.current_state = lambda: ""
+        elif change == "mismatch":
+            fake._answer = lambda _: {"grant_id": "wrong"}
+        else:
+            a.current_state = lambda: "f" * 64
+        assert run(a.settle(c, Verdict("allow", "(confirmed by user)"))).action == "deny"
+        assert not a.tickets
+    finally:
+        fake.close()
+
+
+def test_no_fallback_with_incomplete_identity():
+    from praxis.authority.setup import from_args
+    from types import SimpleNamespace
+
+    with pytest.raises(MapleError):
+        from_args(SimpleNamespace(hermon_token_file="unused"), ".", "drive")
+    a = ConsequenceAuthority(maple=MapleClient("/no-socket"))
+    assert run(a.before(cmd("click 2 4"), Verdict("allow"), True)).action == "deny"
+
+
+def test_managed_wire_refuses_before_dispatch(monkeypatch):
+    from praxis.config import Config
+    from praxis.server.dispatch import WireGate
+    from praxis.server.session import Session
+
+    monkeypatch.setenv("PRAXIS_MAPLE_SOCKET", "/unused")
+    s = Session(Config(decider="fake"))
+    try:
+        s.mode = "background"
+        s.cmd_id = "test"
+        g = WireGate(s, None)
+        v = run(g.finalize(cmd("click 2 4"), Verdict("allow")))
+        assert v.action == "deny" and "identity" in v.reason
+    finally:
+        s.tasks.close()
+
+
+def test_boundary_consumes_grant_only_once(tmp_path):
+    fake = FakeMaple("grant")
+    try:
+        authority = authority_for(fake, tmp_path)
+        gate, _ = gate_with(authority)
+        c = cmd("click 2 4")
+        assert run(gate.finalize(c, Verdict("allow"))).action == "allow"
+        who = authority.identity
+        authority.identity = Identity("acme", "alice", "praxis@test", "other-session")
+        with pytest.raises(MapleError, match="identity changed"):
+            authority.begin_dispatch(c)
+        authority.identity = who
+        authority.begin_dispatch(c)
+        with pytest.raises(MapleError, match="replayed"):
+            authority.begin_dispatch(c)
+        run(authority.after(c, None))
+        with pytest.raises(MapleError, match="missing redeemed"):
+            authority.begin_dispatch(c)
+    finally:
+        fake.close()

@@ -1,6 +1,6 @@
 # MAPLE Runtime integration
 
-**Status: consequence authority in preview; missions planned (roadmap phases 3–5).**
+**Preview.** The [inventory proof](STOCK.md) uses CAP v1. General missions remain planned.
 
 Per-effect MAPLE grants already work: see
 [docs/ecosystem/CONSEQUENCE-AUTHORITY.md](../../docs/ecosystem/CONSEQUENCE-AUTHORITY.md)

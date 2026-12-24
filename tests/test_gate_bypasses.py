@@ -172,9 +172,9 @@ def test_ok_in_a_delete_dialog_asks(monkeypatch):
     assert "press #5" not in ran
 
 
-def test_cancel_in_a_delete_dialog_runs(monkeypatch):
+def test_even_a_cancel_label_in_a_delete_dialog_requires_confirmation(monkeypatch):
     ran, asked = run(monkeypatch, [REPORT, OK, CANCEL], 'press #6\ndone "kept"\n')
-    assert asked == [] and "press #6" in ran
+    assert asked == ['press #6 (button "Cancel")'] and "press #6" not in ran
 
 
 def test_return_on_a_focused_ok_in_a_delete_dialog_asks(monkeypatch):

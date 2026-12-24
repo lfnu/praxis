@@ -157,7 +157,8 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
     async def praxis_task_status(id: int) -> dict:
         """Look up one task by the numeric task_id praxis_run_task returned, as `id`: its state,
         notes and outcome ("needs_input" when it ended on a question for the user,
-        "completed", "stopped", or null while running). Treat the id as an opaque number. After a reconnect, a brain restart
+        "completed", "stopped", or null while running). `mode` is the mode it ran in: in "dry-run"
+        Praxis only showed the plan and did nothing on the screen. Treat the id as an opaque number. After a reconnect, a brain restart
         or an upgrade an earlier id may be unknown; then its outcome is unavailable, so check
         what actually happened before submitting the task again. An unknown id never answers
         for another task."""

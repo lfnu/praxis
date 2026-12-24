@@ -57,6 +57,7 @@ public final class Executor {
     public var mode: InputMode
     /// App name or bundle id to aim background input at; nil = the app under the point.
     public var targetApp: String?
+    var documentBinding: DocumentBinding?
     public let poster: EventPoster
     public let clock: SessionClock
     public private(set) var held = HeldState()
@@ -257,6 +258,12 @@ public final class Executor {
         defer { injected.end() }
         let selection = selectedAll
         selectedAll = nil
+        // A document-bound session permits only an exact AX press. In
+        // particular it cannot fall through to a pixel or keyboard action.
+        if documentBinding != nil && mode != .dryRun && !cmd.isShow {
+            documentBinding?.cancel()
+            return ExecOutcome(ok: false, error: "document_requires_exact_element", via: "none")
+        }
         // Guide never acts: refused before planning, so nothing is posted or held.
         if mode == .guide && !cmd.isGuideSafe {
             return ExecOutcome(ok: false, error: Self.guideRefusal, via: "none")
@@ -851,6 +858,10 @@ public final class Executor {
     /// `copy X Y W H`: the picture the brain sent with the command goes to the
     /// clipboard. No input events. Dry-run reports only; Guide refuses.
     public func copyPicture(_ png: Data?) -> ExecOutcome {
+        if documentBinding != nil && mode != .dryRun {
+            documentBinding?.cancel()
+            return ExecOutcome(ok: false, error: "document_requires_exact_element", via: "none")
+        }
         func fail(_ why: String) -> ExecOutcome { ExecOutcome(ok: false, error: why, via: "none") }
         if mode == .guide { return fail(Self.guideRefusal) }
         guard let png, !png.isEmpty, png.count <= Self.maxClipboardPNG,
@@ -903,6 +914,9 @@ public final class Executor {
         defer { injected.end() }
         let selection = selectedAll
         selectedAll = nil
+        defer {
+            if mode != .dryRun && !cmd.isShow { documentBinding?.cancel() }
+        }
         func fail(_ why: String, _ detail: String? = nil) -> ExecOutcome {
             ExecOutcome(ok: false, error: why, via: "none", observed: detail.map { ["detail": $0] } ?? [:])
         }
@@ -922,6 +936,16 @@ public final class Executor {
         if case .focusElement = cmd {} else if !now.enabled { return fail("element_disabled") }
         if mode == .dryRun {
             return ExecOutcome(ok: true, via: "dry-run", postedAt: clock.now(), observed: node.summary, cursor: center)
+        }
+        if let binding = documentBinding {
+            guard case .pressElement = cmd, !node.isText, held.isEmpty,
+                  node.actions.contains(kAXPressAction),
+                  binding.consume(pid: pid, element: node.element) else {
+                binding.cancel()
+                return fail("stale_target")
+            }
+            guard node.perform(kAXPressAction) else { return fail("ax_press_failed") }
+            return ExecOutcome(ok: true, via: "ax-press", postedAt: clock.now(), observed: node.summary, cursor: center)
         }
         if !held.isEmpty && lastPID != pid {
             releaseAll()

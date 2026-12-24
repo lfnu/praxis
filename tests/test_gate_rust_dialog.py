@@ -65,9 +65,9 @@ def test_ok_in_a_delete_dialog_asks_on_windows_and_linux(monkeypatch, platform):
 
 
 @pytest.mark.parametrize("platform", ["windows", "linux"])
-def test_cancel_in_a_delete_dialog_runs_on_windows_and_linux(monkeypatch, platform):
+def test_cancel_in_a_delete_dialog_requires_approval_on_windows_and_linux(monkeypatch, platform):
     ran, asked = run(monkeypatch, elements(), 'press #3\ndone "kept"\n', platform=platform)
-    assert asked == [] and "press #3" in ran
+    assert len(asked) == 1 and "Cancel" in asked[0] and "press #3" not in ran
 
 
 def test_routine_replay_skips_a_rust_client_element_in_a_dialog():

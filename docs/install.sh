@@ -59,7 +59,8 @@ release_base() {
 fetch() {
   curl -fsSL --proto '=https,file' --proto-redir '=https' --retry 2 -o "$2" "$1" \
     || fail "could not download $1 (is there a release with this file yet?)"
-  [ -s "$2" ] || fail "could not download $1 (empty or missing file)"
+  # Some curl builds return success after a failed local mirror read.
+  [ -s "$2" ] || fail "could not download $1 (missing or empty file)"
 }
 
 sha256_of() {

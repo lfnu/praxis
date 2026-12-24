@@ -1,6 +1,6 @@
 # Hermon Knowledge integration
 
-**Status: Planned (roadmap phase 3).**
+**Experimental fixture.** See [the receiving policy](STOCK.md). General profile resolution remains planned.
 
 Praxis Profiles name Hermon Knowledge Packs (HKP) by id and version:
 

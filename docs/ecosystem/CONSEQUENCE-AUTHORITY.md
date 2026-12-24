@@ -20,12 +20,27 @@ Every line still goes through the safety gate first. Then, in command order:
 | 2. Profile session | `authority/session.py` | The session's Praxis Profile: denied capabilities are refused, `confirmationRequired` and the floor ask, a named consequence the profile neither lists nor asks for is refused (deny by default), the run's mode must be allowed | No |
 | 3. MAPLE grant | `authority/__init__.py`, `authority/maple.py` | For a consequential live line: ask `maple-effectd` for a decision, sign MAPLE's challenge with the user's approver key after the user says yes, redeem the single-use grant right before the line runs, report the outcome for a signed receipt | No |
 
-Only lines the gate escalated carry a consequence. Plain interaction (a
-scroll, a click on a link, typing in a search field) never reaches MAPLE, so
-the fast path and instant commands are unchanged.
+In authority-bound sessions, unqualified activation, writes, key chords and
+pointer gestures can carry `effect.unknown` even after a low risk score.
+Bounded navigation retains its fast path. The local safety floor always
+applies. A legacy `--no-confirm` flag cannot approve a prompt.
 
-`--no-confirm` removes Praxis's local question, not the consequence: an effect
-MAPLE requires approval for is asked about anyway.
+Desktop target metadata uses the verb and a digest. Raw text and labels stay
+off the CAP socket. The frame digest is rechecked against the latest fresh
+capture around redemption and before dispatch. A changed or missing state
+stops the command. A matching image alone cannot prove native window identity.
+
+The [receiving fixture](../../integrations/maple-runtime/STOCK.md) supplies a
+typed target and checks a revision under a database write lock.
+
+## Managed desktop connections
+
+[Operation negotiation](../architecture/GLA-016.md) can only add restrictions.
+An operation.v1.managed client rejects an omitted or incompatible response.
+The wire server has no raw-input grant transport. It blocks managed input.
+CLI sessions with a CAP binding consume the approved grant once at dispatch.
+An identifier already accepted by a native client cannot be admitted again
+during that same session. See [fault qualification](../../integrations/maple-runtime/MISSIONS.md).
 
 ## Running it
 

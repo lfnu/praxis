@@ -1,0 +1,128 @@
+{
+  "schema": "glide.nexus001.qualification.v1",
+  "base": "ad29d84ee3ce6b1001474438b12a5b5c8351642d",
+  "ci_runtime_revision": "6c63ed8077654f691a6e9de8f5dec951b20f3883",
+  "integrated_verifier_revision": "24368405ba419cde333eb43f42f6ca4b32ad56bc",
+  "glidebench_revision": "be3c300e2189ea37127d77d16d4ce4111a4d56b0",
+  "host": "Apple M6 arm64 macOS 27.3",
+  "python": "3.13.18",
+  "ci": {
+    "status": "pass",
+    "protocol_passed": 10,
+    "python": {
+      "tests": 5346,
+      "passed": 5298,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 48,
+      "skipped_by_module": {
+        "tests.test_install_script": 2,
+        "tests.test_linux_appimage_signals": 8,
+        "tests.test_migrate_monorepo": 2,
+        "tests.test_msi_paths": 2,
+        "tests.test_msi_rustflags": 6,
+        "tests.test_msi_wix": 1,
+        "tests.test_speech_fallback": 1,
+        "tests.test_speech_model_storage": 1,
+        "tests.test_trust_live": 3,
+        "tests.test_voice_local": 10,
+        "tests.test_windows_control": 1,
+        "tests.test_windows_display": 4,
+        "tests.test_windows_hook": 4,
+        "tests.test_windows_input": 2,
+        "tests.test_windows_msi_installer": 1
+      },
+      "seconds": 543.998,
+      "started": "2026-12-19T10:48:10.506825+08:00"
+    },
+    "coverage_percent": 88.9,
+    "mypy_advisory_errors": 138,
+    "rust_tests_by_run": [
+      61,
+      10,
+      25,
+      4,
+      35,
+      1,
+      13,
+      10,
+      7,
+      6,
+      54,
+      0,
+      1,
+      0,
+      3,
+      5,
+      8,
+      88,
+      0,
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
+    "swift_tests_by_run": [
+      310,
+      290,
+      102
+    ]
+  },
+  "focused": {
+    "tests": 169,
+    "passed": 169,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "skipped_by_module": {},
+    "seconds": 0.924,
+    "started": "2026-12-19T11:19:13.759682+08:00"
+  },
+  "maple_trust": {
+    "tests": 10,
+    "passed": 10,
+    "scope": "local sibling services, synthetic identities"
+  },
+  "cross_compilation": {
+    "windows": "pass",
+    "linux": "pass"
+  },
+  "release": "NO-GO",
+  "speed": {
+    "baseline": {
+      "attempts": 25,
+      "passed": 25,
+      "successful_done_ms": {
+        "50": 2968,
+        "95": 3999,
+        "99": 4026
+      }
+    },
+    "candidate": {
+      "attempts": 25,
+      "passed": 25,
+      "successful_done_ms": {
+        "50": 2967,
+        "95": 4005,
+        "99": 4028
+      }
+    },
+    "contended": {
+      "attempts": 150,
+      "passed": 145,
+      "successful_done_ms": {
+        "50": 2934,
+        "95": 4070,
+        "99": 4147
+      }
+    }
+  }
+}
