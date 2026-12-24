@@ -1,0 +1,728 @@
+{
+  "grant": {
+    "agent": "agent",
+    "argument": 2,
+    "before": "ec095b55617fef4bca872711c13db15cfd9fb7e920547516547636b58d59be29",
+    "budget": 2,
+    "chain": [
+      "db9caf0f8fe666ae5c31cdf415cbff57ea829fcf1fa92503123bb3e63fbaa7c6",
+      "e1a5c15f6929d7ee998fa4bb4c2a0aad0cd6c91e94bc95f17f75d7a9f3054b39",
+      "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762"
+    ],
+    "epoch": 6,
+    "expires": 1797653388,
+    "graph": {
+      "budget": {
+        "nodes": 3,
+        "slots": 2
+      },
+      "invoke": {
+        "argument": 3,
+        "effect": "local-state",
+        "revision": "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762"
+      },
+      "nodes": [
+        {
+          "id": 1,
+          "op": {
+            "input": 1
+          }
+        },
+        {
+          "id": 2,
+          "op": {
+            "input": 1
+          }
+        },
+        {
+          "id": 3,
+          "op": {
+            "add": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "schema": "mir/dag-1"
+    },
+    "issued": 1797653358,
+    "mission": "1dc32f0214e684aedfb523b395d381b77bcea459b4fe3f3cdb819e603d62aceb",
+    "nonce": "08b1c9e1ff0eea2a49fd4fe5314fe775",
+    "parent": "",
+    "plan": {
+      "chain": {
+        "deterministic": true,
+        "effect": "local-state",
+        "evidence": "worldline-ed25519",
+        "recovery": "atomic-retry",
+        "schema": "iabi/0.3",
+        "steps": [
+          {
+            "input": "boxes:int",
+            "max_steps": 128,
+            "name": "demo/allocation/convert",
+            "output": "units",
+            "output_type": "int",
+            "permission": "reserve",
+            "program": "b2b9d522a35ad206718403939a88bbbc869fdda4b74b47d504e93117cd63b927",
+            "reads": [
+              "units"
+            ],
+            "revision": "db9caf0f8fe666ae5c31cdf415cbff57ea829fcf1fa92503123bb3e63fbaa7c6",
+            "units": "items",
+            "version": "1.0.0"
+          },
+          {
+            "input": "boxes:int",
+            "max_steps": 128,
+            "name": "demo/allocation/eligible",
+            "output": "eligible",
+            "output_type": "bool",
+            "permission": "reserve",
+            "program": "c2798cbdcd791e3af6623db6cf8cb3a1784412d292a1bf5ea9631fc49bd01a87",
+            "reads": [
+              "eligible",
+              "stock",
+              "units"
+            ],
+            "revision": "e1a5c15f6929d7ee998fa4bb4c2a0aad0cd6c91e94bc95f17f75d7a9f3054b39",
+            "units": "items",
+            "version": "1.0.0"
+          },
+          {
+            "input": "boxes:int",
+            "max_steps": 128,
+            "name": "demo/allocation/reserve",
+            "output": "stock",
+            "output_type": "int",
+            "permission": "reserve",
+            "program": "bdb7bf0542ec3d2e58cf6dd360b46955c9953b92157540fcf4669392045686e1",
+            "reads": [
+              "eligible",
+              "stock",
+              "units"
+            ],
+            "revision": "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762",
+            "units": "items",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "schema": "iabi/dag-1",
+      "snapshot": {
+        "stock": 60
+      },
+      "trace": {
+        "argument": 2,
+        "batches": [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "revision": "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762",
+        "skipped": [],
+        "usage": {
+          "consumed": 3,
+          "released": 3,
+          "requested": 3,
+          "reserved": 3,
+          "slots": 2
+        }
+      }
+    },
+    "policy": "bbcb2b0483e2bf5db6bd462fa830a1c764cd07ac4da4d25d5a88e9f78db4282d",
+    "principal": "user",
+    "revision": 0,
+    "schema": "uif/dag-1",
+    "tenant": "north"
+  },
+  "receipt": {
+    "body": {
+      "attempt": {
+        "fence": "84df7aefcd84d2be9f51ebbecbd936c5",
+        "number": 1,
+        "process": "08b1c9e1ff0eea2a49fd4fe5314fe775",
+        "start": 1797653358,
+        "until": 1797653366
+      },
+      "completed": 1797653358,
+      "initial": {
+        "eligible": false,
+        "stock": 60,
+        "units": 0
+      },
+      "intent": {
+        "agent": "agent",
+        "argument": 2,
+        "before": "ec095b55617fef4bca872711c13db15cfd9fb7e920547516547636b58d59be29",
+        "budget": 2,
+        "chain": [
+          "db9caf0f8fe666ae5c31cdf415cbff57ea829fcf1fa92503123bb3e63fbaa7c6",
+          "e1a5c15f6929d7ee998fa4bb4c2a0aad0cd6c91e94bc95f17f75d7a9f3054b39",
+          "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762"
+        ],
+        "epoch": 6,
+        "expires": 1797653388,
+        "graph": {
+          "budget": {
+            "nodes": 3,
+            "slots": 2
+          },
+          "invoke": {
+            "argument": 3,
+            "effect": "local-state",
+            "revision": "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762"
+          },
+          "nodes": [
+            {
+              "id": 1,
+              "op": {
+                "input": 1
+              }
+            },
+            {
+              "id": 2,
+              "op": {
+                "input": 1
+              }
+            },
+            {
+              "id": 3,
+              "op": {
+                "add": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ],
+          "schema": "mir/dag-1"
+        },
+        "issued": 1797653358,
+        "mission": "1dc32f0214e684aedfb523b395d381b77bcea459b4fe3f3cdb819e603d62aceb",
+        "nonce": "08b1c9e1ff0eea2a49fd4fe5314fe775",
+        "parent": "",
+        "plan": {
+          "chain": {
+            "deterministic": true,
+            "effect": "local-state",
+            "evidence": "worldline-ed25519",
+            "recovery": "atomic-retry",
+            "schema": "iabi/0.3",
+            "steps": [
+              {
+                "input": "boxes:int",
+                "max_steps": 128,
+                "name": "demo/allocation/convert",
+                "output": "units",
+                "output_type": "int",
+                "permission": "reserve",
+                "program": "b2b9d522a35ad206718403939a88bbbc869fdda4b74b47d504e93117cd63b927",
+                "reads": [
+                  "units"
+                ],
+                "revision": "db9caf0f8fe666ae5c31cdf415cbff57ea829fcf1fa92503123bb3e63fbaa7c6",
+                "units": "items",
+                "version": "1.0.0"
+              },
+              {
+                "input": "boxes:int",
+                "max_steps": 128,
+                "name": "demo/allocation/eligible",
+                "output": "eligible",
+                "output_type": "bool",
+                "permission": "reserve",
+                "program": "c2798cbdcd791e3af6623db6cf8cb3a1784412d292a1bf5ea9631fc49bd01a87",
+                "reads": [
+                  "eligible",
+                  "stock",
+                  "units"
+                ],
+                "revision": "e1a5c15f6929d7ee998fa4bb4c2a0aad0cd6c91e94bc95f17f75d7a9f3054b39",
+                "units": "items",
+                "version": "1.0.0"
+              },
+              {
+                "input": "boxes:int",
+                "max_steps": 128,
+                "name": "demo/allocation/reserve",
+                "output": "stock",
+                "output_type": "int",
+                "permission": "reserve",
+                "program": "bdb7bf0542ec3d2e58cf6dd360b46955c9953b92157540fcf4669392045686e1",
+                "reads": [
+                  "eligible",
+                  "stock",
+                  "units"
+                ],
+                "revision": "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762",
+                "units": "items",
+                "version": "1.0.0"
+              }
+            ]
+          },
+          "schema": "iabi/dag-1",
+          "snapshot": {
+            "stock": 60
+          },
+          "trace": {
+            "argument": 2,
+            "batches": [
+              [
+                1,
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            "revision": "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762",
+            "skipped": [],
+            "usage": {
+              "consumed": 3,
+              "released": 3,
+              "requested": 3,
+              "reserved": 3,
+              "slots": 2
+            }
+          }
+        },
+        "policy": "bbcb2b0483e2bf5db6bd462fa830a1c764cd07ac4da4d25d5a88e9f78db4282d",
+        "principal": "user",
+        "revision": 0,
+        "schema": "uif/dag-1",
+        "tenant": "north"
+      },
+      "ledger": {
+        "commitment": {
+          "class": {
+            "Custom": "uif/0.2"
+          },
+          "commitment_id": "da732586-0b1d-4785-b072-73b18bbd29be",
+          "decision": "Accepted",
+          "evidence": {
+            "digest": [
+              2,
+              30,
+              137,
+              107,
+              48,
+              17,
+              7,
+              119,
+              43,
+              100,
+              194,
+              16,
+              39,
+              207,
+              142,
+              103,
+              176,
+              24,
+              19,
+              235,
+              175,
+              216,
+              179,
+              196,
+              25,
+              232,
+              189,
+              246,
+              114,
+              168,
+              236,
+              129
+            ],
+            "references": [
+              "db9caf0f8fe666ae5c31cdf415cbff57ea829fcf1fa92503123bb3e63fbaa7c6",
+              "e1a5c15f6929d7ee998fa4bb4c2a0aad0cd6c91e94bc95f17f75d7a9f3054b39",
+              "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762"
+            ]
+          },
+          "intent": "d760d86d1fc832d33e39830be33280dfd7f2dd09e0fce0e023ee9b81969e1f87",
+          "policy_hash": [
+            219,
+            206,
+            201,
+            180,
+            1,
+            64,
+            98,
+            143,
+            244,
+            97,
+            45,
+            0,
+            82,
+            89,
+            155,
+            223,
+            80,
+            189,
+            59,
+            167,
+            50,
+            121,
+            142,
+            211,
+            48,
+            46,
+            220,
+            89,
+            133,
+            86,
+            7,
+            50
+          ],
+          "prev_hash": null,
+          "proposal_hash": [
+            134,
+            120,
+            144,
+            192,
+            173,
+            133,
+            47,
+            168,
+            145,
+            73,
+            66,
+            13,
+            69,
+            99,
+            207,
+            182,
+            200,
+            242,
+            167,
+            58,
+            150,
+            190,
+            124,
+            219,
+            70,
+            145,
+            87,
+            105,
+            78,
+            203,
+            118,
+            109
+          ],
+          "receipt_hash": [
+            219,
+            235,
+            251,
+            92,
+            254,
+            38,
+            112,
+            230,
+            186,
+            136,
+            200,
+            82,
+            131,
+            134,
+            102,
+            161,
+            213,
+            39,
+            132,
+            203,
+            156,
+            47,
+            58,
+            70,
+            34,
+            224,
+            173,
+            46,
+            17,
+            107,
+            221,
+            174
+          ],
+          "requested_caps": [
+            "db9caf0f8fe666ae5c31cdf415cbff57ea829fcf1fa92503123bb3e63fbaa7c6",
+            "e1a5c15f6929d7ee998fa4bb4c2a0aad0cd6c91e94bc95f17f75d7a9f3054b39",
+            "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762"
+          ],
+          "seq": 1,
+          "timestamp": {
+            "logical": 0,
+            "node_id": 0,
+            "physical_ms": 1797653358696
+          },
+          "worldline": {
+            "derivation_version": 1,
+            "identity_hash": [
+              107,
+              111,
+              65,
+              234,
+              136,
+              177,
+              10,
+              154,
+              94,
+              207,
+              28,
+              171,
+              19,
+              208,
+              100,
+              32,
+              173,
+              218,
+              145,
+              199,
+              127,
+              42,
+              192,
+              66,
+              42,
+              126,
+              61,
+              24,
+              207,
+              221,
+              66,
+              55
+            ],
+            "label": null
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "commitment_receipt_hash": [
+            219,
+            235,
+            251,
+            92,
+            254,
+            38,
+            112,
+            230,
+            186,
+            136,
+            200,
+            82,
+            131,
+            134,
+            102,
+            161,
+            213,
+            39,
+            132,
+            203,
+            156,
+            47,
+            58,
+            70,
+            34,
+            224,
+            173,
+            46,
+            17,
+            107,
+            221,
+            174
+          ],
+          "effects": [],
+          "metadata": {},
+          "outcome_hash": [
+            77,
+            22,
+            253,
+            133,
+            217,
+            54,
+            190,
+            45,
+            94,
+            217,
+            186,
+            2,
+            94,
+            227,
+            218,
+            43,
+            85,
+            251,
+            156,
+            59,
+            48,
+            98,
+            222,
+            85,
+            7,
+            99,
+            98,
+            107,
+            100,
+            223,
+            2,
+            169
+          ],
+          "prev_hash": [
+            219,
+            235,
+            251,
+            92,
+            254,
+            38,
+            112,
+            230,
+            186,
+            136,
+            200,
+            82,
+            131,
+            134,
+            102,
+            161,
+            213,
+            39,
+            132,
+            203,
+            156,
+            47,
+            58,
+            70,
+            34,
+            224,
+            173,
+            46,
+            17,
+            107,
+            221,
+            174
+          ],
+          "proofs": [],
+          "receipt_hash": [
+            141,
+            206,
+            69,
+            235,
+            181,
+            221,
+            216,
+            249,
+            45,
+            230,
+            119,
+            89,
+            60,
+            153,
+            93,
+            102,
+            169,
+            205,
+            142,
+            16,
+            173,
+            247,
+            54,
+            180,
+            99,
+            210,
+            149,
+            227,
+            2,
+            198,
+            144,
+            142
+          ],
+          "seq": 2,
+          "state_updates": [
+            {
+              "key": "state",
+              "value": {
+                "eligible": true,
+                "stock": 48,
+                "units": 12
+              }
+            }
+          ],
+          "timestamp": {
+            "logical": 1,
+            "node_id": 0,
+            "physical_ms": 1797653358696
+          },
+          "worldline": {
+            "derivation_version": 1,
+            "identity_hash": [
+              107,
+              111,
+              65,
+              234,
+              136,
+              177,
+              10,
+              154,
+              94,
+              207,
+              28,
+              171,
+              19,
+              208,
+              100,
+              32,
+              173,
+              218,
+              145,
+              199,
+              127,
+              42,
+              192,
+              66,
+              42,
+              126,
+              61,
+              24,
+              207,
+              221,
+              66,
+              55
+            ],
+            "label": null
+          }
+        }
+      },
+      "result": {
+        "eligible": true,
+        "stock": 48,
+        "units": 12
+      },
+      "steps": [
+        {
+          "after": "345b803967806a2dba505facf32b1e2a3a9ddc95f9d6d5c8d981f9e57fc26192",
+          "id": "db9caf0f8fe666ae5c31cdf415cbff57ea829fcf1fa92503123bb3e63fbaa7c6",
+          "steps": 11,
+          "value": 12
+        },
+        {
+          "after": "c859aaee68bcae7084cf5b4ae682d2ff217ae19041df11cbcd06086c8916038c",
+          "id": "e1a5c15f6929d7ee998fa4bb4c2a0aad0cd6c91e94bc95f17f75d7a9f3054b39",
+          "steps": 13,
+          "value": true
+        },
+        {
+          "after": "4f0cb3098c79a114ff69d9efda73d5d16387b5091805637e69532a3cad4d8411",
+          "id": "6121c2d630bfbed44f0d01bc198a5dcc0c7a036f8552657ff3f92e8d41efe762",
+          "steps": 11,
+          "value": 48
+        }
+      ]
+    },
+    "signature": "d2a08a71a30ec70c37e3c2fe470db698ba9e74617882533588b1694ec1af6f787b065fc302a8ce52b4bd2f0d51a14421b3ab8ceb3f4a690af60cc7bf263a3a08"
+  }
+}

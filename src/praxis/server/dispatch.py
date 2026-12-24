@@ -13,6 +13,7 @@ from ..act import keys as key_names
 from ..act.quartz import DryRunBackend
 from ..act.executor import Executor, ExecResult
 from ..brain.loop import STOPPED_BEFORE_SEND, Brain
+from ..authority.contract import managed_wire
 from ..clock import ActionTiming
 from ..commands import COORD_VERBS, ELEMENT_REF_VERBS, GUIDE_VERBS, MUTATING, Command, describe_command, parse_line
 from ..elements import _clean_text
@@ -122,6 +123,9 @@ def _reported_name(name: str) -> str:
 class WireGate(SafetyGate):
     def __init__(self, session, decider):
         self.s = session
+        # A wire session has no authenticated CAP binding yet. Never silently
+        # downgrade a managed deployment to local execution.
+        self.requires_maple = managed_wire(session)
         cfg = session.cfg
         live = session.mode != "dry-run"
         super().__init__(
@@ -133,7 +137,7 @@ class WireGate(SafetyGate):
             # risk_check = "off" only applies to dry runs. In background and
             # drive mode, sends, deletes, purchases, payments and credentials
             # are always risk-checked, whatever the config file says; they ask
-            # first unless the user turned confirmations off in the app.
+            # first regardless of the legacy switch.
             mode=cfg.risk_check if not live else "mutating",
             confirmations=getattr(session, "confirmations", True),
             platform=getattr(session, "platform", None),
@@ -197,6 +201,10 @@ class WireGate(SafetyGate):
 
     async def finalize(self, cmd, v):
         v = self.ordered_verdict(cmd, v)
+        if self.live and self.requires_maple and cmd.verb in MUTATING | {"move"}:
+            from ..safety.gate import Verdict
+
+            v = Verdict("deny", "managed wire session has no MAPLE identity binding")
         s = self.s
         await s.emit(
             "computer.safety.finished",
@@ -278,6 +286,10 @@ class WireSink(Executor):
 
     async def execute(self, cmd, frame):
         s = self.s
+        # A second check covers direct MCP, routine and instant execution,
+        # mode changes and the in-process sink before any native side effect.
+        if s.mode != "dry-run" and managed_wire(s) and cmd.verb in MUTATING | {"move"}:
+            return ExecResult(cmd, error="managed_input_requires_verified_operation")
         if self.scripted and not s.scripted_ok(s.mode):
             return ExecResult(cmd, error="dry_run_only")
         if s.mode == "guide" and cmd.verb not in GUIDE_VERBS:

@@ -101,12 +101,12 @@ OFF_REASON = "risk 0.90 >= 0.5"  # the generator's confirm verdict
 
 
 def _confirmations_off(p: str, gate_held: list[str], cmd: dict, held: list[str]) -> str | None:
-    """A confirm with confirmations off: the reason when it still asks (a
-    quit or close shortcut), None when it runs."""
+    """The fixture stores only the override reason for quit and close."""
     gate = g.SafetyGate(platform=p, confirmations=False)
     gate.held = set(gate_held) | set(held)
     v = gate.ordered_verdict(_command(cmd), g.Verdict("confirm", OFF_REASON))
-    if v.action == "allow" and v.reason == OFF_REASON + " (confirmations off)":
+    assert v.action == "confirm"
+    if v.reason == OFF_REASON:
         return None
     return v.reason if v.action == "confirm" else f"{v.action}: {v.reason}"
 

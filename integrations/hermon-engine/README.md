@@ -1,10 +1,7 @@
 # Hermon Engine provider
 
-**Status: Planned (roadmap phase 3).**
-
-Praxis reaches Hermon Engine through its ordinary provider interface
-(`src/praxis/providers/base.py`), registered as the `hermon` vendor. No vendor
-SDK: a thin HTTP client, like every other provider.
+**Experimental local text.** See the [local contract](LOCAL.md) for the pinned
+Hermon harness. The following wider roles and endpoint settings are planned.
 
 ## Contract
 

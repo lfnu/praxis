@@ -1,0 +1,67 @@
+{
+  "approval": "scripted fixture",
+  "cap_receipt_sha256": "406132321bda64110900648dbdbb63b31c8d178ccf0ff0c9b4f20c5d55a4172b",
+  "faults": [
+    {
+      "effects": 0,
+      "outcome": "unresolved",
+      "pending": false,
+      "stage": "before_redeem",
+      "stock": 40
+    },
+    {
+      "effects": 0,
+      "outcome": "unresolved",
+      "pending": true,
+      "stage": "after_redeem",
+      "stock": 40
+    },
+    {
+      "effects": 0,
+      "outcome": "unresolved",
+      "pending": true,
+      "stage": "before_commit",
+      "stock": 40
+    },
+    {
+      "effects": 1,
+      "outcome": "unresolved",
+      "pending": true,
+      "stage": "after_commit",
+      "stock": 52
+    },
+    {
+      "effects": 1,
+      "outcome": "unresolved",
+      "pending": true,
+      "stage": "before_report",
+      "stock": 52
+    },
+    {
+      "effects": 1,
+      "outcome": "reported",
+      "pending": false,
+      "stage": "after_report",
+      "stock": 52
+    }
+  ],
+  "input_tokens": 74,
+  "knowledge": {
+    "knowledge_version": "ab6424eefbc00658d71911638c5a386d1758a0a02efe1c767b88c09b8439a4ce",
+    "record": "8d06dd92052192c9a61a5c3e8760110048c023c337c659e095009c49d381560a",
+    "suite": "2c6137eaaecbb952d2840b7b961f0ad1c5a6e0faedd28d9848bdf382b491f344"
+  },
+  "lost_reply_injected": false,
+  "model": "qwen3:0.6b",
+  "model_ms": 728.1,
+  "model_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+  "output_tokens": 29,
+  "preview": [
+    40,
+    52
+  ],
+  "restart": "reconciled in fresh read-only process",
+  "status": "faults_qualified",
+  "stock": 52,
+  "witness": "ok: 25 entries, 1 receipts, 25 covered by witness checkpoints"
+}

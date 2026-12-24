@@ -22,6 +22,7 @@ from ..audio.local_speech import LocalSpeechError, is_local
 from ..audio.early import EarlyTranscriber, early_enabled
 from ..audio.stt import AudioTooLong, MissingSTTKey, SpeechOff, make_stt, voice_stays_local
 from ..audio.utterance import clean_transcript, heard_speech, is_stop
+from ..authority.contract import managed_environment, negotiate
 from ..brain import BrainConfig
 from ..brain.loop import REFUSED_STUCK
 from ..brain.prompt import BACKGROUND_HINT
@@ -350,6 +351,7 @@ class Session:
         self.app_notes = getattr(cfg, "app_notes", True)  # per-app notes in the prompt
         self.last_error = None
         self.capabilities = set()
+        self.operation_contract = negotiate(set(), managed_environment())
         # (t, verb, line) per acknowledged mutating command, newest ACTION_TIMES_KEPT
         # only: the lines hold typed text, and benches read just their own run.
         self.acted: deque[tuple] = deque(maxlen=ACTION_TIMES_KEPT)
@@ -381,6 +383,7 @@ class Session:
         # here; it reaches only the planner prompt.
         self.memory = ""
         self.user_tasks = set()  # task ids the user started in the app (origin "user")
+        self.task_modes = {}  # task id -> the mode of its last run, for MCP clients
         self.routines = {}  # supplied by this client only, never read from another session
         self.displays = {}  # display id -> session.create display info (origin, size in points)
         self.last_scroll = None  # (brain clock, dx, dy) of the last scroll that ran: "again"
@@ -467,7 +470,13 @@ class Session:
         if data.get("displays"):
             self.display = data["displays"][0]["id"]
         self.displays = {d["id"]: d for d in displays if isinstance(d, dict) and type(d.get("id")) is int}
-        self.capabilities = {c for c in data.get("capabilities", []) if isinstance(c, str)}
+        caps = data.get("capabilities", [])
+        if not isinstance(caps, list) or not all(isinstance(c, str) for c in caps):
+            raise ValueError("invalid operation capabilities")
+        self.capabilities = set(caps)
+        self.operation_contract = negotiate(
+            self.capabilities, self.operation_contract == "managed/v1" or managed_environment()
+        )
         target = data.get("target_app")
         if target is not None and not (isinstance(target, str) and len(target) <= 256 and target.isprintable()):
             raise ValueError("invalid target_app")
@@ -501,6 +510,7 @@ class Session:
             # Speech-to-text runs on this Mac (whisper-local): the app says
             # "your voice stays on this Mac" only when its brain reports this.
             voice_local=voice_stays_local(self.cfg),
+            **({"operation_contract": self.operation_contract} if "operation.v1" in self.capabilities else {}),
             **({"routines": True} if "routines" in self.capabilities else {}),
             **({"owner_proof": self.owner_proof} if self.owner_proof else {}),
         )
@@ -933,8 +943,12 @@ class Session:
         "needs_input" when its last run ended on a question to the user (a
         say line, public #1164): the caller should bring the question back,
         not read the task as done. "completed", "stopped", and None while it
-        is active or queued. state, notes and task_id are unchanged."""
+        is active or queued. state, notes and task_id are unchanged.
+        `mode`, once it has run, is the mode it ran in: "completed" in dry-run means that
+        Praxis showed the plan and did nothing on the screen."""
         d = self.describe(t)
+        if t.id in self.task_modes:
+            d["mode"] = self.task_modes[t.id]
         if d["state"] == "stopped":
             d["outcome"] = "stopped"
         elif d["state"] == "done":
@@ -1138,6 +1152,7 @@ class Session:
             self.mode = previous
             raise
         t = self.tasks.activate(key) if key else self.tasks.add(text, activate=True)
+        self.task_modes[t.id] = self.mode
         if self.telemetry:
             self.telemetry.event("task_start", task_id=t.id, mode=self.mode)
         if user:
@@ -1333,6 +1348,7 @@ class Session:
         """Run an instant command as a task of its own (src/praxis/instant.py)."""
         self.mode = mode or self.mode
         t = self.tasks.add(text, activate=True)
+        self.task_modes[t.id] = self.mode
         if user:
             self.user_tasks.add(t.id)
         if self.telemetry:
@@ -1782,7 +1798,8 @@ class Session:
                         except ValueError as exc:
                             log(f"refused run_task: {exc}")
                             raise
-                return await self.start(**args, user=False)  # an MCP client, not the user
+                started = await self.start(**args, user=False)  # an MCP client, not the user
+                return started | {"mode": self.task_modes.get(started["task_id"])}
             case "act":
                 self.idle()
                 self.validate_mode(self.mode)

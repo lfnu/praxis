@@ -1,0 +1,384 @@
+{
+  "child_peak_bytes": 955252736,
+  "denied": [
+    "speech",
+    "remote"
+  ],
+  "knowledge": "ab6424eefbc00658d71911638c5a386d1758a0a02efe1c767b88c09b8439a4ce",
+  "model": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+  "network_policy": "macOS deny network* via bench-hermon",
+  "self_peak_bytes": 31457280,
+  "setup_ms": 21.4258,
+  "summary": {
+    "fresh": {
+      "abstained": 6,
+      "correct": 14,
+      "model_calls": 8,
+      "policy_ms": {
+        "p50": 10.3916,
+        "p95": 13.8348,
+        "p99": 13.8348
+      },
+      "preview_ms": {
+        "p50": 834.1773,
+        "p95": 989.5649,
+        "p99": 989.5649
+      },
+      "tokens": 816
+    },
+    "reuse": {
+      "abstained": 6,
+      "correct": 14,
+      "model_calls": 8,
+      "policy_ms": {
+        "p50": 0.0005,
+        "p95": 0.0009,
+        "p99": 0.0009
+      },
+      "preview_ms": {
+        "p50": 851.3335,
+        "p95": 934.7577,
+        "p99": 934.7577
+      },
+      "tokens": 816
+    }
+  },
+  "trials": [
+    {
+      "case": 0,
+      "correct": true,
+      "decision": "preview",
+      "expected": 6,
+      "input": 73,
+      "ms": 830.8088,
+      "observed": 6,
+      "output": 28,
+      "policy_ms": 7.348,
+      "reuse": false
+    },
+    {
+      "case": 0,
+      "correct": true,
+      "decision": "preview",
+      "expected": 6,
+      "input": 73,
+      "ms": 790.4266,
+      "observed": 6,
+      "output": 28,
+      "policy_ms": 0.0009,
+      "reuse": true
+    },
+    {
+      "case": 1,
+      "correct": true,
+      "decision": "preview",
+      "expected": 7,
+      "input": 73,
+      "ms": 800.7199,
+      "observed": 7,
+      "output": 28,
+      "policy_ms": 0.0005,
+      "reuse": true
+    },
+    {
+      "case": 1,
+      "correct": true,
+      "decision": "preview",
+      "expected": 7,
+      "input": 73,
+      "ms": 806.8231,
+      "observed": 7,
+      "output": 28,
+      "policy_ms": 9.3524,
+      "reuse": false
+    },
+    {
+      "case": 2,
+      "correct": true,
+      "decision": "preview",
+      "expected": 8,
+      "input": 73,
+      "ms": 822.3997,
+      "observed": 8,
+      "output": 28,
+      "policy_ms": 8.908,
+      "reuse": false
+    },
+    {
+      "case": 2,
+      "correct": true,
+      "decision": "preview",
+      "expected": 8,
+      "input": 73,
+      "ms": 817.2876,
+      "observed": 8,
+      "output": 28,
+      "policy_ms": 0.0005,
+      "reuse": true
+    },
+    {
+      "case": 3,
+      "correct": true,
+      "decision": "preview",
+      "expected": 9,
+      "input": 73,
+      "ms": 851.3335,
+      "observed": 9,
+      "output": 28,
+      "policy_ms": 0.0004,
+      "reuse": true
+    },
+    {
+      "case": 3,
+      "correct": true,
+      "decision": "preview",
+      "expected": 9,
+      "input": 73,
+      "ms": 834.1773,
+      "observed": 9,
+      "output": 28,
+      "policy_ms": 10.5296,
+      "reuse": false
+    },
+    {
+      "case": 4,
+      "correct": true,
+      "decision": "preview",
+      "expected": 10,
+      "input": 74,
+      "ms": 842.0782,
+      "observed": 10,
+      "output": 29,
+      "policy_ms": 10.0042,
+      "reuse": false
+    },
+    {
+      "case": 4,
+      "correct": true,
+      "decision": "preview",
+      "expected": 10,
+      "input": 74,
+      "ms": 883.1574,
+      "observed": 10,
+      "output": 29,
+      "policy_ms": 0.0009,
+      "reuse": true
+    },
+    {
+      "case": 5,
+      "correct": true,
+      "decision": "preview",
+      "expected": 13,
+      "input": 74,
+      "ms": 913.7568,
+      "observed": 13,
+      "output": 29,
+      "policy_ms": 0.0008,
+      "reuse": true
+    },
+    {
+      "case": 5,
+      "correct": true,
+      "decision": "preview",
+      "expected": 13,
+      "input": 74,
+      "ms": 866.7405,
+      "observed": 13,
+      "output": 29,
+      "policy_ms": 10.4175,
+      "reuse": false
+    },
+    {
+      "case": 6,
+      "correct": true,
+      "decision": "preview",
+      "expected": 17,
+      "input": 74,
+      "ms": 989.5649,
+      "observed": 17,
+      "output": 29,
+      "policy_ms": 10.3916,
+      "reuse": false
+    },
+    {
+      "case": 6,
+      "correct": true,
+      "decision": "preview",
+      "expected": 17,
+      "input": 74,
+      "ms": 868.7045,
+      "observed": 17,
+      "output": 29,
+      "policy_ms": 0.0005,
+      "reuse": true
+    },
+    {
+      "case": 7,
+      "correct": true,
+      "decision": "preview",
+      "expected": 20,
+      "input": 74,
+      "ms": 934.7577,
+      "observed": 20,
+      "output": 29,
+      "policy_ms": 0.0005,
+      "reuse": true
+    },
+    {
+      "case": 7,
+      "correct": true,
+      "decision": "preview",
+      "expected": 20,
+      "input": 74,
+      "ms": 981.6176,
+      "observed": 20,
+      "output": 29,
+      "policy_ms": 13.8348,
+      "reuse": false
+    },
+    {
+      "case": 8,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 10.4573,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 10.4369,
+      "reuse": false
+    },
+    {
+      "case": 8,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 0.0047,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 0.0005,
+      "reuse": true
+    },
+    {
+      "case": 9,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 0.0026,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 0.0002,
+      "reuse": true
+    },
+    {
+      "case": 9,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 11.139,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 11.118,
+      "reuse": false
+    },
+    {
+      "case": 10,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 10.513,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 10.4989,
+      "reuse": false
+    },
+    {
+      "case": 10,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 0.0027,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 0.0004,
+      "reuse": true
+    },
+    {
+      "case": 11,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 0.002,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 0.0001,
+      "reuse": true
+    },
+    {
+      "case": 11,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 10.0084,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 9.994,
+      "reuse": false
+    },
+    {
+      "case": 12,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 10.5619,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 10.5446,
+      "reuse": false
+    },
+    {
+      "case": 12,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 0.0022,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 0.0004,
+      "reuse": true
+    },
+    {
+      "case": 13,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 0.0045,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 0.0004,
+      "reuse": true
+    },
+    {
+      "case": 13,
+      "correct": true,
+      "decision": "abstain",
+      "expected": null,
+      "input": 0,
+      "ms": 9.6082,
+      "observed": null,
+      "output": 0,
+      "policy_ms": 9.5956,
+      "reuse": false
+    }
+  ]
+}

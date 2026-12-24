@@ -1,0 +1,32 @@
+{
+  "schema": "hermon.hkp/v0.1",
+  "id": "inventory.adjust",
+  "version": "0.1.0",
+  "kind": "executable",
+  "title": "Receiving desk",
+  "description": "Qualify one receipt of up to twenty units into a forty-unit starting bin.",
+  "entry": "kir/adjust.json",
+  "unit": "unit",
+  "invariant": "stock <= 60",
+  "program_digest": "da224e99656ca03d38d85f96c76033bacaf151b411e61ed2a5c6acebe7b70c11",
+  "files": [
+    {
+      "path": "kir/adjust.json",
+      "sha256": "da224e99656ca03d38d85f96c76033bacaf151b411e61ed2a5c6acebe7b70c11"
+    },
+    {
+      "path": "cases/conformance.json",
+      "sha256": "b399066d272724b45605ffd0f546f935701b21acc6cb7d4632ae345df018b0bd"
+    }
+  ],
+  "dependencies": [],
+  "rights": {
+    "license": "MIT",
+    "distribution": "public"
+  },
+  "provenance": {
+    "reference": "GLIDE-NEXUS-001",
+    "derivation": "Synthetic receiving fixture"
+  },
+  "operation": "adjust"
+}

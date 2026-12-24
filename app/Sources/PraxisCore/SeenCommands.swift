@@ -11,11 +11,18 @@ public struct SeenCommands: Sendable {
     private var order: [String] = []
     public private(set) var repeats = 0
 
-    public init(capacity: Int = 512) { self.capacity = max(1, capacity) }
+    private let evict: Bool
+
+    public init(capacity: Int = 512, evict: Bool = true) {
+        self.capacity = max(1, capacity)
+        self.evict = evict
+    }
 
     /// True the first time an id is seen; false for a repeat.
     public mutating func take(_ id: String) -> Bool {
-        guard ids.insert(id).inserted else {
+        // Live sessions never recycle an ID. At capacity require a new session.
+        guard !id.isEmpty, id.utf8.count <= 128, (evict || ids.count < capacity),
+              ids.insert(id).inserted else {
             repeats += 1
             return false
         }

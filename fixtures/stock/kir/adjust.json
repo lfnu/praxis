@@ -1,0 +1,126 @@
+{
+  "schema": "kir/v0.1",
+  "id": "inventory.adjust",
+  "params": [
+    {
+      "name": "units",
+      "ty": "int"
+    }
+  ],
+  "state": [
+    {
+      "name": "stock",
+      "ty": "int"
+    }
+  ],
+  "preconditions": [
+    {
+      "gt": {
+        "lhs": {
+          "param": {
+            "name": "units"
+          }
+        },
+        "rhs": {
+          "lit_int": {
+            "value": 0
+          }
+        }
+      }
+    },
+    {
+      "le": {
+        "lhs": {
+          "param": {
+            "name": "units"
+          }
+        },
+        "rhs": {
+          "lit_int": {
+            "value": 20
+          }
+        }
+      }
+    },
+    {
+      "eq": {
+        "lhs": {
+          "state": {
+            "field": "stock"
+          }
+        },
+        "rhs": {
+          "lit_int": {
+            "value": 40
+          }
+        }
+      }
+    }
+  ],
+  "effects": [
+    {
+      "set_state": {
+        "field": "stock",
+        "value": {
+          "add": {
+            "lhs": {
+              "state": {
+                "field": "stock"
+              }
+            },
+            "rhs": {
+              "param": {
+                "name": "units"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "postconditions": [
+    {
+      "eq": {
+        "lhs": {
+          "state": {
+            "field": "stock"
+          }
+        },
+        "rhs": {
+          "add": {
+            "lhs": {
+              "old": {
+                "field": "stock"
+              }
+            },
+            "rhs": {
+              "param": {
+                "name": "units"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "invariants": [
+    {
+      "le": {
+        "lhs": {
+          "state": {
+            "field": "stock"
+          }
+        },
+        "rhs": {
+          "lit_int": {
+            "value": 60
+          }
+        }
+      }
+    }
+  ],
+  "budget": {
+    "max_steps": 100,
+    "max_depth": 12
+  }
+}

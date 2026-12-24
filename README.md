@@ -54,6 +54,37 @@ praxis profile show profiles/university/student.praxis.toml
 
 See the [Rust clients](clients/README.md) for Windows and Linux previews. [Deployment notes](docs/deployment.md) cover release builds, signing and the SBOM.
 
+## Verified execution across clients
+
+**GLIDE-NEXUS-002 · local engineering preview.** Managed desktop sessions
+refuse unsupported raw input. The CLI checks redeemed grants at dispatch.
+The [mission and crash guide](integrations/maple-runtime/MISSIONS.md) shows
+how to exercise the inventory control, terminate disposable workers and
+verify a MAPLE WorldLine receipt offline. See the [engineering report](docs/audit/GLIDE-NEXUS-002-REPORT.md)
+for the native qualification gaps. Production remains **NO-GO**.
+
+## Praxis — Intent to Verified Outcome
+
+**Experimental, GLIDE-NEXUS-001.** Try a synthetic receiving desk. Local Hermon
+turns a typed request into a proposed quantity. The Rust Knowledge compiler
+qualifies the receiving policy. Praxis shows the change before asking for approval.
+
+```bash
+scripts/stock-demo --intent "receive 12 units"
+```
+
+The default is a preview. With `--apply`, type `APPLY` after reviewing the
+prompt to adjust a temporary bin. With `--qualify`, the built-in case uses a
+scripted fixture answer and also tests refusal, revocation and a lost response.
+Both write modes require a separate MAPLE service to grant the effect.
+A fresh read-only process compares the result with the plan and receipt.
+No real inventory, desktop input, cloud service or production credential is used.
+
+The demo requires local sibling builds and the pinned Qwen3 file. See
+[setup and migration](docs/architecture/MIGRATION.md), the
+[engineering report](docs/audit/GLIDE-NEXUS-001-ENGINEERING-REPORT.md) and
+[architecture series](docs/architecture/README.md). Production remains **NO-GO**.
+
 ## Migration
 
 Praxis installs separately from MapleAI Glide. Quit the old runtime before starting Praxis. They share a default port and use separate acting locks. Keep legacy data in place as a backup.
@@ -65,6 +96,24 @@ Praxis installs separately from MapleAI Glide. Quit the old runtime before start
 ## Inside Praxis
 
 [Praxis Runtime](ARCHITECTURE.md) connects Praxis Voice, Vision and Control. [Learning Mode and Praxis Profiles](EDUCATIONAL-PROFILES.md) serve different purposes. Guide changes how a model coaches. The CLI can also restrict execution using a verified policy. [Praxis for ATHENA](ATHENA-INTEGRATION.md) includes an offline signed snapshot reader. Live integration is planned. ATHENA retains academic authority. [Hermon](HERMON-INTEGRATION.md) and MAPLE are optional integrations.
+
+**Observe → Interpret → Plan → Check → Act → Observe**
+
+The MapleAI target loop, which Praxis grows into one stage at a time without breaking the fast local path:
+
+**Observe → Understand → Resolve knowledge → Compile mission → Authorise → Execute → Verify → Learn**
+
+| Stage | Status | Where |
+|---|---|---|
+| Observe (change-gated screen, voice, accessibility) | Shipping | `src/praxis/capture`, `src/praxis/audio`, `app/Sources/PraxisClient` |
+| Understand (planner and decision models) | Shipping | `src/praxis/brain`, `src/praxis/decide`, `src/praxis/providers` |
+| Resolve knowledge (Hermon Knowledge Packs) | Experimental stock pack | `integrations/hermon-knowledge` |
+| Compile mission (MIR through Maple Harness) | Planned, phase 5 | `integrations/maple-runtime` |
+| Authorise | Mandatory local floor and optional MAPLE CAP v1 preview | `src/praxis/safety`, `src/praxis/authority`, `clients/brain/gate` |
+| Execute (accessibility, background input, drive) | Shipping | `src/praxis/act`, `clients/*` |
+| Verify (decision model "is it done?") | Shipping, evidence record planned | `src/praxis/decide` |
+| Learn (per-app notes today, profile evaluation next) | Partial | `src/praxis/app_notes.py`, `profiles/` |
+| Praxis Profiles (schema, validator, CLI) | Preview | `src/praxis/profiles`, `praxis profile validate` |
 
 ## How it works
 
@@ -310,12 +359,14 @@ praxis profile keygen --out "$HOME/.praxis-publisher.key"                       
 praxis profile sign my.praxis.toml --key "$HOME/.praxis-publisher.key" --key-id org.example/2026-12
 ```
 
-The CLI applies mode and classified consequence rules with `praxis run --profile`. Desktop and MCP sessions do not automatically load these policies. See [docs/profiles/PRAXIS-PROFILES.md](docs/profiles/PRAXIS-PROFILES.md).
+Use `praxis run --profile FILE` to enforce session mode, provider restrictions and consequence rules in a CLI session. Set `--trusted-key ID=BASE64` to require a particular signer. Capture restrictions remain planned. Format and rules: [docs/profiles/PRAXIS-PROFILES.md](docs/profiles/PRAXIS-PROFILES.md).
+Desktop and MCP sessions do not automatically load these policies.
 
 ## Use any model
 
 | Provider string | Uses |
 |---|---|
+| `hermon:qwen3:0.6b` | Local text proposals with the [pinned harness](integrations/hermon-engine/LOCAL.md). No images, tools or speech. |
 | `openai:<model>` | OpenAI Responses API, streamed |
 | `openai-realtime:<model>` | OpenAI Realtime over WebSocket |
 | `anthropic:<model>` | Anthropic Messages API, streamed |
@@ -413,8 +464,8 @@ A local model keeps it all on your Mac. Settings > Privacy switches between the 
 
 Praxis acts for you and stays out of your way, and you can always stop it:
 
-- **Dry-run by default.** Enable Background to work in an app or allow Drive explicitly for pointer control.
-- **Asks only before what you cannot undo.** Sending a message or email, deleting, purchases and payments, and entering credentials ask first, and so do quitting an app and closing a window or tab. Settings > Safety turns these confirmations off; quitting an app and closing a window or tab still ask.
+- **Dry-run on first use.** Choose Guide for a hint, Background to act inside the app or Drive to use the pointer after consent.
+- **Mandatory safety prompts.** Sending, deleting, purchases, payments, credentials, quitting and closing require confirmation when identified. Unattended clients decline prompts. Neither `--no-confirm` nor an old app preference can approve them.
 - **Esc twice stops everything.** Press it twice within one second; held keys are released. `--live` refuses to start if it cannot listen for this.
 - **Your input wins.** In the CLI and in the app's Drive and Dry-run modes, moving the mouse or typing stops the agent. In Background mode you keep working in other apps while it acts, and Esc twice still stops it. With a gamepad, head pointer or other assistive pointer, set Settings > Safety > Pointer tolerance to Assistive: pointer drift no longer counts as taking over, while a deliberate move, a click or a key still does.
 - **Passwords stay out.** Password and secure field values are never read or sent.
@@ -455,6 +506,8 @@ Replace the example URL with your gateway URL; for a gateway on another host, us
 ## Project guide
 
 [Vision](VISION.md) · [Product strategy](PRODUCT-STRATEGY.md) · [Design system](DESIGN-SYSTEM.md) · [Security architecture](SECURITY-ARCHITECTURE.md) · [MCP integration](MCP-INTEGRATION.md) · [Historical benchmarks](BENCHMARKS.md)
+
+For upstream experiments see the [operation contract](docs/architecture/GLA-016.md) and [mission guide](integrations/maple-runtime/MISSIONS.md).
 
 ## Contributing
 

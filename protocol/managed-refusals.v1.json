@@ -1,0 +1,10 @@
+[
+  {"cmd_id":"missing-identity","line":"click 20 5","mode":"background"},
+  {"cmd_id":"missing-grant","line":"type \"synthetic\"","mode":"background"},
+  {"cmd_id":"wrong-target","line":"press #2","mode":"background","frame_seq":999},
+  {"cmd_id":"keyboard","line":"press return","mode":"background"},
+  {"cmd_id":"pointer","line":"move 8 9","mode":"background"},
+  {"cmd_id":"clipboard","line":"copy 1 1 10 10","mode":"background"},
+  {"cmd_id":"duplicate","line":"press cmd+return","mode":"background"},
+  {"cmd_id":"duplicate","line":"press cmd+return","mode":"background"}
+]

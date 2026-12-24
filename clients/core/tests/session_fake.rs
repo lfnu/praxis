@@ -144,7 +144,7 @@ fn commands_inherit_the_batch_frame_unless_they_name_their_own() {
     assert_eq!(results[1]["error"], "no_frame_mapping");
 
     let results = send(json!({"cmds": [
-        {"cmd_id": "legacy", "line": "click 10 20", "seq": 1},
+        {"cmd_id": "legacy2", "line": "click 10 20", "seq": 1},
         {"cmd_id": "missing", "line": "click 10 20"}
     ]}));
     assert_eq!(results[0]["ok"], true);
@@ -190,6 +190,7 @@ fn full_screen_dry_run_plans_and_posts_nothing() {
 fn confirmations_are_denied_and_queries_never_read_other_apps() {
     let (mut c, mut brain, h) = session(Mode::DryRun, false);
     assert_eq!(c.cfg.confirm, ConfirmPolicy::Deny);
+    c.cfg.confirm = ConfirmPolicy::Approve; // A legacy static yes must still fail closed.
     brain.say(
         "confirm.request",
         json!({"confirm_id": "k1", "cmd_id": "c1", "summary": "press return (send)", "countdown_s": 60}),
@@ -811,7 +812,7 @@ fn a_failed_post_releases_and_so_do_release_all_and_exit() {
 
 #[test]
 fn open_is_planned_in_dry_run_and_never_leaves_the_target() {
-    let open = |name: &str, mode: &str| json!([{"cmd_id": "c1", "line": format!("open \"{name}\""), "frame_seq": 1, "mode": mode}]);
+    let open = |name: &str, mode: &str| json!([{"cmd_id": name, "line": format!("open \"{name}\""), "frame_seq": 1, "mode": mode}]);
     let (mut c, mut brain, _) = session(Mode::DryRun, false);
     let r = command(&mut brain, &mut c, open("Notepad", "dry-run"));
     assert_eq!(r[0]["observed"], json!({"via": "dry-run", "planned": ["open"]}));
@@ -887,8 +888,11 @@ fn stop_cuts_a_wait_short_and_drops_what_follows() {
     let refused = brain.expect("computer.command.results")["results"].clone();
     assert_eq!(refused[1]["error"], json!("bad_command: interrupted by the user"));
 
-    // The brain ends the task: nothing is sent back, and Shift comes up.
-    brain.say("computer.commands", batch);
+    // A fresh task with fresh command IDs. Ending it must also release Shift.
+    brain.say(
+        "computer.commands",
+        json!({"cmds": [cmd("c4", "hold shift"), cmd("c5", "wait 60"), cmd("c6", "press a")]}),
+    );
     c.pump(T).unwrap();
     brain.expect("computer.command.results");
     brain.say("computer.label.updated", json!({"label": "Paused"}));
@@ -1041,4 +1045,53 @@ fn off_target_window_hints_stay_gated_to_exact_windows_background_post_failures(
     );
     assert_eq!(r[0]["error"], "no_target_app");
     assert!(c.refusal_hints().next().is_none());
+}
+
+#[test]
+fn managed_raw_commands_never_reach_os_backends() {
+    let (end, other) = mem_pair();
+    let (backends, h) = fakes::backends(Some(APP));
+    let mut cfg = ClientConfig::new("praxis-test");
+    cfg.mode = Mode::Background;
+    let mut brain = Brain(other);
+    brain.say(
+        "session.created",
+        json!({"session":"s_1","brain":"test","operation_contract":"managed/v1"}),
+    );
+    let mut client = Client::new(cfg, end, backends);
+    client.start(T).unwrap();
+    let hello = brain.expect("session.create");
+    assert!(
+        hello["capabilities"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("operation.v1"))
+    );
+    let cases = serde_json::from_str(include_str!("../../../protocol/managed-refusals.v1.json")).unwrap();
+    let results = command(&mut brain, &mut client, cases);
+    assert_eq!(results.len(), 7);
+    assert!(
+        results
+            .iter()
+            .all(|r| r["ok"] == false && r["error"] == "managed_input_requires_verified_operation")
+    );
+    assert!(h.posted.borrow().is_empty() && h.acted.borrow().is_empty() && h.ax_reads.borrow().is_empty());
+    brain.say(
+        "session.created",
+        json!({"session":"s_2","brain":"test","operation_contract":"local/v1"}),
+    );
+    assert!(client.pump(T).is_err());
+}
+
+#[test]
+fn command_ids_are_consumed_once_even_when_the_line_changes() {
+    let (mut c, mut brain, h) = session(Mode::DryRun, false);
+    let result = command(
+        &mut brain,
+        &mut c,
+        json!([{"cmd_id":"unique","line":"wait 0"},{"cmd_id":"unique","line":"press b"}]),
+    );
+    assert_eq!(result.len(), 1);
+    assert_eq!(result[0]["ok"], true);
+    assert!(h.posted.borrow().is_empty());
 }

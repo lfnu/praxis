@@ -1,0 +1,25 @@
+{
+  "approval": "scripted fixture",
+  "cap_receipt_sha256": "d64e96eef1c8cf65e3bfc5a5d3d89a568358d977f4fc050886ab7534e3e59f03",
+  "declined": "denied",
+  "input_tokens": 74,
+  "knowledge": {
+    "knowledge_version": "ab6424eefbc00658d71911638c5a386d1758a0a02efe1c767b88c09b8439a4ce",
+    "record": "fbe3f2088455570b3f65baf2e14f009c00a517d8a438771dd9f6d9dae56f4205",
+    "suite": "2c6137eaaecbb952d2840b7b961f0ad1c5a6e0faedd28d9848bdf382b491f344"
+  },
+  "lost_reply_injected": true,
+  "model": "qwen3:0.6b",
+  "model_ms": 622.5,
+  "model_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+  "output_tokens": 29,
+  "preview": [
+    40,
+    52
+  ],
+  "restart": "reconciled in fresh read-only process",
+  "revoked": "denied",
+  "status": "verified",
+  "stock": 52,
+  "witness": "ok: 11 entries, 1 receipts, 11 covered by witness checkpoints"
+}
