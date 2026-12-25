@@ -68,3 +68,28 @@ def read_snapshot(
     if previous and (snapshot.revision != previous.revision or snapshot.cursor < previous.cursor):
         raise ValueError("reconcile revision or cursor with ATHENA")
     return snapshot
+
+
+def learning_preview(
+    payload: bytes,
+    signature: bytes,
+    *,
+    campus_key: Ed25519PublicKey,
+    expected: Scope,
+    now: int,
+    book: dict,
+    previous: Snapshot | None = None,
+) -> tuple[Snapshot, dict]:
+    """Verify a fresh campus scope before attaching a *local* recommendation.
+
+    The authenticated caller selects this solar exercise and the learner's own
+    draft. A campus signature covers only the snapshot, never the draft.
+    """
+    from .studio import pathway
+
+    snapshot = read_snapshot(payload, signature, campus_key=campus_key, expected=expected, now=now, previous=previous)
+    return snapshot, {
+        "campus_revision": snapshot.revision,
+        "campus_cursor": snapshot.cursor,
+        "unsigned_practice": pathway(book),
+    }

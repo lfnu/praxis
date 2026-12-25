@@ -272,7 +272,23 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 7) {
             if state.mode == .guide {
                 HStack(spacing: 10) {
-                    Label("Learn", systemImage: "graduationcap").font(T.label)
+                    Menu {
+                        if let lab = Bundle.main.url(forResource: "Praxis-Studio", withExtension: "html") {
+                            Button("Open Solar Commons in browser") { NSWorkspace.shared.open(lab) }
+                            Divider()
+                        }
+                        ForEach(["Discover", "Question", "Research", "Create", "Transfer"], id: \.self) { step in
+                            Button(step) {
+                                state.draft = LearningDraft.select(step, in: state.draft)
+                                askFocused = true
+                            }
+                        }
+                    } label: {
+                        Label("Learn", systemImage: "graduationcap").font(T.label)
+                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .help("More learning strategies. Review the draft before asking.")
                     Spacer(minLength: 0)
                     ForEach(["Predict", "Hint", "Check", "Reflect"], id: \.self) { step in
                         Button(step) {

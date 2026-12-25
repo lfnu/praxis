@@ -375,6 +375,10 @@ def test_sdk_tools():
             }
             if engine:
                 expected.add("praxis_review")
+            if hasattr(engine, "study"):
+                expected.add("praxis_pathway")
+                suggested = await c.call_tool("praxis_pathway", {})
+                assert not suggested.isError and "local-draft" in suggested.content[0].text
             assert len(tools) == len(expected) and {t.name for t in tools} == expected
             assert all(t.description and t.inputSchema for t in tools)
             if engine:

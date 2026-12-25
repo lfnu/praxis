@@ -7,3 +7,11 @@ import Testing
     #expect(LearningDraft.select("Check", in: draft) == "/learn check How does amplitude affect period?")
     #expect(LearningDraft.select("Hint", in: "") == "/learn hint ")
 }
+
+@Test func studioCoachingKeepsOnePrefix() {
+    var draft = "Which measurement would change my design?"
+    for step in ["Discover", "Research", "Create", "Question", "Transfer"] {
+        draft = LearningDraft.select(step, in: draft)
+        #expect(draft == "/learn " + step.lowercased() + " Which measurement would change my design?")
+    }
+}

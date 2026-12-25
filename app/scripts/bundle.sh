@@ -98,6 +98,11 @@ sign() {
   if [ -n "$SIGN_KC" ]; then codesign --keychain "$SIGN_KC" "$@"; else codesign "$@"; fi
 }
 
+# Bundle only freshly generated, self-contained practice material when requested.
+if [ "${PRAXIS_STUDIO:-0}" = 1 ]; then
+  (cd .. && make studio-html)
+fi
+
 echo "==> swift build -c $CONFIG (PraxisApp, FixtureApp, praxis-client)"
 swift build -c "$CONFIG" --product PraxisApp
 swift build -c "$CONFIG" --product FixtureApp
@@ -118,6 +123,9 @@ make_app() {
     # The benchmark's model picks (best overall, best value, best local per
     # provider), read by the app for its defaults and the Models page.
     cp ../src/praxis/model_picks.json "$app/Contents/Resources/model_picks.json"
+    if [ "${PRAXIS_STUDIO:-0}" = 1 ]; then
+      cp ../dist/Praxis-Studio.html "$app/Contents/Resources/"
+    fi
   fi
   printf 'APPL????' > "$app/Contents/PkgInfo"
   if [ -n "$SIGN_ID" ]; then

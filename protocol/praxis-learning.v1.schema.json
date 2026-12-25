@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LFNU Praxis local learning request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "book": {"$ref": "#/$defs/book"},
+    "action": {"$ref": "#/$defs/event"}
+  },
+  "$defs": {
+    "concept": {"enum": ["load", "sun", "storage", "balance", "design"]},
+    "book": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "revision", "events"],
+      "properties": {
+        "schema": {"const": "lfnu.praxis.solar.v1"},
+        "revision": {"type": "integer", "minimum": 0, "maximum": 128},
+        "events": {"type": "array", "maxItems": 128, "items": {"$ref": "#/$defs/event"}}
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "kind", "concept"],
+      "properties": {
+        "at": {"type":"integer","minimum":0,"maximum":127},
+        "kind": {"enum":["goal","hint","consult","attempt","challenge","reflect"]},
+        "concept": {"$ref":"#/$defs/concept"},
+        "case": {"type":"integer","minimum":1,"maximum":128},
+        "role": {"enum":["hint","question","research"]},
+        "estimate": {"type":"integer","minimum":0,"maximum":100000},
+        "support": {"enum":["solo","assisted","ai"]},
+        "note": {"type":"string","minLength":1,"maxLength":600},
+        "target": {"type":"integer","minimum":1,"maximum":128}
+      },
+      "oneOf": [
+        {"properties":{"kind":{"const":"goal"}},"maxProperties":3},
+        {"properties":{"kind":{"const":"hint"}},"required":["case"],"maxProperties":4},
+        {"properties":{"kind":{"const":"consult"}},"required":["case","role"],"maxProperties":5},
+        {"properties":{"kind":{"const":"attempt"}},"required":["case","estimate","support","note"],"maxProperties":7},
+        {"properties":{"kind":{"enum":["challenge","reflect"]}},"required":["target","note"],"maxProperties":5}
+      ]
+    }
+  }
+}

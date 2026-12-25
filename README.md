@@ -8,6 +8,14 @@ Praxis helps you learn by using real software. Ask about a control on your scree
 
 [Source preview 0.1.0](CHANGELOG.md) · [Build](#install) · [Rust plan review](docs/rust-runtime.md) · [Teaching guide](docs/README.md) · [Brand kit](docs/brand/BRAND.md) · [Privacy](#what-leaves-your-computer) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
 
+## Design a solar study room
+
+[Open the Solar Commons guide](docs/learning-studio.md) to try the adaptive learning studio. Choose a goal, predict a result and explain how you arrived at it. Change one input in a simulation, collect evidence and try a new case without help. Praxis keeps model suggestions, learner statements and computed results separate.
+
+Run `make native` and `.venv/bin/praxis studio` for a local browser session. Optional coaching uses a model server you select on your computer. For a single offline file, install the Rust target with `rustup target add wasm32-unknown-unknown`, run `make studio-html` and open `dist/Praxis-Studio.html`. Save an unsigned notebook to resume. ATHENA retains academic authority.
+
+[![LFNU Praxis Solar Commons learning studio](docs/solar-commons.png)](docs/learning-studio.md)
+
 ## Try an experiment
 
 Open [docs/index.html](docs/index.html) locally in a browser. Predict how the period of a pendulum will change between 5° and 40°. Run both trials and save the data. The simulation works offline, with no AI model, permissions or account.
@@ -343,6 +351,7 @@ Tools:
 | `praxis_decide` | Ask the decision model typed questions about the current frame |
 | `praxis_point` | Hand one mouse step (`Click the "Apply" button`) to the optional pointer lane |
 | `praxis_stop` | Stop the planner and cancel pending commands |
+| [`praxis_pathway`](docs/learning-studio.md) | Suggest a practice case from an optional local notebook without screen access or model calls. Requires the current native engine |
 | [`praxis_review`](docs/rust-runtime.md) | Preview proposed steps offline and identify where to pause for the user. Requires `make native` |
 | `praxis_set_mode` | Switch between `dry-run`, `background`, `drive` and `guide` while idle |
 

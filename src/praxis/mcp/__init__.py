@@ -171,6 +171,16 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         "stopped", or null while active or queued."""
         return await bridge.call("tasks")
 
+    if hasattr(native.engine, "study"):
+
+        @m.tool()
+        async def praxis_pathway(book: dict | None = None) -> dict:
+            """Suggest a practice case from an optional LFNU solar notebook. No desktop, model or grade.
+            Send only a draft the learner permits you to use. Self-reported support is not verified."""
+            from ..studio import pathway
+
+            return await asyncio.to_thread(pathway, book)
+
     if native.engine is not None:
 
         @m.tool()

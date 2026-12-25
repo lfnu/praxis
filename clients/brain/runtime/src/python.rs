@@ -174,6 +174,7 @@ fn mapping(geometry: &str, operation: &str, x: f64, y: f64) -> PyResult<Option<(
 #[pymodule]
 fn _praxis_engine(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("ABI", 4)?;
+    m.add_function(wrap_pyfunction!(study, m)?)?;
     m.add_class::<Stream>()?;
     m.add_function(wrap_pyfunction!(resolve, m)?)?;
     m.add_function(wrap_pyfunction!(reported_held, m)?)?;
@@ -256,4 +257,9 @@ fn resolve(
         stop,
         interactive,
     ))
+}
+
+#[pyfunction]
+fn study(request: &str) -> PyResult<String> {
+    praxis_learning::evaluate(request).map_err(PyValueError::new_err)
 }

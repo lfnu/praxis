@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Solar Commons](docs/learning-studio.md) adds a Rust learning coordinator, an offline WebAssembly lab, optional local AI hints and a replayable practice notebook.
+- Guide adds five teaching strategies. The read-only `praxis_pathway` tool and ATHENA snapshot preview can return a next case without learner prose.
 - Mac connections without a mode and requests for Drive without consent fall back to Dry-run.
 - The planner checks Guide before processing any learning request, including routine replay.
 - The [teaching guide](docs/README.md) and [brand kit](docs/brand/BRAND.md) include a practice exercise, wordmarks and presentation artwork.

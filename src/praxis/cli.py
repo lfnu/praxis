@@ -1486,7 +1486,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     from .review import add_parser as add_review_parser
 
+    from .studio import add_parser as add_studio_parser
+
     add_review_parser(sub)
+    add_studio_parser(sub)
 
     def common(sp):
         sp.add_argument("--config", help="TOML config path")

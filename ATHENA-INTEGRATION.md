@@ -20,3 +20,9 @@ Call `read_snapshot` with the original UTF-8 JSON bytes, detached Ed25519 signat
 At test time 1000 this fixture has 100 seconds left. A different subject, course, mission or tenant fails. Expiry must be within five minutes. A cursor may repeat or increase within a revision. Revision changes and backwards cursors require authoritative reconciliation. Never take the expected scope or verification key from the message. Test with `pytest tests/test_athena.py`.
 
 ATHENA owns academic state. Hosted identity, role and course binding, key rotation, replay protection across process restarts, evidence upload and cross-client synchronization remain planned. A verified snapshot conveys no execution rights. Lab JSON remains an unsigned local draft.
+
+## Local learning preview
+
+With the current native engine, call `learning_preview(payload, signature, campus_key=key, expected=scope, now=now, previous=previous, book=draft)`. The host must authenticate the learner, select the appropriate course exercise and obtain a draft the learner chose to share. The SDK verifies the campus message first, then computes the [Solar Commons](docs/learning-studio.md) recommendation in memory.
+
+It returns the verified snapshot and a separate summary containing `campus_revision`, `campus_cursor` and `unsigned_practice`. Draft revisions belong only to the notebook. The campus signature never covers the exercise, draft, self-reported assistance or inferred next step. A local file has no authenticated subject. Never infer enrollment or ownership from it. The summary omits learner prose. No model request, upload, grade, execution grant or review decision occurs.

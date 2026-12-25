@@ -2,6 +2,10 @@
 
 [Build Praxis Desktop](../README.md#install) · [Privacy](../README.md#what-leaves-your-computer) · [Deployment](deployment.md) · [Brand kit](brand/BRAND.md) · [Rust plan review](rust-runtime.md)
 
+## Solar Commons studio
+
+[Teach an energy design seminar](learning-studio.md) with adaptive practice, a simulation, reflections and learner challenges. Save a local notebook. Review an unfamiliar case together before drawing conclusions about independence.
+
 ## A ten-minute experiment
 
 **Question** — If you double a pendulum’s release angle, what happens to the time for one full swing?

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Commons · LFNU Praxis</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header>
+<div class="wrap row">
+<div class="brand"><svg viewBox="0 0 100 100" width="36" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#10253c"/><path fill="#f2fff9" d="M15 31l31 16v36L15 67z"/><path fill="#52e1c5" d="M54 47l31-16v36L54 83z"/><path fill="#ffca65" d="M50 10l14 14-14 14-14-14z"/></svg> LFNU Praxis</div>
+<span class="sub">Learning studio</span>
+<nav>
+<button id="load">Open</button><input type="file" accept=".json" id="file" hidden>
+<button id="save">Save notebook ↓</button>
+<button class="dark" id="history">Evidence <span id="count">0</span></button>
+</nav>
+</div>
+</header>
+<div id="notice" class="wrap" role="status">Opening the local studio…</div>
+<main class="wrap" hidden>
+<div class="heading">
+<div><div class="eyebrow">Campus design &nbsp; / &nbsp; Mission 01</div>
+<h1>Solar <em>Commons</em></h1>
+<p>Keep a study space lit after sunset. How small can its solar array be?</p></div>
+<span id="status">Local draft</span>
+</div>
+<div class="workspace">
+<article>
+<div class="scene">
+<div class="case"><div class="eyebrow" id="number"></div><h2 id="room"></h2><span id="field"></span></div>
+<svg viewBox="0 0 560 208" aria-hidden="true" preserveAspectRatio="xMaxYMax meet">
+<defs>
+<linearGradient id="glow"><stop stop-color="#184457"/><stop offset="1" stop-color="#376974"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#18384e"/><stop offset="1" stop-color="#497d82"/></linearGradient>
+<linearGradient id="window" x2="0" y2="1"><stop stop-color="#ffd87f"/><stop offset="1" stop-color="#ffae51"/></linearGradient>
+<pattern id="cells" width="38" height="19" patternUnits="userSpaceOnUse"><rect width="38" height="19" fill="#235575" stroke="#a4e9e6" stroke-width="1.7"/><path d="M9 0v19M19 0v19M29 0v19" stroke="#95d7d6" opacity=".25"/></pattern>
+<pattern id="lights" width="39" height="80" patternUnits="userSpaceOnUse"><rect width="36" height="80" fill="url(#window)"/><path d="M7 0v80M0 15h36" stroke="#fff2bc" opacity=".48"/><path d="M17 0v8m-6 4h12l-3-4h-6z" stroke="#5d5251" fill="#5d5251"/></pattern>
+<g id="tree"><path d="M0 0v-75" stroke="#122e42" stroke-width="4"/><path d="M0-99l-20 76 20 9 20-9z" fill="#217375"/><path d="M0-99v85l20-9z" fill="#14535b"/></g>
+<linearGradient id="fade"><stop stop-color="#10253c"/><stop offset=".7" stop-color="#10253c" stop-opacity="0"/></linearGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h560v208H0z"/>
+<g stroke="#a9e4da" fill="none" opacity=".27"><circle cx="430" cy="62" r="54"/><circle cx="430" cy="62" r="73"/><path d="M135 68h214m127-21h52m-290-6h86"/></g>
+<circle cx="430" cy="62" r="38" fill="#ffcb69"/>
+<path d="M130 147L295 59l68 42 28-15 42 22 75-50 52 26v124H130z" fill="#46767b"/>
+<path d="M165 169L347 100l40 21 80-25 20 10 73-27v129H165z" fill="#2b5d67"/>
+<g fill="#244e5c"><path d="M146 152v-51h31v51h6V90h42v62h20v-47h56v47h154V86h32v67h7v-50h34v50z"/></g>
+<path d="M0 186l260-38 300-22v82H0" fill="#173b4d"/>
+<use href="#tree" transform="translate(215 179) scale(.85)"/><use href="#tree" transform="translate(497 158) scale(.74)"/>
+<path d="M183 180l214 25 132-33-188-23z" fill="#346764"/>
+<g transform="translate(239 98) skewY(7)"><path d="M0 0h180v79H0z" fill="#183e50"/><rect x="8" y="12" width="162" height="58" fill="url(#lights)"/>
+<path d="M0 54h180M34 0v72m40-72v72m39-72v72m39-72v72" stroke="#16384c" stroke-width="4"/><path d="M-5 79h191v5H-5z" fill="#82b4aa"/></g>
+<path d="M419 120l61-20v81l-61 18z" fill="url(#glow)"/><path d="M430 130l42-13v44l-42 12z" fill="#112f42"/>
+<path d="M434 133l32-10v34l-32 10z" fill="url(#window)"/><path d="M449 124v41" stroke="#153449" stroke-width="4"/>
+<path d="M230 100l67-41 193 23-65 43z" fill="#b5e4db"/>
+<g transform="matrix(1 .12 -1.06 .67 296 54)"><rect width="190" height="57" fill="url(#cells)" stroke="#b5e4db" stroke-width="3"/></g>
+<use href="#tree" transform="translate(202 202) scale(1.1)"/><use href="#tree" transform="translate(523 190) scale(1.22)"/><use href="#tree" transform="translate(548 201) scale(.74)"/>
+<rect width="290" height="208" fill="url(#fade)"/>
+</svg>
+</div>
+<div class="sheet">
+<h2 id="question" tabindex="-1"></h2><div id="factors"></div>
+<form id="predict">
+<div class="pair">
+<label>Your prediction <span class="number"><input type="number" required min="0" max="100000" step="1" id="estimate" aria-describedby="unit"><span id="unit"></span></span></label>
+<label>How did you work?<select id="support" required><option value="">Choose support…</option><option value="solo">On my own</option><option value="assisted">With a hint or a person</option><option value="ai">With AI</option></select></label>
+</div>
+<label>Your reasoning<textarea rows="2" id="note" required maxlength="600" placeholder="Which quantities matter, and why?"></textarea></label>
+<div class="row"><button class="primary" type="submit">Test prediction →</button><button id="hint" type="button">Give me a hint</button></div>
+<div id="help" hidden><strong>Course hint · counts as support</strong><p id="hintText"></p>
+<div id="ai" hidden>
+<label for="role">Ask a mentor</label><select id="role"><option value="question">Socratic question</option><option value="hint">Tutor hint</option><option value="research">Source challenge</option></select>
+<p class="fine" id="recipient"></p><button type="button" id="ask">Ask for a suggestion</button><p id="suggestion" role="status"></p></div>
+</div></form>
+<div id="result" hidden>
+<h3 id="verdict" tabindex="-1"></h3><p id="outcome"></p>
+<div class="experiment">
+<div class="row"><strong>What if you vary one input?</strong><output id="reading" for="slider"></output></div>
+<div id="plot" aria-hidden="true"></div>
+<input id="slider" type="range" min="0" max="4" step="1" value="2">
+<p id="model"></p></div>
+<form id="reflection"><label id="brief" for="response"></label><textarea id="response" rows="3" maxlength="600" required placeholder="Use a result from the experiment to support your idea."></textarea>
+<button>Save reflection</button></form>
+<div class="row"><button class="primary" id="continue">Continue →</button><button id="again">Another case</button></div>
+</div></div>
+</article>
+<aside>
+<section>
+<div class="row"><h2>Your path</h2><span class="fine" id="rev"></span></div>
+<label class="fine" for="goal">Learning goal</label><select id="goal"></select>
+<div id="path"></div>
+<div class="advice"><div class="eyebrow" id="agent"></div><p id="reason"></p><button id="jump"></button></div>
+</section>
+<details><summary>How evidence works</summary><p>Praxis compares your whole-number estimate to a synthetic model. Two recent matches in different cases with no reported help suggest trying the next concept. A person must review your explanation and authorship.</p><p>Hints count as help. Challenge an entry in Evidence to exclude it from suggestions. This is practice only.</p></details>
+<details><summary>Coach me in Guide</summary><p>Copy this prompt to Praxis Desktop in Guide mode. Check the selected provider and what is visible before sending. Declare any help.</p><code id="prompt"></code></details>
+</aside>
+</div>
+<footer><span>LFNU Praxis · ATHENA learning preview</span><span>Local, ungraded practice. Save a file before closing.</span></footer>
+</main>
+<dialog id="drawer"><div class="row"><h2>Evidence notebook</h2><button id="close">Close</button></div>
+<p>Local draft · support is self-reported. A challenge keeps the original entry and removes it from recommendations. Retry to correct your work.</p>
+<div id="records"></div></dialog>
+</body>
+</html>

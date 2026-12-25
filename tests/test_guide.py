@@ -393,7 +393,9 @@ def test_showing_lines_are_not_mutating(lines):
     assert all(c.verb not in MUTATING for c in lines)
 
 
-@pytest.mark.parametrize("step", ["predict", "hint", "check", "reflect"])
+@pytest.mark.parametrize(
+    "step", ["predict", "hint", "check", "reflect", "discover", "question", "research", "create", "transfer"]
+)
 def test_learning_steps_never_delegate_input(step):
     from praxis.learning import STAGES
 

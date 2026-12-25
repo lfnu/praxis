@@ -863,6 +863,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "praxis-learning"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "praxis-lines"
 version = "0.1.0"
 dependencies = [
@@ -904,6 +912,7 @@ name = "praxis-runtime"
 version = "0.1.0"
 dependencies = [
  "praxis-gate",
+ "praxis-learning",
  "praxis-lines",
  "praxis-pycompat",
  "pyo3",

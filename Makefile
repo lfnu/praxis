@@ -18,6 +18,7 @@ help:
 	@echo "make dmg-check   mount it and prove the app runs its bundled brain (scripts/check_dmg.sh)"
 	@echo "make bench-speed end of speech to feedback, first action and written answer, offline (scripts/bench_speed.py)"
 	@echo "make bench-report  BENCHMARKS.md from the raw runs in benchmarks/ (scripts/bench_report.py)"
+	@echo "make studio-html build the offline learning studio with WebAssembly and Node"
 	@echo "make native      install the Rust engine in the project environment"
 	@echo "make test-native verify the Rust engine against the Python reference"
 	@echo "make test        Python tests and Swift tests"
@@ -113,7 +114,7 @@ native: venv
 	PRAXIS_ENGINE=rust $(PY) -m praxis.cli review --status
 
 test-native: native
-	PRAXIS_ENGINE=rust $(PY) -m pytest -p no:cacheprovider tests/test_native.py tests/test_stream_repeats.py tests/test_live.py tests/test_transient_targets.py tests/test_instant.py tests/test_lines_parity_fixture.py tests/test_gate_parity_fixture.py tests/test_server.py tests/test_guide.py
+	PRAXIS_ENGINE=rust $(PY) -m pytest -p no:cacheprovider tests/test_native.py tests/test_studio.py tests/test_stream_repeats.py tests/test_live.py tests/test_transient_targets.py tests/test_instant.py tests/test_lines_parity_fixture.py tests/test_gate_parity_fixture.py tests/test_server.py tests/test_guide.py
 	$(CARGO) test --locked --manifest-path $(CLIENTS) -p praxis-runtime
 
 test-all: test-brain test-macos test-clients
@@ -319,3 +320,14 @@ bench-speed: venv
 bench-report: venv
 	$(PY) scripts/bench_report.py
 
+.PHONY: studio-html
+# Portable offline studio. Install the optional wasm32-unknown-unknown target first.
+studio-html:
+	cargo build --locked --manifest-path $(CLIENTS) -p praxis-learning --release --target wasm32-unknown-unknown
+	node scripts/build_studio.mjs
+
+.PHONY: test-studio
+test-studio: native studio-html
+	PRAXIS_ENGINE=rust $(PY) -m pytest -p no:cacheprovider tests/test_studio.py tests/test_athena.py
+	$(CARGO) test --locked --manifest-path $(CLIENTS) -p praxis-learning
+	PRAXIS_PYTHON=$(abspath $(PY)) node --test tests/studio.test.mjs tests/lab.test.cjs
